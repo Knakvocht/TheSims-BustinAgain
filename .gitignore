@@ -1,14 +1,19 @@
 # User-supplied copyrighted inputs
 ROM/*.gba
+ROM/*.sav
 bios/*.bin
 
 # Generated analysis and build output
 build/
+build-*/
 out/
 generated/
 *.generated.*
+recomp_coverage_*.json
+recomp_master_misses_*.toml.frag
 external/gbarecomp/
 external/tsbodp/
+external/recomp-ui/
 
 # IDE and local tooling
 .vs/

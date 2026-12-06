@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.24)
+project(TheSimsBustinAgain VERSION 0.1.0 LANGUAGES C CXX)
+
+set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/gbarecomp"
+    CACHE PATH "Path to the pinned GBARecomp checkout")
+set(RECOMP_UI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/recomp-ui"
+    CACHE PATH "Path to the pinned recomp-ui checkout")
+
+if(NOT EXISTS "${GBARECOMP_ROOT}/CMakeLists.txt")
+    message(FATAL_ERROR "GBARECOMP_ROOT does not point to a GBARecomp checkout")
+endif()
+if(NOT EXISTS "${RECOMP_UI_ROOT}/recomp_ui.cmake")
+    message(FATAL_ERROR "RECOMP_UI_ROOT does not point to a recomp-ui checkout")
+endif()
+
+include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
+
+# GBARECOMP_ROM, GBARECOMP_BIOS and GBARECOMP_RECOMPILER are explicit local
+# inputs. They are never copied into Git or packaged into a release.
+gbarecomp_add_game(TheSimsBustinAgain
+    CONFIG config/sims_rev0.toml
+    RUNTIME_CONFIG game.toml
+    SYMBOLS out/symbols/sims_rev0_symbols.tsv
+    SOURCES src/game_entry.cpp
+    WINDOW_TITLE "The Sims: Bustin' Again"
+)

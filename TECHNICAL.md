@@ -25,6 +25,14 @@ target.
 
 ## Local build result
 
+The initial game host is defined by the root `CMakeLists.txt`, `game.toml` and
+the metadata-only `src/game_entry.cpp`. `scripts/build-native.ps1` configures
+GBARecomp with the local ROM/BIOS and imported symbol TSV, then builds
+`TheSimsBustinAgain.exe` with MinGW64 and Ninja. A Debug build completed
+successfully and the runtime initialized SDL video/audio during a smoke test.
+This does not yet prove that the game boots or that gameplay matches the GBA
+reference.
+
 The current Windows player profile rejects MSVC and requires MinGW GCC/G++ with
 Ninja. MSYS2 MinGW64 is installed locally with GCC 16.2, CMake 4.4, Ninja 1.13
 and SDL2. The framework's `gba_recompile.exe` builds successfully using that

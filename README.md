@@ -10,10 +10,10 @@ copyrighted game assets are distributed here.
 
 ## Current status
 
-Phase 1 is in progress. The supplied ROM is identified as the multilingual
-USA/Europe `rev0` release and matches the reference SHA-1 documented by the
-matching decompilation project. The GBARecomp compatibility assessment is
-promising, but no native executable has been generated yet.
+The initial host build is complete. The supplied ROM is identified as the
+multilingual USA/Europe `rev0` release and matches the reference SHA-1
+documented by the matching decompilation project. The native executable now
+builds locally; runtime boot and gameplay parity are still unverified.
 
 See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the current state.
@@ -25,6 +25,8 @@ optional Recomp Achievements support after gameplay parity is established.
 
 Run `powershell -File scripts\check-environment.ps1` to inspect the machine.
 Run `powershell -File scripts\inspect-rom.ps1` to verify the ROM identity.
+Run `powershell -File scripts\build-native.ps1` to configure and build the
+native host after the local ROM, BIOS, symbols and GBARecomp checkout exist.
 Do not place a BIOS in this repository; configure a local BIOS path when
 GBARecomp is available.
 

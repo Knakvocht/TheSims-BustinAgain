@@ -31,11 +31,17 @@
 - Re-ran GBARecomp with those seeds: 20,380 functions were emitted, including
   863 entries not found by the unseeded walk. This is a coverage improvement,
   not a runtime-completeness claim.
+- Added the initial CMake game host, runtime configuration and metadata-only
+  `game_entry()` for the title.
+- Configured the host successfully with MinGW64, Ninja, the supplied ROM and
+  BIOS; GBARecomp generated 20,380 game functions and 735 BIOS functions.
+- Built `build-sims/TheSimsBustinAgain.exe` successfully (233,367,462 bytes).
+- Started the executable in an automated smoke test: SDL video/audio
+  initialized and a 240x160 logical GBA viewport was created. The process was
+  stopped intentionally; gameplay parity is not yet established.
 
 ### Not yet tested
 
-- GBARecomp code generation for this ROM.
-- Native compilation or runtime execution.
 - BIOS boot, rendering, audio, input, saving, or gameplay parity.
 
 ### Blockers

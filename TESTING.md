@@ -10,8 +10,14 @@
 - GBARecomp conservative ROM analysis: passed; 12,173 functions emitted.
 - GBARecomp seeded ROM analysis: passed; 20,380 functions emitted from 2,565
   reviewed-map symbol seeds.
-- Toolchain discovery: passed as a diagnostic; Git and PowerShell are present,
-  while CMake/Ninja/Clang/MSBuild are not discoverable.
+- Host CMake configure: passed with MinGW64, Ninja, local ROM/BIOS and the
+  seeded symbol TSV.
+- Native host build: passed; `build-sims/TheSimsBustinAgain.exe` linked.
+- Runtime smoke test: partially passed; SDL video/audio initialized and a
+  240x160 logical viewport was created. The test was stopped intentionally
+  before claiming boot or gameplay parity.
+- Toolchain discovery: passed; Git, PowerShell, MSYS2 MinGW64, CMake, Ninja,
+  SDL2 and Visual Studio Build Tools 2022 are available.
 
 ## Commands
 

@@ -7,14 +7,14 @@
 - [x] Evaluate GBARecomp architecture and licensing
 - [x] Record decompilation-project evidence
 - [x] Install/pin the framework and Windows C++ toolchain
-- [ ] Create the first game configuration from this ROM only
+- [x] Create the first game configuration from this ROM only
 
 ## Phase 2 — Initial recompilation
 
 - [x] Generate initial ARM/Thumb analysis output
-- [ ] Compile generated cartridge code
-- [ ] Implement the game-specific host
-- [ ] Produce the first native executable
+- [x] Compile generated cartridge code
+- [x] Implement the initial game-specific host
+- [x] Produce the first native executable
 
 ## Phase 3 — Runtime compatibility
 
