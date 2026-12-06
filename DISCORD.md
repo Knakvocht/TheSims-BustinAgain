@@ -18,11 +18,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
   -BiosPath .\BIOS\gba_bios.bin
 ```
 
-The first implementation reports `Playing The Sims: Bustin' Out` and
-`Native Windows recompilation`. It intentionally has no Discord dependency in
-the repository and no client ID is stored in Git. Rich Presence is optional;
-the next iteration can add title-screen, map and mission state updates after
-those game states are identified.
+The presence starts with `In launcher`. Once the emulated game begins, the
+current scene is reported temporarily as `At scene N`. This scene number is
+used to identify the real farm and location IDs from a live run; it will be
+replaced with names such as `At the farm` after those IDs are confirmed.
+The bridge intentionally has no Discord dependency in the repository and no
+client ID is stored in Git.
 
 With `SIMS_DISCORD_DEBUG=1`, PowerShell shows whether the Discord IPC pipe was
 found and whether the handshake completed. Do not share the Application ID in

@@ -22,6 +22,8 @@
 - Discord Rich Presence build test: passed; optional IPC bridge compiles into
   the native host. Display test is pending a project-owned Discord Application
   ID and a running Discord desktop client.
+- Discord scene-state build test: passed; the host compiles the per-frame
+  scene-reader. Live scene-ID-to-location mapping remains pending manual play.
 - Toolchain discovery: passed; Git, PowerShell, MSYS2 MinGW64, CMake, Ninja,
   SDL2 and Visual Studio Build Tools 2022 are available.
 

@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -15,6 +16,9 @@
 
 namespace sims {
 namespace {
+
+std::mutex g_status_mutex;
+std::string g_status = "In launcher";
 
 bool debug_enabled() {
     const char* value = std::getenv("SIMS_DISCORD_DEBUG");
@@ -27,6 +31,11 @@ void debug_log(const char* format, const std::string& value = {}) {
     std::fprintf(stderr, format, value.c_str());
     std::fprintf(stderr, "\n");
     std::fflush(stderr);
+}
+
+std::string current_status() {
+    std::lock_guard lock(g_status_mutex);
+    return g_status;
 }
 
 std::string json_escape(const char* value) {
@@ -88,12 +97,14 @@ void presence_worker(std::string client_id) {
         std::chrono::system_clock::now().time_since_epoch()).count();
     const std::string handshake = "{\"v\":1,\"client_id\":\"" +
         json_escape(client_id.c_str()) + "\"}";
-    const std::string activity =
-        "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" +
-        std::to_string(GetCurrentProcessId()) +
-        ",\"activity\":{\"details\":\"Playing The Sims: Bustin' Out\","
-        "\"state\":\"Native Windows recompilation\",\"timestamps\":{\"start\":" +
-        std::to_string(started) + "}}},\"nonce\":\"sims-bustin-out\"}";
+    const auto make_activity = [&started]() {
+        return "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" +
+            std::to_string(GetCurrentProcessId()) +
+            ",\"activity\":{\"details\":\"Playing The Sims: Bustin' Out\",\"state\":\"" +
+            json_escape(current_status().c_str()) +
+            "\",\"timestamps\":{\"start\":" + std::to_string(started) +
+            "}}},\"nonce\":\"sims-bustin-out\"}";
+    };
 
     for (;;) {
         HANDLE pipe = INVALID_HANDLE_VALUE;
@@ -119,14 +130,21 @@ void presence_worker(std::string client_id) {
         const bool connected = write_frame(pipe, 0, handshake) &&
                                read_frame(pipe, response_opcode, response) &&
                                response_opcode == 1 &&
-                               write_frame(pipe, 1, activity);
+                               write_frame(pipe, 1, make_activity());
         if (connected)
             debug_log("handshake and SET_ACTIVITY sent");
         else
             debug_log("handshake failed; response=%s", response);
         if (connected) {
+            std::string sent_status = current_status();
             for (int tick = 0; tick < 60; ++tick) {
                 drain_responses(pipe);
+                const std::string status = current_status();
+                if (status != sent_status) {
+                    if (!write_frame(pipe, 1, make_activity())) break;
+                    sent_status = status;
+                    debug_log("updated status to %s", status);
+                }
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
         }
@@ -136,6 +154,16 @@ void presence_worker(std::string client_id) {
 #endif
 
 } // namespace
+
+void set_discord_status(const char* status) {
+    if (!status || !status[0]) return;
+    {
+        std::lock_guard lock(g_status_mutex);
+        if (g_status == status) return;
+        g_status = status;
+    }
+    debug_log("queued status %s", status);
+}
 
 void start_discord_presence() {
 #ifdef _WIN32

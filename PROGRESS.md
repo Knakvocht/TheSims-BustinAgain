@@ -45,6 +45,10 @@
   it activates only when `SIMS_DISCORD_CLIENT_ID` is set and has no effect on
   normal startup when Discord is absent or unconfigured.
 - Rebuilt the native executable successfully after adding the bridge.
+- Added presence state tracking: it starts at `In launcher` and reads the
+  decompilation's `g_scene_id` value (`0x03004334`) at the runtime frame seam.
+  Until the scene-name table is verified, game states are reported as
+  `At scene N` rather than guessed location names.
 
 ### Not yet tested
 
