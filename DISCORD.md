@@ -18,6 +18,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
   -BiosPath .\BIOS\gba_bios.bin
 ```
 
+Alternatively, pass the ID directly to the launcher script. This is useful
+when starting from a fresh PowerShell window:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
+  -Executable .\build-sims\TheSimsBustinAgain.exe `
+  -BiosPath .\BIOS\gba_bios.bin `
+  -DiscordClientId 'YOUR_DISCORD_APPLICATION_ID' -DiscordDebug
+```
+
 The presence starts with `In launcher`. Once the emulated game begins, the
 current scene is reported as a location name where the ID is confirmed. Scene
 6 is currently labelled `At the farm`; other IDs remain numeric as `At scene N`
