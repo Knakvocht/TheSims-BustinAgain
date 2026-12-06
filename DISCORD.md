@@ -12,6 +12,7 @@ send any game data when the feature is not configured.
 
 ```powershell
 $env:SIMS_DISCORD_CLIENT_ID = 'YOUR_DISCORD_APPLICATION_ID'
+$env:SIMS_DISCORD_DEBUG = '1'
 powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
   -Executable .\build-sims\TheSimsBustinAgain.exe `
   -BiosPath .\BIOS\gba_bios.bin
@@ -22,3 +23,7 @@ The first implementation reports `Playing The Sims: Bustin' Out` and
 the repository and no client ID is stored in Git. Rich Presence is optional;
 the next iteration can add title-screen, map and mission state updates after
 those game states are identified.
+
+With `SIMS_DISCORD_DEBUG=1`, PowerShell shows whether the Discord IPC pipe was
+found and whether the handshake completed. Do not share the Application ID in
+public logs if you prefer to keep it private.

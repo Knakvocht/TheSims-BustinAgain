@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <string>
 #include <thread>
 
@@ -14,6 +15,19 @@
 
 namespace sims {
 namespace {
+
+bool debug_enabled() {
+    const char* value = std::getenv("SIMS_DISCORD_DEBUG");
+    return value && value[0] && std::strcmp(value, "0") != 0;
+}
+
+void debug_log(const char* format, const std::string& value = {}) {
+    if (!debug_enabled()) return;
+    std::fprintf(stderr, "[discord-presence] ");
+    std::fprintf(stderr, format, value.c_str());
+    std::fprintf(stderr, "\n");
+    std::fflush(stderr);
+}
 
 std::string json_escape(const char* value) {
     std::string result;
@@ -88,8 +102,11 @@ void presence_worker(std::string client_id) {
             if (!WaitNamedPipeA(name.c_str(), 1000)) continue;
             pipe = CreateFileA(name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                                OPEN_EXISTING, 0, nullptr);
+            if (pipe != INVALID_HANDLE_VALUE)
+                debug_log("connected to pipe %s", name);
         }
         if (pipe == INVALID_HANDLE_VALUE) {
+            debug_log("Discord IPC pipe not found; retrying");
             std::this_thread::sleep_for(std::chrono::seconds(5));
             continue;
         }
@@ -100,6 +117,10 @@ void presence_worker(std::string client_id) {
                                read_frame(pipe, response_opcode, response) &&
                                response_opcode == 1 &&
                                write_frame(pipe, 1, activity);
+        if (connected)
+            debug_log("handshake and SET_ACTIVITY sent");
+        else
+            debug_log("handshake failed; response=%s", response);
         if (connected) {
             for (int tick = 0; tick < 60; ++tick) {
                 drain_responses(pipe);
@@ -116,7 +137,11 @@ void presence_worker(std::string client_id) {
 void start_discord_presence() {
 #ifdef _WIN32
     const char* configured_id = std::getenv("SIMS_DISCORD_CLIENT_ID");
-    if (!configured_id || std::strlen(configured_id) == 0) return;
+    if (!configured_id || std::strlen(configured_id) == 0) {
+        debug_log("SIMS_DISCORD_CLIENT_ID is not set");
+        return;
+    }
+    debug_log("starting for application ID %s", configured_id);
     std::thread(presence_worker, std::string(configured_id)).detach();
 #endif
 }
