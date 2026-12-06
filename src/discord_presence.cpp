@@ -141,7 +141,7 @@ void start_discord_presence() {
         debug_log("SIMS_DISCORD_CLIENT_ID is not set");
         return;
     }
-    debug_log("starting for application ID %s", configured_id);
+    debug_log("starting with configured application ID");
     std::thread(presence_worker, std::string(configured_id)).detach();
 #endif
 }
