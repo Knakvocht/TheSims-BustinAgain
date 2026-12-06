@@ -22,6 +22,10 @@
   functions into ignored output.
 - Ran an initial ROM analysis successfully: 12,172 discovered functions, 8
   generated C++ shards and 386 native-RAM-copy templates.
+- Added a post-parity RecompLauncher packaging and achievements plan based on
+  the current public SDK guide.
+- Added the first conservative ROM identity config at
+  `config/sims_rev0.toml`; it contains no unverified manual symbol seeds.
 
 ### Not yet tested
 

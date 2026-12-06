@@ -32,3 +32,11 @@
 - [ ] Configurable scaling, fullscreen and controls
 - [ ] Optional controller, widescreen and frame-pacing improvements
 - [ ] Steam Deck/ROG Ally evaluation
+
+## Phase 6 — Distribution and achievements
+
+- [ ] Stabilize a portable Windows x64 release archive
+- [ ] Add and validate `recomplauncher.json`
+- [ ] Implement launcher-safe data paths, clean quit and controller-first flow
+- [ ] Define deterministic achievement events after campaign validation
+- [ ] Integrate Recomp Achievements and submit the reviewed achievement set

@@ -18,12 +18,18 @@ promising, but no native executable has been generated yet.
 See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the current state.
 
+The long-term distribution target is [RecompLauncher](RECOMPLAUNCHER.md), with
+optional Recomp Achievements support after gameplay parity is established.
+
 ## Local checks
 
 Run `powershell -File scripts\check-environment.ps1` to inspect the machine.
 Run `powershell -File scripts\inspect-rom.ps1` to verify the ROM identity.
 Do not place a BIOS in this repository; configure a local BIOS path when
 GBARecomp is available.
+
+The first conservative ROM configuration is
+`config/sims_rev0.toml`; generated code remains ignored under `out/`.
 
 ## References
 

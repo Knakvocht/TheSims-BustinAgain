@@ -1,0 +1,19 @@
+# The Sims: Bustin' Out — USA/Europe multilingual rev0
+#
+# This is intentionally conservative. The matching decompilation is a source
+# of review evidence, not an execution oracle. Add manual seeds only after the
+# address, mode and ROM bytes have been independently checked.
+
+[program]
+name = "The Sims: Bustin' Out (USA/Europe rev0)"
+id = "sims_bustin_out_rev0"
+load_address = 0x08000000
+size = 0x01000000
+entry_pc = 0x08000000
+static_resume_all = true
+
+[identity]
+sha1 = "fb5662172fadebf4577f6f6f163741fc041c11e6"
+md5 = "e429ce307fe06dbcd7724552ff0339d7"
+
+# Manual function/data entries will be added from reviewed evidence only.
