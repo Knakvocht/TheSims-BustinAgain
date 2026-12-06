@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-12-07
 
+- Added reviewed static IWRAM mappings for background and tile-run decoders
+  after examining owner-captured missing dispatch entries.
+- Ignored runtime-generated recompilation cache files.
+
 - Corrected the game window title to The Sims Bustin' Again.
 - Exposed the engine quick/release build policy in the native build script.
 - Added an opt-in transition profiling script with local, timestamped logs.

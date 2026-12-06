@@ -2,6 +2,17 @@
 
 ## 2026-12-07
 
+- Decoder candidate HLE build passed; replay matched 651 frames before a
+  CPU-only mismatch at frame 654. Full replay validation failed, so runtime
+  correctness and speed remain open. See TESTING.md for the attempted control.
+
+- Analyzed owner's transition capture: 27,367,074 interpreted instructions,
+  19 missing dispatch entries, failed runtime compilation, five frame hitches.
+- Added reviewed static ROM-to-IWRAM mappings for background/tile-run decoders.
+  Generated dispatch entries now cover the observed background-helper misses.
+- Excluded local `recomp_cache/` from Git; it contains generated game code.
+  Runtime performance/correctness of the decoder build remains unverified.
+
 - Owner reports completing the first few missions, working controller input,
   and apparently correct live Discord stats/location display. Full progression
   and saved playtime remain unverified.

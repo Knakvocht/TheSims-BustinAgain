@@ -1,5 +1,25 @@
 # Testing
 
+## Static decoder candidate (2026-12-07)
+
+- Generation verified the supplied ROM and BIOS identities; two reviewed code
+  copies accepted. ARM dispatch entries checked for decoder roots and six
+  observed background helper misses. Optimized HLE build passed.
+- Owner replay chain passed structural validation: four segments, 2,200 frames,
+  no gaps and normal termination.
+- Replay of the candidate matched 651 frames, then failed at frame 654 with
+  CPU/call-stack differences; EWRAM, IWRAM, IO, VRAM, palette, OAM and save matched.
+  This is a FAILED full-session regression test, not gameplay validation.
+- The bundled replay runner dropped values for newer CLI flags (audio rate,
+  integer scaling and scanlines). Retried directly with the recorded values in
+  a private reproduction directory and separate save. No real save overwritten.
+- A temporary decoder-interpreter hook was tried as a control; it diverged
+  earlier at frame 465, including IO/VRAM. It is not equivalent to the original
+  missing-dispatch path and does not establish a baseline. Hook removed.
+- Logs are local under `out/decoder-replay/`; CPU-only divergence still needs
+  investigation. Candidate remains experimental; original LLE build untouched.
+  Owner should compare a normal launch and capture a fresh profile if testing.
+
 ## Transition performance and title validation (2026-12-07)
 
 - Automated checks passed: LLE incremental build, optimized HLE release build,

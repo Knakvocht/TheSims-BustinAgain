@@ -1,5 +1,15 @@
 # Known issues
 
+- Experimental static decoder build does not reproduce the entire original
+  recording: first divergence at frame 654 (CPU/call-stack only; memory and save
+  match). Build differences and execution-boundary timing remain hypotheses.
+  It must not be reported as a verified performance or compatibility fix.
+
+- Owner's optimized HLE capture still used interpreter fallback: 19 distinct
+  missing RAM entries and 27,367,074 interpreted instructions. Static decoder
+  mappings address the background helpers; other RAM misses remain. A repeat
+  profile is required to establish improvement and identify remaining work.
+
 - Owner reports slow location transitions after completing early missions.
   Quick-profile overhead was confirmed by inspecting build policy and caches;
   its contribution to this specific slowdown has not yet been measured.

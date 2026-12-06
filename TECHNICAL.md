@@ -1,5 +1,32 @@
 # Technical notes
 
+## Transition profile: RAM decoders (2026-12-07)
+
+Owner capture `20261207-004339-182` confirms the optimized release/HLE build,
+static-recompiled CPU, and zero debug rings. It records 27,367,074 interpreted
+instructions, 19 distinct dispatch misses, zero healed functions and five frame
+hitches (maximum 307.6 ms). This is evidence of missing static coverage, not
+proof that all transition latency has one cause. The sampler is cumulative,
+includes pacing/device time, and reports implausibly high sample counts;
+its percentages must not be interpreted as measured CPU time.
+
+The matching decompilation's `docs/RESOURCE_BACKGROUND_DECODER.md` identifies:
+
+| Decoder | Runtime address | ROM source | Body bytes |
+| --- | --- | --- | --- |
+| Background | `0x03003370` | `0x080002EC` | `0x32C` |
+| Tile runs | `0x030036D0` | `0x0800B36C` | `0x1F8` |
+
+Installers copy additional bytes from adjacent functions; the reviewed mappings
+intentionally stop at the decoder bodies. `config/sims_rev0.toml` now supplies
+two `code_copy` mappings and ARM entry seeds. Generation still verifies the
+original ROM hash, and emits original guest operations at their runtime PCs.
+It does not replace the codecs with guessed C implementations or runtime JIT.
+Background helper misses at `0x030033B8`, `0x03003424`, `0x03003430`,
+`0x0300344C`, `0x03003464` and `0x03003690` now have generated dispatch entries.
+Other misses (including audio RAM code below `0x030015B0`) remain to investigate.
+In-game decoder correctness and transition timing must be checked after build.
+
 ## Target identity
 
 The supplied file is 16 MiB and has SHA-1

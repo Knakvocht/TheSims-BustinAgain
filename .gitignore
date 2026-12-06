@@ -12,6 +12,8 @@ generated/
 *.generated.*
 recomp_coverage_*.json
 recomp_master_misses_*.toml.frag
+recomp_cache/
+/replay-divergence.state
 external/gbarecomp/
 external/tsbodp/
 external/recomp-ui/
