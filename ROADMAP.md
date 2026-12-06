@@ -1,0 +1,34 @@
+# Roadmap
+
+## Phase 1 — Research and preparation
+
+- [x] Inventory repository and local ROM input
+- [x] Identify the reference ROM revision and checksum
+- [x] Evaluate GBARecomp architecture and licensing
+- [x] Record decompilation-project evidence
+- [ ] Install/pin the framework and Windows C++ toolchain
+- [ ] Create the first game configuration from this ROM only
+
+## Phase 2 — Initial recompilation
+
+- [ ] Generate ARM/Thumb analysis output
+- [ ] Compile generated cartridge code
+- [ ] Implement the game-specific host
+- [ ] Produce the first native executable
+
+## Phase 3 — Runtime compatibility
+
+- [ ] Validate boot, BIOS/SWI, interrupts, DMA, timers and memory
+- [ ] Validate PPU, audio, input and save hardware
+
+## Phase 4 — Gameplay validation
+
+- [ ] Validate title flow and first playable scene
+- [ ] Validate progression, minigames, maps, audio and saves
+- [ ] Establish regression evidence against a trusted GBA reference
+
+## Phase 5 — Optional PC enhancements
+
+- [ ] Configurable scaling, fullscreen and controls
+- [ ] Optional controller, widescreen and frame-pacing improvements
+- [ ] Steam Deck/ROG Ally evaluation

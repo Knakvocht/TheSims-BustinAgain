@@ -1,0 +1,35 @@
+# The Sims: Bustin' Again
+
+Unofficial native Windows x64 recompilation research project for the Game Boy
+Advance version of *The Sims: Bustin' Out*.
+
+The project targets static recompilation through
+[GBARecomp](https://github.com/mstan/gbarecomp). The original ROM and GBA BIOS
+are required local inputs and are deliberately excluded from Git. No
+copyrighted game assets are distributed here.
+
+## Current status
+
+Phase 1 is in progress. The supplied ROM is identified as the multilingual
+USA/Europe `rev0` release and matches the reference SHA-1 documented by the
+matching decompilation project. The GBARecomp compatibility assessment is
+promising, but no native executable has been generated yet.
+
+See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the current state.
+
+## Local checks
+
+Run `powershell -File scripts\check-environment.ps1` to inspect the machine.
+Run `powershell -File scripts\inspect-rom.ps1` to verify the ROM identity.
+Do not place a BIOS in this repository; configure a local BIOS path when
+GBARecomp is available.
+
+## References
+
+- [GBARecomp](https://github.com/mstan/gbarecomp)
+- [tsbodp matching decompilation](https://github.com/DaBrown95/tsbodp)
+- [BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp)
+
+This is an unofficial project and is not affiliated with Electronic Arts,
+Maxis, Griptonite Games, Nintendo, or the reference-project authors.

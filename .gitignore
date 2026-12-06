@@ -1,0 +1,25 @@
+# User-supplied copyrighted inputs
+ROM/*.gba
+bios/*.bin
+
+# Generated analysis and build output
+build/
+out/
+generated/
+*.generated.*
+
+# IDE and local tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Python and PowerShell local state
+.venv/
+__pycache__/
+*.pyc
+
+# Logs and crash dumps
+*.log
+*.dmp
