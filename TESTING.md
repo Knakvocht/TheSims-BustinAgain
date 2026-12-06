@@ -19,6 +19,9 @@
 - Manual owner test: passed for launcher startup and in-game Xbox controller
   input. This result was reported by the project owner; detailed gameplay
   parity and save testing remain outstanding.
+- Discord Rich Presence build test: passed; optional IPC bridge compiles into
+  the native host. Display test is pending a project-owned Discord Application
+  ID and a running Discord desktop client.
 - Toolchain discovery: passed; Git, PowerShell, MSYS2 MinGW64, CMake, Ninja,
   SDL2 and Visual Studio Build Tools 2022 are available.
 

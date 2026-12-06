@@ -21,6 +21,8 @@ gbarecomp_add_game(TheSimsBustinAgain
     CONFIG config/sims_rev0.toml
     RUNTIME_CONFIG game.toml
     SYMBOLS out/symbols/sims_rev0_symbols.tsv
-    SOURCES src/game_entry.cpp
+    SOURCES
+        src/game_entry.cpp
+        src/discord_presence.cpp
     WINDOW_TITLE "The Sims: Bustin' Again"
 )

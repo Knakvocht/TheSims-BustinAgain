@@ -41,10 +41,15 @@
   stopped intentionally; gameplay parity is not yet established.
 - Project owner manually confirmed that the native launcher opens, the game
   starts from it, and an Xbox controller works in-game.
+- Added an optional Windows Discord Rich Presence bridge using Discord IPC;
+  it activates only when `SIMS_DISCORD_CLIENT_ID` is set and has no effect on
+  normal startup when Discord is absent or unconfigured.
+- Rebuilt the native executable successfully after adding the bridge.
 
 ### Not yet tested
 
 - BIOS boot, rendering, audio, input, saving, or gameplay parity.
+- Discord Rich Presence display with a real application ID.
 
 ### Blockers
 

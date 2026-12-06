@@ -1,0 +1,104 @@
+#include "discord_presence.h"
+
+#include <atomic>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <thread>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+namespace sims {
+namespace {
+
+std::string json_escape(const char* value) {
+    std::string result;
+    if (!value) return result;
+    for (const unsigned char character : std::string(value)) {
+        switch (character) {
+        case '\\': result += "\\\\"; break;
+        case '"': result += "\\\""; break;
+        case '\n': result += "\\n"; break;
+        case '\r': result += "\\r"; break;
+        case '\t': result += "\\t"; break;
+        default: result += static_cast<char>(character); break;
+        }
+    }
+    return result;
+}
+
+#ifdef _WIN32
+bool write_frame(HANDLE pipe, unsigned int opcode, const std::string& payload) {
+    const unsigned int length = static_cast<unsigned int>(payload.size());
+    const unsigned int header[2] = {opcode, length};
+    DWORD written = 0;
+    if (!WriteFile(pipe, header, sizeof(header), &written, nullptr) ||
+        written != sizeof(header)) return false;
+    if (!WriteFile(pipe, payload.data(), length, &written, nullptr) ||
+        written != length) return false;
+    return true;
+}
+
+void drain_responses(HANDLE pipe) {
+    char buffer[4096];
+    DWORD available = 0;
+    while (PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr) && available) {
+        DWORD read = 0;
+        if (!ReadFile(pipe, buffer, (available < sizeof(buffer) ? available : sizeof(buffer)),
+                      &read, nullptr) || read == 0) break;
+    }
+}
+
+void presence_worker(std::string client_id) {
+    const auto started = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    const std::string handshake = "{\"v\":1,\"client_id\":\"" +
+        json_escape(client_id.c_str()) + "\"}";
+    const std::string activity =
+        "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" +
+        std::to_string(GetCurrentProcessId()) +
+        ",\"activity\":{\"details\":\"Playing The Sims: Bustin' Out\","
+        "\"state\":\"Native Windows recompilation\",\"timestamps\":{\"start\":" +
+        std::to_string(started) + "}}},\"nonce\":\"sims-bustin-out\"}";
+
+    for (;;) {
+        HANDLE pipe = INVALID_HANDLE_VALUE;
+        for (int index = 0; index < 10 && pipe == INVALID_HANDLE_VALUE; ++index) {
+            const std::string name = "\\\\?\\pipe\\discord-ipc-" + std::to_string(index);
+            if (!WaitNamedPipeA(name.c_str(), 1000)) continue;
+            pipe = CreateFileA(name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
+                               OPEN_EXISTING, 0, nullptr);
+        }
+        if (pipe == INVALID_HANDLE_VALUE) {
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+            continue;
+        }
+
+        const bool connected = write_frame(pipe, 0, handshake) &&
+                               write_frame(pipe, 1, activity);
+        if (connected) {
+            for (int tick = 0; tick < 60; ++tick) {
+                drain_responses(pipe);
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+            }
+        }
+        CloseHandle(pipe);
+    }
+}
+#endif
+
+} // namespace
+
+void start_discord_presence() {
+#ifdef _WIN32
+    const char* configured_id = std::getenv("SIMS_DISCORD_CLIENT_ID");
+    if (!configured_id || std::strlen(configured_id) == 0) return;
+    std::thread(presence_worker, std::string(configured_id)).detach();
+#endif
+}
+
+} // namespace sims

@@ -20,6 +20,7 @@ See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 
 The long-term distribution target is [RecompLauncher](RECOMPLAUNCHER.md), with
 optional Recomp Achievements support after gameplay parity is established.
+Optional Discord Rich Presence setup is documented in [DISCORD.md](DISCORD.md).
 
 ## Local checks
 

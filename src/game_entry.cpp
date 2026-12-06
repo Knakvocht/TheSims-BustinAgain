@@ -1,8 +1,10 @@
 #include "game_entry.h"
+#include "discord_presence.h"
 
 namespace {
 
 void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
+    sims::start_discord_presence();
     // These are title identity and launcher metadata only. Hardware behaviour
     // remains in the shared GBA runtime and generated cartridge code.
     options.builtin_game_name = "The Sims: Bustin' Out (USA/Europe)";
