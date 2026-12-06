@@ -1,8 +1,9 @@
 # Discord Rich Presence
 
-The native Windows host has an optional, non-blocking Rich Presence bridge.
-It does not require Discord to be installed for the game to run and does not
-send any game data when the feature is not configured.
+The native Windows host has a non-blocking Rich Presence bridge. The supplied
+Discord Application ID is compiled into the executable, so launching the game
+directly still enables Rich Presence. The environment variable can override it
+for development or testing.
 
 ## Local setup
 
@@ -29,11 +30,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
 ```
 
 The presence starts with `In launcher`. Once the emulated game begins, the
-current scene is reported as a location name where the ID is confirmed. Scene
-6 is currently labelled `At the farm`; other IDs remain numeric as `At scene N`
-until their locations are confirmed from live transitions.
-The bridge intentionally has no Discord dependency in the repository and no
-client ID is stored in Git.
+current scene is reported using the 000–049 location table in
+`LOCATION_STATUS.md`.
+The bridge intentionally has no Discord DLL dependency in the repository.
 
 With `SIMS_DISCORD_DEBUG=1`, PowerShell shows whether the Discord IPC pipe was
 found and whether the handshake completed. Do not share the Application ID in

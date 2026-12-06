@@ -17,6 +17,11 @@
 namespace sims {
 namespace {
 
+// Discord Application IDs are public identifiers, not credentials. Keep a
+// project default in the native executable; the environment variable remains
+// available for testing a different Discord application.
+constexpr char kDefaultDiscordClientId[] = "1579264236893245440";
+
 std::mutex g_status_mutex;
 std::string g_status = "In launcher";
 
@@ -168,11 +173,9 @@ void set_discord_status(const char* status) {
 void start_discord_presence() {
 #ifdef _WIN32
     const char* configured_id = std::getenv("SIMS_DISCORD_CLIENT_ID");
-    if (!configured_id || std::strlen(configured_id) == 0) {
-        debug_log("SIMS_DISCORD_CLIENT_ID is not set");
-        return;
-    }
-    debug_log("starting with configured application ID");
+    if (!configured_id || std::strlen(configured_id) == 0)
+        configured_id = kDefaultDiscordClientId;
+    debug_log("starting with Discord application ID");
     std::thread(presence_worker, std::string(configured_id)).detach();
 #endif
 }
