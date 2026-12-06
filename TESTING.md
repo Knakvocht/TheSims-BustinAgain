@@ -16,6 +16,9 @@
 - Runtime smoke test: partially passed; SDL video/audio initialized and a
   240x160 logical viewport was created. The test was stopped intentionally
   before claiming boot or gameplay parity.
+- Manual owner test: passed for launcher startup and in-game Xbox controller
+  input. This result was reported by the project owner; detailed gameplay
+  parity and save testing remain outstanding.
 - Toolchain discovery: passed; Git, PowerShell, MSYS2 MinGW64, CMake, Ninja,
   SDL2 and Visual Studio Build Tools 2022 are available.
 

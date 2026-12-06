@@ -39,6 +39,8 @@
 - Started the executable in an automated smoke test: SDL video/audio
   initialized and a 240x160 logical GBA viewport was created. The process was
   stopped intentionally; gameplay parity is not yet established.
+- Project owner manually confirmed that the native launcher opens, the game
+  starts from it, and an Xbox controller works in-game.
 
 ### Not yet tested
 
