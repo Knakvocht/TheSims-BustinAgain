@@ -2,9 +2,10 @@
 
 namespace sims {
 
-// Starts optional Discord Rich Presence. It is a no-op unless
-// SIMS_DISCORD_CLIENT_ID is set in the process environment.
+// Starts Discord Rich Presence using the embedded application ID. The
+// SIMS_DISCORD_CLIENT_ID environment variable can override it for testing.
 void start_discord_presence();
 void set_discord_status(const char* status);
+void set_discord_details(const char* details);
 
 } // namespace sims

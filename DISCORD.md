@@ -29,9 +29,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
   -DiscordClientId 'YOUR_DISCORD_APPLICATION_ID' -DiscordDebug
 ```
 
-The presence starts with `In launcher`. Once the emulated game begins, the
-current scene is reported using the 000–049 location table in
-`LOCATION_STATUS.md`.
+The presence starts with `Simoleons: --`. Once the emulated game begins, the
+details line reports the current Simoleons value from GBA RAM address
+`0x03003954`, and the state line reports the current scene using the 000–049
+location table in `LOCATION_STATUS.md`. The Discord elapsed-time counter shows
+the current native game session duration.
 The bridge intentionally has no Discord DLL dependency in the repository.
 
 With `SIMS_DISCORD_DEBUG=1`, PowerShell shows whether the Discord IPC pipe was

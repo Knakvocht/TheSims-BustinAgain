@@ -24,6 +24,7 @@ constexpr char kDefaultDiscordClientId[] = "1579264236893245440";
 
 std::mutex g_status_mutex;
 std::string g_status = "In launcher";
+std::string g_details = "Simoleons: --";
 
 bool debug_enabled() {
     const char* value = std::getenv("SIMS_DISCORD_DEBUG");
@@ -41,6 +42,11 @@ void debug_log(const char* format, const std::string& value = {}) {
 std::string current_status() {
     std::lock_guard lock(g_status_mutex);
     return g_status;
+}
+
+std::string current_details() {
+    std::lock_guard lock(g_status_mutex);
+    return g_details;
 }
 
 std::string json_escape(const char* value) {
@@ -105,7 +111,8 @@ void presence_worker(std::string client_id) {
     const auto make_activity = [&started]() {
         return "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" +
             std::to_string(GetCurrentProcessId()) +
-            ",\"activity\":{\"details\":\"Playing The Sims: Bustin' Out\",\"state\":\"" +
+            ",\"activity\":{\"details\":\"" +
+            json_escape(current_details().c_str()) + "\",\"state\":\"" +
             json_escape(current_status().c_str()) +
             "\",\"timestamps\":{\"start\":" + std::to_string(started) +
             "}}},\"nonce\":\"sims-bustin-out\"}";
@@ -142,13 +149,16 @@ void presence_worker(std::string client_id) {
             debug_log("handshake failed; response=%s", response);
         if (connected) {
             std::string sent_status = current_status();
+            std::string sent_details = current_details();
             for (int tick = 0; tick < 60; ++tick) {
                 drain_responses(pipe);
                 const std::string status = current_status();
-                if (status != sent_status) {
+                const std::string details = current_details();
+                if (status != sent_status || details != sent_details) {
                     if (!write_frame(pipe, 1, make_activity())) break;
                     sent_status = status;
-                    debug_log("updated status to %s", status);
+                    sent_details = details;
+                    debug_log("updated activity");
                 }
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
@@ -168,6 +178,13 @@ void set_discord_status(const char* status) {
         g_status = status;
     }
     debug_log("queued status %s", status);
+}
+
+void set_discord_details(const char* details) {
+    if (!details || !details[0]) return;
+    std::lock_guard lock(g_status_mutex);
+    if (g_details == details) return;
+    g_details = details;
 }
 
 void start_discord_presence() {

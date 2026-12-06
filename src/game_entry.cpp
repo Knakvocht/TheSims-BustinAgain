@@ -7,6 +7,7 @@
 namespace {
 
 constexpr std::uint32_t kSceneIdAddress = 0x03004334;
+constexpr std::uint32_t kMoneyAddress = 0x03003954;
 
 const char* scene_name(std::uint32_t scene) {
     static constexpr const char* kSceneNames[] = {
@@ -42,6 +43,10 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     if (frame) last_sample_frame = frame->frame_count;
     auto* bus = gbarecomp::active_bus();
     if (!bus) return;
+    const std::uint32_t money = bus->read32(kMoneyAddress);
+    char details[64] = {};
+    std::snprintf(details, sizeof(details), "Simoleons: %u", money);
+    sims::set_discord_details(details);
     const std::uint32_t scene = bus->read32(kSceneIdAddress);
     // The supplied scene table contains IDs 0..49. Other values are temporary
     // boot/transition values and should not be published to Discord.
