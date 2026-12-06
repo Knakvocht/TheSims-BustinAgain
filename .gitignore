@@ -2,6 +2,7 @@
 ROM/*.gba
 ROM/*.sav
 bios/*.bin
+rom.cfg
 
 # Generated analysis and build output
 build/
