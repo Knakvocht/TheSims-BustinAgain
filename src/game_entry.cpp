@@ -8,13 +8,41 @@ namespace {
 
 constexpr std::uint32_t kSceneIdAddress = 0x03004334;
 
+const char* scene_name(std::uint32_t scene) {
+    // Scene 6 is the first stable story location in the supplied USA/Europe
+    // rev0 flow: Uncle Hayseed's farm. Other IDs stay numeric until confirmed
+    // from live transitions instead of being guessed.
+    if (scene == 6) return "At the farm";
+    return nullptr;
+}
+
 void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo*) {
-    static std::uint32_t previous_scene = 0xFFFFFFFFu;
+    static std::uint32_t candidate_scene = 0xFFFFFFFFu;
+    static std::uint32_t reported_scene = 0xFFFFFFFFu;
+    static unsigned stable_frames = 0;
     auto* bus = gbarecomp::active_bus();
     if (!bus) return;
     const std::uint32_t scene = bus->read32(kSceneIdAddress);
-    if (scene == previous_scene) return;
-    previous_scene = scene;
+    // The title writes temporary scene values during boot and transitions.
+    // Story locations are currently bounded to the 0..14 scene table in the
+    // reviewed decompilation; ignore startup/transition values outside it.
+    if (scene > 14) {
+        candidate_scene = 0xFFFFFFFFu;
+        stable_frames = 0;
+        return;
+    }
+    if (scene != candidate_scene) {
+        candidate_scene = scene;
+        stable_frames = 0;
+        return;
+    }
+    if (stable_frames < 120) ++stable_frames; // approximately two seconds
+    if (stable_frames < 120 || scene == reported_scene) return;
+    reported_scene = scene;
+    if (const char* name = scene_name(scene)) {
+        sims::set_discord_status(name);
+        return;
+    }
     char status[64] = {};
     std::snprintf(status, sizeof(status), "At scene %u", scene);
     sims::set_discord_status(status);

@@ -19,9 +19,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\launch.ps1 `
 ```
 
 The presence starts with `In launcher`. Once the emulated game begins, the
-current scene is reported temporarily as `At scene N`. This scene number is
-used to identify the real farm and location IDs from a live run; it will be
-replaced with names such as `At the farm` after those IDs are confirmed.
+current scene is reported as a location name where the ID is confirmed. Scene
+6 is currently labelled `At the farm`; other IDs remain numeric as `At scene N`
+until their locations are confirmed from live transitions.
 The bridge intentionally has no Discord dependency in the repository and no
 client ID is stored in Git.
 
