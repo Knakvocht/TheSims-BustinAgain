@@ -23,6 +23,18 @@ paths in the correctness loop. Therefore the project will preserve the
 interpreter fallback and use the original 240x160 view as the first validation
 target.
 
+## Local build result
+
+The current Windows player profile rejects MSVC and requires MinGW GCC/G++ with
+Ninja. MSYS2 MinGW64 is installed locally with GCC 16.2, CMake 4.4, Ninja 1.13
+and SDL2. The framework's `gba_recompile.exe` builds successfully using that
+toolchain.
+
+The retail BIOS config verifies the local BIOS SHA-1 and produces 735 BIOS
+functions. An unconfigured first cartridge pass discovers 12,172 functions and
+writes 8 C++ shards. These outputs are analysis artifacts and remain ignored;
+they do not constitute a game host or playable executable.
+
 ## Proposed layers
 
 1. GBARecomp analyzer/emitter and generated cartridge code (ignored output).

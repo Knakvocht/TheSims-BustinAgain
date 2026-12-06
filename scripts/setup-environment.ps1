@@ -11,4 +11,5 @@ if (-not $GbaRecompRoot) { $GbaRecompRoot = Join-Path (Split-Path $PSScriptRoot 
 if (Test-Path -LiteralPath $GbaRecompRoot) { throw "Refusing to overwrite existing path: $GbaRecompRoot" }
 New-Item -ItemType Directory -Force -Path (Split-Path $GbaRecompRoot -Parent) | Out-Null
 git clone --recurse-submodules https://github.com/mstan/gbarecomp.git $GbaRecompRoot
+if ($LASTEXITCODE -ne 0) { throw "GBARecomp clone failed with exit code $LASTEXITCODE" }
 Write-Output "GBARecomp cloned to: $GbaRecompRoot"

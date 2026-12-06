@@ -13,6 +13,15 @@
 - Reviewed GBARecomp's static-recompiler boundary, Windows setup path, BIOS
   requirements, architecture and license restrictions.
 - Added the initial repository documentation and reproducibility scripts.
+- Installed MSYS2 MinGW64 packages required by the current GBARecomp Windows
+  player build: GCC/G++, CMake, Ninja and SDL2.
+- Cloned GBARecomp with submodules at the local ignored path
+  `external/gbarecomp`.
+- Built `gba_recompile.exe` successfully with GNU 16.2 and Ninja.
+- Verified the BIOS config against the local BIOS and generated 735 BIOS
+  functions into ignored output.
+- Ran an initial ROM analysis successfully: 12,172 discovered functions, 8
+  generated C++ shards and 386 native-RAM-copy templates.
 
 ### Not yet tested
 
@@ -22,7 +31,9 @@
 
 ### Blockers
 
-- CMake, Ninja, Clang and MSBuild are not currently discoverable in PATH.
+- MinGW tools are installed under MSYS2 but are not globally discoverable in a
+  normal PowerShell session; builds must activate `C:\msys64\mingw64\bin` or
+  use the MSYS2 shell.
 - A compatible local GBA BIOS is required for runtime validation and must be
   supplied by the owner; it must never be committed.
 - GBARecomp's beta status and game-specific host requirements need validation

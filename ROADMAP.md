@@ -6,12 +6,12 @@
 - [x] Identify the reference ROM revision and checksum
 - [x] Evaluate GBARecomp architecture and licensing
 - [x] Record decompilation-project evidence
-- [ ] Install/pin the framework and Windows C++ toolchain
+- [x] Install/pin the framework and Windows C++ toolchain
 - [ ] Create the first game configuration from this ROM only
 
 ## Phase 2 — Initial recompilation
 
-- [ ] Generate ARM/Thumb analysis output
+- [x] Generate initial ARM/Thumb analysis output
 - [ ] Compile generated cartridge code
 - [ ] Implement the game-specific host
 - [ ] Produce the first native executable
