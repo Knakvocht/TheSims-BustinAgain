@@ -52,6 +52,16 @@ To capture slow transitions, run `.\scripts\profile-transitions.ps1`, cross
 the affected boundary several times and close normally. Logs go to ignored
 `out/profiles/`. Sampling adds overhead; use normal launches to judge speed.
 
+For isolated comparisons, `scripts/build-native.ps1 -RecompConfig <file>`
+overrides the recompilation config (`SIMS_RECOMP_CONFIG` in CMake). Always use
+a separate `-BuildDirectory` for the control build.
+
+Use `scripts/replay-session.py` with the same arguments as GBARecomp's
+`tools/replay_diagnostic.py` for local diagnostic replays. The adapter reads the
+runtime's value-option list so audio and scaling values are preserved. Replay
+state comparisons and failure exit codes remain unchanged. The upstream runner
+stages a private player and save under `--work`; choose an ignored `out/` path.
+
 - [GBARecomp](https://github.com/mstan/gbarecomp)
 - [tsbodp matching decompilation](https://github.com/DaBrown95/tsbodp)
 - [BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp)

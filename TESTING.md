@@ -1,5 +1,22 @@
 # Testing
 
+## Independent control comparison (2026-12-07)
+
+- Built `build-sims-baseline` with HLE/release, zero decoder code-copy mappings,
+  same original ROM/BIOS and unchanged gameplay source. Both identities verified.
+- Replayed owner's four-segment session using a private player and copied save:
+  all 2,200 frames reproduced bit-identically, exit 0. Log:
+  `out/baseline-replay-ab/replay.log`.
+- Repeated decoder candidate replay using corrected recorded arguments:
+  same CPU-only divergence at frame 654, exit 3. Log:
+  `out/candidate-replay-ab/replay.log`. Thus full-session regression persists
+  with the adapter and does not occur in the independent control.
+- Replay adapter regression check passed on actual recorded args: audio-rate
+  48000, integer-scale 0, scanlines 0 and scanline-strength 35 all preserved.
+- Normal HLE build also relinked successfully after config override support;
+  PowerShell syntax check passed. Automatic comparisons do not verify perceived
+  transition speed, all gameplay, or complete progression.
+
 ## Static decoder candidate (2026-12-07)
 
 - Generation verified the supplied ROM and BIOS identities; two reviewed code

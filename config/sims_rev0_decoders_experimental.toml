@@ -1,0 +1,47 @@
+# EXPERIMENTAL: decoder AOT mappings fail replay at frame 654.
+# Use only with a separate build directory and -RecompConfig.
+# The Sims: Bustin' Out — USA/Europe multilingual rev0
+#
+# This is intentionally conservative. The matching decompilation is a source
+# of review evidence, not an execution oracle. Add manual seeds only after the
+# address, mode and ROM bytes have been independently checked.
+
+[program]
+name = "The Sims: Bustin' Out (USA/Europe rev0)"
+id = "sims_bustin_out_rev0"
+load_address = 0x08000000
+size = 0x01000000
+entry_pc = 0x08000000
+static_resume_all = true
+
+[identity]
+sha1 = "fb5662172fadebf4577f6f6f163741fc041c11e6"
+md5 = "e429ce307fe06dbcd7724552ff0339d7"
+
+# Manual function/data entries will be added from reviewed evidence only.
+
+# Matching rev0 decompilation: docs/RESOURCE_BACKGROUND_DECODER.md.
+# Bound these to the decoder bodies, excluding adjacent scheduler/map-drawer
+# bytes which the installers also copy. Keep the original ARM instructions.
+[[code_copy]]
+runtime_start = 0x03003370
+source_start = 0x080002EC
+size = 0x32C
+name = "background_decoder_iwram"
+
+[[extra_func]]
+addr = 0x03003370
+mode = "arm"
+name = "background_decoder_iwram"
+note = "Installed background decoder callback; frequent RAM helper misses observed in transition profile."
+
+[[code_copy]]
+runtime_start = 0x030036D0
+source_start = 0x0800B36C
+size = 0x1F8
+name = "tile_run_decoder_iwram"
+
+[[extra_func]]
+addr = 0x030036D0
+mode = "arm"
+name = "tile_run_decoder_iwram"

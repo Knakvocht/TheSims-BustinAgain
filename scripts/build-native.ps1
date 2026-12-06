@@ -6,7 +6,8 @@ param(
     [ValidateSet('lle', 'hle')]
     [string]$ExecutionProfile = 'lle',
     [ValidateSet('quick', 'release')]
-    [string]$BuildProfile = 'quick'
+    [string]$BuildProfile = 'quick',
+    [string]$RecompConfig = 'config/sims_rev0.toml'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,8 +22,9 @@ $rom = Join-Path $projectRoot 'ROM\Sims, The - Bustin'' Out (USA, Europe) (En,Fr
 $bios = Join-Path $projectRoot 'BIOS\gba_bios.bin'
 $symbols = Join-Path $projectRoot 'out\symbols\sims_rev0_symbols.tsv'
 $buildPath = Join-Path $projectRoot $BuildDirectory
+$configPath = if ([IO.Path]::IsPathRooted($RecompConfig)) { $RecompConfig } else { Join-Path $projectRoot $RecompConfig }
 
-foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $symbols)) {
+foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $symbols, $configPath)) {
     if (-not (Test-Path -LiteralPath $required)) {
         throw "Required build input not found: $required"
     }
@@ -38,6 +40,7 @@ $env:Path = "$mingwRoot;$env:Path"
     "-DGBARECOMP_BIOS=$bios" `
     "-DGBARECOMP_RECOMPILER=$recompiler" `
     "-DGBARECOMP_EXECUTION_PROFILE=$ExecutionProfile" `
+    "-DSIMS_RECOMP_CONFIG=$configPath" `
     "-DGBARECOMP_BUILD_PROFILE=$BuildProfile"
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed with exit code $LASTEXITCODE" }
 

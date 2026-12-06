@@ -2,6 +2,12 @@
 
 ## Transition profile: RAM decoders (2026-12-07)
 
+UPDATE: independent no-mapping control reproduced all 2,200 frames; decoder
+candidate consistently diverged at frame 654. Decoder mappings are preserved
+in `config/sims_rev0_decoders_experimental.toml`, not the default config.
+The recorded RAM layout remains evidence, but correct layout alone does not
+prove equivalent generated execution. CPU-state differences need isolation.
+
 Owner capture `20261207-004339-182` confirms the optimized release/HLE build,
 static-recompiled CPU, and zero debug rings. It records 27,367,074 interpreted
 instructions, 19 distinct dispatch misses, zero healed functions and five frame

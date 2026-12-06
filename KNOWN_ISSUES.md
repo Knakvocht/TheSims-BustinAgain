@@ -1,5 +1,11 @@
 # Known issues
 
+- Controlled comparison confirms a decoder-AOT replay regression: control
+  matches all 2,200 frames, decoder candidate diverges at frame 654. Decoder
+  mappings are now opt-in via the experimental config. Existing build-sims-hle
+  remains the experimental binary until rebuilt; build-sims-baseline is the
+  replay-validated control. Native decoder CPU semantics remain under review.
+
 - Experimental static decoder build does not reproduce the entire original
   recording: first divergence at frame 654 (CPU/call-stack only; memory and save
   match). Build differences and execution-boundary timing remain hypotheses.

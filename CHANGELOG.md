@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-12-07
 
+- Isolated decoder mappings in an experimental config after controlled replay
+  proved a regression; restored conservative default and kept both builds.
+- Added config overrides for independent builds and a replay argument adapter.
+
 - Added reviewed static IWRAM mappings for background and tile-run decoders
   after examining owner-captured missing dispatch entries.
 - Ignored runtime-generated recompilation cache files.

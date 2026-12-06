@@ -2,6 +2,18 @@
 
 ## 2026-12-07
 
+- Controlled replay: independent optimized HLE build without decoder mappings
+  reproduced all 2,200 recorded frames exactly (exit 0). Decoder candidate
+  reproducibly fails at frame 654. This establishes a regression associated
+  with the new mappings, not merely an unverified cross-build warning.
+- Restored conservative config as the default. Preserved decoder mappings in
+  `config/sims_rev0_decoders_experimental.toml` for investigation. Existing
+  `build-sims-hle` binary is still experimental; `build-sims-baseline` is the
+  replay-validated reference. Neither binary was deleted.
+- Added explicit config overrides and a replay CLI argument adapter. Next:
+  compare native vs interpreter CPU state around frame 654 before enabling
+  decoder AOT in normal builds again.
+
 - Decoder candidate HLE build passed; replay matched 651 frames before a
   CPU-only mismatch at frame 654. Full replay validation failed, so runtime
   correctness and speed remain open. See TESTING.md for the attempted control.
