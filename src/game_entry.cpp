@@ -9,11 +9,24 @@ namespace {
 constexpr std::uint32_t kSceneIdAddress = 0x03004334;
 
 const char* scene_name(std::uint32_t scene) {
-    // Scene 6 is the first stable story location in the supplied USA/Europe
-    // rev0 flow: Uncle Hayseed's farm. Other IDs stay numeric until confirmed
-    // from live transitions instead of being guessed.
-    if (scene == 6) return "At the farm";
-    return nullptr;
+    static constexpr const char* kSceneNames[] = {
+        "Outside Nicki's Store", "Outside Biker Bar", "Docks South",
+        "Outside Lab", "Outside Clock Tower", "Outside Library", "At the farm",
+        "Docks North", "Outside Haunted House", "Imperial Estates Yard",
+        "Memorial Park", "Labyrinth", "Outside Diner", "Paradise Island",
+        "Outside Waterfront Villa", "Animal Shelter", "Barn Main Area",
+        "Barn Behind Truck", "Barn Basement", "Restrooms", "Biker Bar",
+        "Paradise Island Home", "Lab", "Clock Tower Floor 1", "Clock Tower Floor 2",
+        "Clock Tower Floor 3", "Country Cafe", "Howe's Retail", "Farm House",
+        "Farm Yard", "General Store", "Fitness Center Ring Room",
+        "Fitness Center Pool Room", "Haunted House Floor 1", "Haunted House Basement",
+        "Haunted House Floor 2", "Hospital", "Jail", "Library",
+        "Imperial Estates Floor 1", "Imperial Estates Floor 2", "Club Rubb", "Diner",
+        "Sewers", "Nicki's Store", "Paradise Island Store", "Waterfront Villa Floor 1",
+        "Waterfront Villa Basement", "Waterfront Villa Floor 2", "Waterfront Villa Yard",
+    };
+    return scene < (sizeof(kSceneNames) / sizeof(kSceneNames[0]))
+        ? kSceneNames[scene] : nullptr;
 }
 
 void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
@@ -30,10 +43,9 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     auto* bus = gbarecomp::active_bus();
     if (!bus) return;
     const std::uint32_t scene = bus->read32(kSceneIdAddress);
-    // The title writes temporary scene values during boot and transitions.
-    // Story locations are currently bounded to the 0..14 scene table in the
-    // reviewed decompilation; ignore startup/transition values outside it.
-    if (scene > 14) {
+    // The supplied scene table contains IDs 0..49. Other values are temporary
+    // boot/transition values and should not be published to Discord.
+    if (scene >= 50) {
         candidate_scene = 0xFFFFFFFFu;
         stable_frames = 0;
         return;
@@ -46,13 +58,7 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     if (stable_frames < kStableSamples) ++stable_frames;
     if (stable_frames < kStableSamples || scene == reported_scene) return;
     reported_scene = scene;
-    if (const char* name = scene_name(scene)) {
-        sims::set_discord_status(name);
-        return;
-    }
-    char status[64] = {};
-    std::snprintf(status, sizeof(status), "At scene %u", scene);
-    sims::set_discord_status(status);
+    if (const char* name = scene_name(scene)) sims::set_discord_status(name);
 }
 
 void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
