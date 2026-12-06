@@ -98,7 +98,10 @@ void presence_worker(std::string client_id) {
     for (;;) {
         HANDLE pipe = INVALID_HANDLE_VALUE;
         for (int index = 0; index < 10 && pipe == INVALID_HANDLE_VALUE; ++index) {
-            const std::string name = "\\\\?\\pipe\\discord-ipc-" + std::to_string(index);
+            // Windows exposes Discord's named pipe through the Win32 device
+            // namespace. This form works with WaitNamedPipe/CreateFile on
+            // current Discord desktop builds.
+            const std::string name = "\\\\.\\pipe\\discord-ipc-" + std::to_string(index);
             if (!WaitNamedPipeA(name.c_str(), 1000)) continue;
             pipe = CreateFileA(name.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                                OPEN_EXISTING, 0, nullptr);
