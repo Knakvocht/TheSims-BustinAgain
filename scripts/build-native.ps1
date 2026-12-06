@@ -4,7 +4,9 @@ param(
     [string]$Configuration = 'Debug',
     [string]$BuildDirectory = 'build-sims',
     [ValidateSet('lle', 'hle')]
-    [string]$ExecutionProfile = 'lle'
+    [string]$ExecutionProfile = 'lle',
+    [ValidateSet('quick', 'release')]
+    [string]$BuildProfile = 'quick'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +38,7 @@ $env:Path = "$mingwRoot;$env:Path"
     "-DGBARECOMP_BIOS=$bios" `
     "-DGBARECOMP_RECOMPILER=$recompiler" `
     "-DGBARECOMP_EXECUTION_PROFILE=$ExecutionProfile" `
-    '-DGBARECOMP_BUILD_PROFILE=quick'
+    "-DGBARECOMP_BUILD_PROFILE=$BuildProfile"
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed with exit code $LASTEXITCODE" }
 
 & $cmake --build $buildPath --parallel 4

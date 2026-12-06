@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-12-07
+
+- Owner reports completing the first few missions, working controller input,
+  and apparently correct live Discord stats/location display. Full progression
+  and saved playtime remain unverified.
+- Owner still reports slow transitions between locations.
+- Both CMake Release builds used engine quick: `-O1`, development rings enabled.
+  Added explicit `-BuildProfile release` support (`-O3`, rings disabled).
+- Corrected `builtin_game_name`, which overrides the runtime window-title
+  setting, to `The Sims Bustin' Again`.
+- Added opt-in transition profiling with timestamped stdout/stderr logs and
+  restoration of process environment settings. Runtime capture remains manual.
+- LLE title build and optimized HLE release build succeeded. Script syntax and
+  whitespace checks passed. In-game title and transition speed need owner testing.
+
 ## 2026-12-06
 
 ### Completed

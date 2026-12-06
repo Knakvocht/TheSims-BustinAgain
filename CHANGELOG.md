@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-07
+
+- Corrected the game window title to The Sims Bustin' Again.
+- Exposed the engine quick/release build policy in the native build script.
+- Added an opt-in transition profiling script with local, timestamped logs.
+- Recorded owner's successful early missions and ongoing transition slowdown.
+
 ## Unreleased — 2026-12-06
 
 - Initialized project documentation and agent instructions.

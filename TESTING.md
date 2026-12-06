@@ -1,5 +1,26 @@
 # Testing
 
+## Transition performance and title validation (2026-12-07)
+
+- Automated checks passed: LLE incremental build, optimized HLE release build,
+  PowerShell syntax parsing for both scripts, and Git whitespace checks.
+  HLE cache confirms `GBARECOMP_BUILD_PROFILE=release` and debug rings OFF;
+  generated Ninja flags confirm `-O3`. No live transition timing was captured.
+- Manual owner result: first few missions completed; Discord stats appear
+  correct. Slow location transitions remain reproducible for the owner.
+- Source/cache inspection: both previous builds used engine `quick`, `-O1`
+  and enabled development rings despite CMake `Release`.
+- Window-title source inspection: `builtin_game_name` takes precedence over
+  `GBARECOMP_WINDOW_TITLE` in SDL window creation.
+- Manual comparison: use the same save and location pair, compare the previous
+  quick build with optimized HLE. Record seconds from leaving the first map
+  until control returns, and repeat three times. Verify title, audio, input,
+  Discord stats and save/load. No measured improvement is claimed yet.
+- If still slow: run `.\scripts\profile-transitions.ps1`, cross the boundary
+  several times, then close normally. Inspect `out/profiles/*.stderr.log` for
+  `[sample]` and `[phase]` entries. The sampler is cumulative and device work
+  may be charged to the current guest PC; use phase data alongside PC samples.
+
 ## Completed
 
 - Repository inventory: passed; only the owner-supplied ROM was present.
