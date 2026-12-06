@@ -21,7 +21,11 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     static std::uint32_t reported_scene = 0xFFFFFFFFu;
     static unsigned stable_frames = 0;
     static std::uint64_t last_sample_frame = 0;
-    if (frame && frame->frame_count < last_sample_frame + 15) return;
+    // Scene detection is diagnostic metadata, not gameplay. Read guest RAM
+    // only once per second so a map transition never competes with rendering.
+    constexpr std::uint64_t kSampleIntervalFrames = 60;
+    constexpr unsigned kStableSamples = 8; // approximately two seconds
+    if (frame && frame->frame_count < last_sample_frame + kSampleIntervalFrames) return;
     if (frame) last_sample_frame = frame->frame_count;
     auto* bus = gbarecomp::active_bus();
     if (!bus) return;
@@ -39,8 +43,8 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
         stable_frames = 0;
         return;
     }
-    if (stable_frames < 120) ++stable_frames; // approximately two seconds
-    if (stable_frames < 120 || scene == reported_scene) return;
+    if (stable_frames < kStableSamples) ++stable_frames;
+    if (stable_frames < kStableSamples || scene == reported_scene) return;
     reported_scene = scene;
     if (const char* name = scene_name(scene)) {
         sims::set_discord_status(name);
