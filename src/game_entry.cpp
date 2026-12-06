@@ -16,10 +16,13 @@ const char* scene_name(std::uint32_t scene) {
     return nullptr;
 }
 
-void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo*) {
+void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     static std::uint32_t candidate_scene = 0xFFFFFFFFu;
     static std::uint32_t reported_scene = 0xFFFFFFFFu;
     static unsigned stable_frames = 0;
+    static std::uint64_t last_sample_frame = 0;
+    if (frame && frame->frame_count < last_sample_frame + 15) return;
+    if (frame) last_sample_frame = frame->frame_count;
     auto* bus = gbarecomp::active_bus();
     if (!bus) return;
     const std::uint32_t scene = bus->read32(kSceneIdAddress);
