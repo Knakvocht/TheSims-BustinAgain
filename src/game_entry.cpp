@@ -37,7 +37,7 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
     // Scene detection is diagnostic metadata, not gameplay. Read guest RAM
     // only once per second so a map transition never competes with rendering.
     constexpr std::uint64_t kSampleIntervalFrames = 60;
-    constexpr unsigned kStableSamples = 8; // approximately two seconds
+    constexpr unsigned kStableSamples = 2; // approximately two seconds
     if (frame && frame->frame_count < last_sample_frame + kSampleIntervalFrames) return;
     if (frame) last_sample_frame = frame->frame_count;
     auto* bus = gbarecomp::active_bus();
