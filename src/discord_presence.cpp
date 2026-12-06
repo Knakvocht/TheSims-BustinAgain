@@ -43,6 +43,22 @@ bool write_frame(HANDLE pipe, unsigned int opcode, const std::string& payload) {
     return true;
 }
 
+bool read_frame(HANDLE pipe, unsigned int& opcode, std::string& payload) {
+    unsigned int header[2] = {};
+    DWORD read = 0;
+    if (!ReadFile(pipe, header, sizeof(header), &read, nullptr) ||
+        read != sizeof(header) || header[1] > 1024 * 1024) return false;
+    payload.assign(header[1], '\0');
+    if (header[1] == 0) {
+        opcode = header[0];
+        return true;
+    }
+    if (!ReadFile(pipe, payload.data(), header[1], &read, nullptr) ||
+        read != header[1]) return false;
+    opcode = header[0];
+    return true;
+}
+
 void drain_responses(HANDLE pipe) {
     char buffer[4096];
     DWORD available = 0;
@@ -78,7 +94,11 @@ void presence_worker(std::string client_id) {
             continue;
         }
 
+        unsigned int response_opcode = 0;
+        std::string response;
         const bool connected = write_frame(pipe, 0, handshake) &&
+                               read_frame(pipe, response_opcode, response) &&
+                               response_opcode == 1 &&
                                write_frame(pipe, 1, activity);
         if (connected) {
             for (int tick = 0; tick < 60; ++tick) {

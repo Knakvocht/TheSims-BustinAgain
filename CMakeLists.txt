@@ -26,3 +26,11 @@ gbarecomp_add_game(TheSimsBustinAgain
         src/discord_presence.cpp
     WINDOW_TITLE "The Sims: Bustin' Again"
 )
+
+# Keep both the launcher binding editor and the runtime on the same GBA pad
+# table. The alternate cardinal bindings make the Xbox left stick act as a
+# second D-pad source while preserving the physical D-pad defaults.
+target_include_directories(gbarecomp_runtime BEFORE PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(TheSimsBustinAgain_launcher BEFORE PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src")
