@@ -50,3 +50,15 @@ they do not constitute a game host or playable executable.
 assembly-origin routines, and a ROM map with one known unresolved routine.
 These are useful address/name/layout inputs, not a replacement for testing the
 static recompiler and runtime.
+
+## Symbol import boundary
+
+`scripts/import-tsbodp-symbols.ps1` imports only `mapped_code` rows with an
+explicit ARM/Thumb mode and `entry_rom_offset` from `tsbodp`'s matching `rev0`
+ROM map. The map's reference SHA-256 is checked before import. The result is a
+generated TSV passed through `--symbols`; it provides names and review
+candidates while GBARecomp still decodes the original ROM bytes.
+
+The seeded pass produced 20,380 functions versus 12,173 in the conservative
+unseeded pass. The 863 seed-only functions must be validated progressively;
+they are not automatically treated as runtime-reachable truth.

@@ -26,6 +26,11 @@
   the current public SDK guide.
 - Added the first conservative ROM identity config at
   `config/sims_rev0.toml`; it contains no unverified manual symbol seeds.
+- Added `scripts/import-tsbodp-symbols.ps1`, importing 2,565 named ARM/Thumb
+  entries from the matching `rev0` ROM map into ignored TSV output.
+- Re-ran GBARecomp with those seeds: 20,380 functions were emitted, including
+  863 entries not found by the unseeded walk. This is a coverage improvement,
+  not a runtime-completeness claim.
 
 ### Not yet tested
 
