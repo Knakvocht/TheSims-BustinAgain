@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-07
 
+- Added read-only v7 snapshot section/register comparison and isolated the first
+  decoder replay failure to a BX LR frame-capture boundary using native stepping.
+
 - Isolated decoder mappings in an experimental config after controlled replay
   proved a regression; restored conservative default and kept both builds.
 - Added config overrides for independent builds and a replay argument adapter.

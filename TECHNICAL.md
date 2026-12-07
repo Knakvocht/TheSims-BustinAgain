@@ -1,5 +1,38 @@
 # Technical notes
 
+## First decoder replay divergence isolated (2026-12-07)
+
+Read-only snapshots of both actual executions are identical at frames 650–653.
+At frame 654 the only differing architectural register is PC: reference
+`0x030034A0`, candidate `0x03003448` (`BX LR`). Reference master cycles are
+183,921,502; candidate 183,921,499. The pending device cycles differ by the same
+three cycles; all other register/flag/banked values match. Original replay
+hashes the full `g_cpu`, including PC (`runtime.cpp` diagnostic regions).
+
+Loaded the candidate's actual frame-654 snapshot and resumed its compiled
+`BX LR` with `--steps 1 --dump-state`. Runtime accounting reports exactly one
+compiled instruction, zero interpreted instructions and zero misses. The
+resulting **entire CPU0 section**, including return-stack and SWI continuation
+ledger, matches the reference snapshot exactly. No opcode or test hash was
+changed to obtain the match. Other sections are not all identical after this
+standalone load/run: startup resets the reported master-cycle counter and
+touches audio/metadata. This is a CPU-boundary test, not a full-machine pass.
+
+Source inspection explains the capture boundary difference: generated code
+checks `runtime_should_yield()` per instruction; the missing-code subtree loop
+in `runtime_arm_default_aborts.cpp` does not. It completes the helper and returns
+before the caller's next prologue services the pending frame. Native execution
+can therefore expose a frame checkpoint before the helper's final BX, where
+the original capture only exposed it afterward. The full-session test still
+fails; this result narrows the first failure to capture/yield granularity and
+does not validate other instructions or justify ignoring PC in replay hashes.
+
+Local evidence: `out/baseline-cpu-dumps/recording/*frame-650..654*`,
+`out/candidate-cpu-dumps/recording/*frame-650..654*`,
+`out/candidate-cpu-dumps/after-bx.state` and `single-step.log`.
+`scripts/compare-snapshots.py` compares v7 snapshot sections and decodes the
+reviewed ARM CPU ABI. `--require-cpu-match` explicitly validates CPU0 only.
+
 ## Transition profile: RAM decoders (2026-12-07)
 
 UPDATE: independent no-mapping control reproduced all 2,200 frames; decoder

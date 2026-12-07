@@ -1,5 +1,11 @@
 # Known issues
 
+- Frame-654 decoder failure is narrowed to a frame checkpoint around BX LR:
+  candidate is one return instruction/three cycles earlier; actual native
+  execution of that instruction makes the complete CPU0 match. This does not
+  resolve the full-session failure or prove parity. Frame-yield consistency
+  between missing-code bridge and generated code needs further validation.
+
 - Controlled comparison confirms a decoder-AOT replay regression: control
   matches all 2,200 frames, decoder candidate diverges at frame 654. Decoder
   mappings are now opt-in via the experimental config. Existing build-sims-hle

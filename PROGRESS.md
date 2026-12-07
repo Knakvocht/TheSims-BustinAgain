@@ -2,6 +2,14 @@
 
 ## 2026-12-07
 
+- Isolated first decoder replay failure: exact same state at frames 650–653;
+  frame 654 differs in PC and three cycles. Running the candidate's single
+  compiled BX LR makes its full CPU0 snapshot match the control exactly.
+- Found a checkpoint granularity difference between per-instruction generated
+  yield checks and the missing-code subtree bridge. Full replay still fails;
+  next work is defining/testing consistent frame boundaries before enabling
+  decoder AOT. No speculative runtime fix or weakened replay hash applied.
+
 - Controlled replay: independent optimized HLE build without decoder mappings
   reproduced all 2,200 recorded frames exactly (exit 0). Decoder candidate
   reproducibly fails at frame 654. This establishes a regression associated

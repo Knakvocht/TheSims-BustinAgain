@@ -1,5 +1,21 @@
 # Testing
 
+## Frame-654 CPU boundary isolation (2026-12-07)
+
+- Reran control and decoder replays with `--dump-frames 650-654` in private
+  reproduction directories. Control again matched all 2,200 frames; decoder
+  again failed at 654. Snapshots at 650, 651, 652 and 653 are byte-identical.
+- At 654 all ARM registers/banked state/flags except PC match. PC differs by a
+  return instruction (candidate 0x03003448; control 0x030034A0), not a contiguous
+  byte offset. Candidate is three master cycles behind.
+- Actual native single-step from candidate snapshot: one compiled BX LR,
+  zero interpretation, zero misses. After stepping, complete CPU0 matches
+  control. CPU0 mismatch check rejects unstepped candidate and accepts stepped
+  candidate. This is not a pass of full-machine or full-session replay.
+- Source review found generated per-instruction yield checks absent from the
+  missing-code subtree loop, explaining different checkpoint boundaries.
+  Experimental mappings remain disabled by default; no hash filtering added.
+
 ## Independent control comparison (2026-12-07)
 
 - Built `build-sims-baseline` with HLE/release, zero decoder code-copy mappings,
