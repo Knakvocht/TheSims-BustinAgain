@@ -6,6 +6,8 @@ All staging, replay comparisons and exit codes remain owned by GBARecomp.
 """
 
 import importlib.util
+import argparse
+import os
 from pathlib import Path
 import re
 import sys
@@ -27,4 +29,19 @@ def load_runner():
 
 
 if __name__ == "__main__":
+    clock_options = argparse.ArgumentParser(add_help=False)
+    clock_mode = clock_options.add_mutually_exclusive_group()
+    clock_mode.add_argument("--clock-capture", metavar="FILE")
+    clock_mode.add_argument("--clock-targets", metavar="FILE")
+    options, remaining = clock_options.parse_known_args()
+    if options.clock_capture or options.clock_targets:
+        if not remaining or remaining[0] != "replay":
+            clock_options.error("Clock options require the replay command")
+        os.environ.pop("SIMS_REPLAY_CLOCK_CAPTURE", None)
+        os.environ.pop("SIMS_REPLAY_CLOCK_TARGETS", None)
+        if options.clock_capture:
+            os.environ["SIMS_REPLAY_CLOCK_CAPTURE"] = str(Path(options.clock_capture).resolve())
+        else:
+            os.environ["SIMS_REPLAY_CLOCK_TARGETS"] = str(Path(options.clock_targets).resolve(strict=True))
+    sys.argv[1:] = remaining
     sys.exit(load_runner().main())

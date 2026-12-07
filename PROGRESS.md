@@ -2,6 +2,19 @@
 
 ## 2026-12-07
 
+- Added opt-in replay clock capture/target synchronization. With the original
+  reference's CPU-clock checkpoints, the decoder build reproduced all 2,200
+  frames bit-identically, exit 0. No region hashes or guest instructions changed.
+- Interpreter work fell from 27,373,212 to 15,218,599 instructions in that
+  controlled replay (about 44.4% fewer interpreted instructions, not a measured
+  frame-time improvement). Fourteen dispatch misses remain; zero healed code.
+- Default diagnostic mode, target deadlines, duplicate HALT/frame boundaries,
+  missing targets, overshoots and malformed schedules have focused C++ tests.
+- Normal unsynchronized candidate replay still rejects frame 654. Keep the
+  conservative default and decoder config opt-in pending ordinary-play timing
+  and input/frame-phase qualification. Next: measure transition speed without
+  sampling overhead, then inspect remaining RAM code coverage.
+
 - Isolated first decoder replay failure: exact same state at frames 650–653;
   frame 654 differs in PC and three cycles. Running the candidate's single
   compiled BX LR makes its full CPU0 snapshot match the control exactly.

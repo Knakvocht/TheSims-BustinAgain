@@ -2,6 +2,11 @@
 
 ## Unreleased — 2026-12-07
 
+- Added opt-in, exact-clock replay synchronization and validated all 2,200
+  captured frames with decoder AOT while retaining the unsynchronized failure.
+- Added schedule contract tests and reproducible application of the local
+  runtime instrumentation patch; ordinary launches leave this mode disabled.
+
 - Added read-only v7 snapshot section/register comparison and isolated the first
   decoder replay failure to a BX LR frame-capture boundary using native stepping.
 

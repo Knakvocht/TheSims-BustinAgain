@@ -1,5 +1,16 @@
 # TODO
 
+## Current transition work
+
+- Measure location transitions without guest sampling/clock-test overhead.
+- Qualify ordinary-play input/frame phase for the opt-in decoder build; exact
+  clock-aligned replay of the captured 2,200 frames now passes.
+- Investigate 14 remaining RAM dispatch misses from aligned replay.
+- Keep full static acceptance separate from discovery runs with interpreter
+  fallback; preserve the real-BIOS LLE reference and original recordings.
+
+## Historical setup backlog (some items completed; see PROGRESS.md)
+
 - Install or expose Visual Studio 2022 C++/CMake tools.
 - Decide whether to use Ninja or the Visual Studio generator and pin the choice.
 - Add a pinned GBARecomp checkout as an external dependency or documented path.

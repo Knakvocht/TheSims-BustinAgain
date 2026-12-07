@@ -1,0 +1,41 @@
+diff --git a/src/runtime/diagnostic_replay.cpp b/src/runtime/diagnostic_replay.cpp
+--- a/src/runtime/diagnostic_replay.cpp
++++ b/src/runtime/diagnostic_replay.cpp
+@@ -2,6 +2,8 @@
+ 
+ #include "diagnostic_replay.h"
+ #include "diagnostic_replay_setting.h"
++#include "replay_clock_sync.h"
++#include "runtime_arm.h"
+ 
+ #include "replay_writer.h"
+ 
+@@ -344,6 +346,7 @@ void DiagnosticReplay::frame_end() {
+     // noticing a restored frame number) is not a frame: skip the pair.
+     skip_begin_ = have_boundary_ && host_.frame() == boundary_frame_;
+     if (skip_begin_) return;
++    if (playing_) replay_clock_sync::capture(host_.frame(), g_runtime_cycles);
+     dump_frame_state();
+     if (playing_) { playback_end(); return; }
+     if (!pending_end_) return;
+diff --git a/src/runtime/runtime_bus_bridge.cpp b/src/runtime/runtime_bus_bridge.cpp
+--- a/src/runtime/runtime_bus_bridge.cpp
++++ b/src/runtime/runtime_bus_bridge.cpp
+@@ -11,6 +11,7 @@
+ #include "../armv4t/runtime_stats.h"
+ #include "runtime_bus_bridge.h"
+ #include "mobile_platform.h"
++#include "replay_clock_sync.h"
+ #include "multiplayer_slice.h"
+ #include "../armv4t/arm_ir.h"
+ #include "../armv4t/symbol_lookup.h"
+@@ -1256,6 +1257,9 @@ extern "C" bool runtime_should_yield(void) {
+         g_runtime_vblank_starts != g_runtime_yielded_vblank_start) {
+         const uint32_t mode = g_cpu.cpsr & 0x1Fu;
+         if (mode == 0x10u || mode == 0x1Fu) {
++            if (gbarecomp::g_active_ppu && !replay_clock_sync::ready(
++                    gbarecomp::g_active_ppu->frame_count(), g_runtime_cycles))
++                return false;
+             g_runtime_yielded_vblank_start = g_runtime_vblank_starts;
+             // Present-in-place when a hook is registered (windowed runner): the
+             // frame is presented from here and the guest resumes WITHOUT

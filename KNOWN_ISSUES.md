@@ -1,5 +1,11 @@
 # Known issues
 
+- Decoder validation now passes all 2,200 original frames when checkpoints and
+  inputs are delivered at the reference CPU clocks. Ordinary replay still has
+  the frame-654 boundary mismatch; neither that test nor its hashes are ignored.
+  Normal-play transition speed/input timing remains unqualified. Decoder config
+  stays opt-in. Aligned candidate still has 14 interpreter dispatch misses.
+
 - Frame-654 decoder failure is narrowed to a frame checkpoint around BX LR:
   candidate is one return instruction/three cycles earlier; actual native
   execution of that instruction makes the complete CPU0 match. This does not

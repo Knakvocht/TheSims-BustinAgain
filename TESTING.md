@@ -1,5 +1,33 @@
 # Testing
 
+## Equal-clock decoder validation (2026-12-07)
+
+- Rebuilt reference with a local diagnostic patch, captured its frame clocks
+  while replaying the owner's session. Full reference replay still matched all
+  2,200 frames. Schedule: `out/reference-frame-clocks.txt`; full log:
+  `out/clock-reference-replay/replay.log`.
+- Rebuilt decoder candidate; replay at those exact clock targets matched all
+  2,200 recorded frames with unchanged CPU, RAM, IO, graphics and save hashes.
+  Final confirmation: `out/clock-final-aligned/replay.log`, exit 0.
+- Target synchronization defers an early checkpoint; it never restores,
+  changes, ignores or rewrites a guest state/hash. Missing targets and crossed
+  deadlines fail. Bootstrap and duplicate boundaries are handled explicitly.
+- Negative control: same final executable, no clock-target option, still
+  fails at 654 (`out/clock-final-ordinary/replay.log`, runtime exit 3). The
+  original strict test has not been weakened.
+- A first target-mode prototype rejected the bootstrap boundary; the next
+  rejected an already-serviced HALT frame at 273. Fixed both control-plane
+  cases and covered them in the standalone contract test.
+- `powershell -File scripts/test-replay-clock.ps1`: passed default mode,
+  valid schedule/deadline/duplicate handling and truncated-schedule rejection.
+- Local runtime patch reverse-check/idempotence passed; it is preserved under
+  `patches/` and applied by the native build script. Native HLE build passed.
+- Counts in aligned run: 15,218,599 interpreted instructions, 14 dispatch
+  misses, zero healed functions/calls, 79.81% native guest instructions. Control
+  interpreted 27,373,212. Hardware SWI/DMA/tick counts agree. These are execution
+  counts, not a transition wall-time benchmark. Full static qualification and
+  normal-play timing remain outstanding.
+
 ## Frame-654 CPU boundary isolation (2026-12-07)
 
 - Reran control and decoder replays with `--dump-frames 650-654` in private

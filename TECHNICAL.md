@@ -1,5 +1,37 @@
 # Technical notes
 
+## Clock-aligned replay validation (2026-12-07)
+
+The first decoder mismatch is a recording/scheduling granularity difference.
+An opt-in differential-test mode now captures the reference frame's master
+clock and lets native execution reach that exact clock before servicing the
+pending VBlank checkpoint. It does not change CPU instructions, state hashes,
+or the device event clock. All 2,200 original frame fingerprints match with
+this alignment; the unsynchronized replay still fails at 654 as a negative
+control. This qualifies the decoder's observed execution at identical input
+delivery points, not all inputs, arbitrary recordings or real-hardware parity.
+
+`src/replay_clock_sync.h` owns the title's test-only schedule; environment
+variables `SIMS_REPLAY_CLOCK_CAPTURE` and `SIMS_REPLAY_CLOCK_TARGETS` enable it.
+The replay wrapper exposes mutually exclusive `--clock-capture FILE` and
+`--clock-targets FILE` options and confines their environment changes to its
+child process. Without either variable no file opens or scheduling deferrals
+occur. Missing frames, malformed rows, non-monotonic schedules and overshoots
+fail rather than silently accepting a new checkpoint. The startup boundary
+before the first recorded frame and duplicate HALT/prologue boundaries are
+explicit exceptions, corresponding to existing replay synchronization rules.
+
+Local modifications to GBARecomp are a seven-line instrumentation patch in
+`patches/gbarecomp-replay-clock-sync.patch`. The build script applies it only
+after a clean check; an already-applied patch is detected by reverse-check.
+Overlapping engine modifications fail and are preserved. No generated game
+source is edited. Runtime license terms still apply to the patched files.
+
+Interpreter instructions: control 27,373,212, aligned candidate 15,218,599.
+Remaining coverage: 14 distinct misses, no successfully healed code. The
+decoder mappings remain experimental/opt-in until normal-play input timing
+and actual transition performance have been assessed.
+
 ## First decoder replay divergence isolated (2026-12-07)
 
 Read-only snapshots of both actual executions are identical at frames 650–653.

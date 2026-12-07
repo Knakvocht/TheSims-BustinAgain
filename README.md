@@ -62,6 +62,16 @@ runtime's value-option list so audio and scaling values are preserved. Replay
 state comparisons and failure exit codes remain unchanged. The upstream runner
 stages a private player and save under `--work`; choose an ignored `out/` path.
 
+The native build automatically applies the reviewed local runtime diagnostic
+patch in `patches/`; it refuses conflicting engine changes. For differential
+tests only, replay a reference with `--clock-capture out/reference-clocks.txt`,
+then the candidate with `--clock-targets out/reference-clocks.txt` to compare at
+the same CPU clocks. Original hashes are still checked. Do not use this mode
+to claim normal-play timing or complete game parity. Decoder mappings remain
+opt-in through `config/sims_rev0_decoders_experimental.toml`.
+Run `powershell -File scripts/test-replay-clock.ps1` for the focused schedule
+contract tests. Clock synchronization is inactive during normal launches.
+
 - [GBARecomp](https://github.com/mstan/gbarecomp)
 - [tsbodp matching decompilation](https://github.com/DaBrown95/tsbodp)
 - [BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp)

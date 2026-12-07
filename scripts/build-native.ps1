@@ -31,6 +31,7 @@ foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $s
 }
 
 $env:Path = "$mingwRoot;$env:Path"
+& (Join-Path $PSScriptRoot 'apply-runtime-patches.ps1')
 & $cmake -S $projectRoot -B $buildPath -G Ninja `
     "-DCMAKE_BUILD_TYPE=$Configuration" `
     "-DCMAKE_C_COMPILER=$gcc" `
