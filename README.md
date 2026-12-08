@@ -29,6 +29,8 @@ optional Recomp Achievements support after gameplay parity is established.
 Optional Discord Rich Presence setup is documented in [DISCORD.md](DISCORD.md).
 The launcher layout follows the owner's wireframe; build/asset instructions
 are in [LAUNCHER.md](LAUNCHER.md). Current local player: `build-sims-launcher`.
+Its Frutiger Aero shell includes a matching titlebar, glossy controls, a GitHub
+icon and an explicit **Load a ROM to play** prompt when no ROM is selected.
 
 ## Local checks
 

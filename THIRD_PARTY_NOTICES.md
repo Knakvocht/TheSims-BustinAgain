@@ -1,8 +1,16 @@
 # Third-party notices
 
+- The GitHub mark in `assets/launcher/github.svg` is from
+  [Bootstrap Icons](https://icons.getbootstrap.com/icons/github/), copyright
+  2019–2024 The Bootstrap Authors, MIT. The full notice is retained in
+  `licenses/bootstrap-icons-MIT.txt`. The build rasterizes it offline to a
+  transparent TGA; the source shape is retained, with a launcher-colored fill.
+  This icon license does not apply to the owner's game cover or trademarks.
+
 - recomp-ui is MIT licensed, Copyright (c) 2026 Matthew Stanley; full notice
   is retained in `licenses/recomp-ui-MIT.txt`. The optional title-shell hook
-  is recorded in `patches/recomp-ui-title-shell.patch` (2026-12-08); the
+  and custom-chrome integration are recorded in
+  `patches/recomp-ui-title-shell.patch` (2026-12-08/09); the
   corresponding game-owned layout is `src/sims_launcher_shell.h`.
 - `patches/gbarecomp-launcher-bios-visibility.patch` records local 2026-12-08
   changes to the engine launcher metadata/seam under its original terms.

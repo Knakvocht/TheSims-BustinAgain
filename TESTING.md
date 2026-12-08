@@ -1,5 +1,32 @@
 # Testing
 
+## Frutiger Aero launcher (2026-12-09)
+
+- Latest Release/release/qa-stop BIOS-free executable builds successfully.
+  Final window-control binary reproduces all 1,326 doorway frames, exact
+  hashes, misses/interpreted/healed all zero, exit 0:
+  `out/launcher-aero-accepted-regression/replay.log`.
+- Icon rasterizer tests: 2 pass (real licensed path, deterministic BGRA TGA,
+  alpha coverage/cutout and unsupported-command rejection). Staging tests:
+  3 pass. Existing runtime patches reverse-check as already applied.
+- Actual window, private copied executable and smoke.sav only: full cover,
+  glossy buttons, GitHub silhouette, matching caption and settings page.
+  Maximize reaches the 2560x1408 monitor work area; restore returns to
+  1100x880 at its prior position. Earlier SDL-only maximize/restore failed;
+  native tracking bounds plus explicit restore geometry fix that observed case.
+  Minimize button invoked and window successfully reactivated.
+  Dragging the titlebar moved the window by the requested 60x40 pixels.
+  Play reached the rendered language-selection menu including Dutch; private
+  smoke save only, then closed normally. No BIOS picker was needed.
+- Separate private package with empty ROM path/no cached selection visibly
+  shows `Load a ROM to play`; verified input shows `Ready to play`.
+  Invalid-input wording is implemented but not yet checked in a real window.
+- Other DPI settings, multiple monitors and physical Xbox navigation remain
+  unverified. No new transition-performance improvement is claimed.
+- Automated edge/corner drags did not change dimensions despite native hit
+  handling. Manual edge resizing remains unresolved; do not report it as
+  working. Maximize/restore and titlebar dragging were observed separately.
+
 ## Launcher wireframe implementation (2026-12-08)
 
 - Built `build-sims-launcher`, Release/release/qa-stop, BIOS-free with reviewed

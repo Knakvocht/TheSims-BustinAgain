@@ -59,6 +59,8 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game.toml")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/svg_icon.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/github.svg"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/theme_game.ini")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
     ${_launcher_stage_args} RESULT_VARIABLE _launcher_stage_result)
@@ -81,4 +83,4 @@ target_include_directories(gbarecomp_runtime BEFORE PRIVATE
 target_include_directories(TheSimsBustinAgain_launcher BEFORE PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(TheSimsBustinAgain_launcher PRIVATE
-    RECOMP_UI_CUSTOM_SHELL_HEADER="sims_launcher_shell.h")
+    RECOMP_UI_CUSTOM_SHELL_HEADER="sims_launcher_shell.h" RECOMP_UI_CUSTOM_CHROME=1)

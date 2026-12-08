@@ -1,20 +1,75 @@
 diff --git a/src/common/backends/imgui/launcher_imgui.cpp b/src/common/backends/imgui/launcher_imgui.cpp
-index 737d466..b7620e1 100644
+index 737d466..9933719 100644
 --- a/src/common/backends/imgui/launcher_imgui.cpp
 +++ b/src/common/backends/imgui/launcher_imgui.cpp
-@@ -17542,8 +17542,15 @@ static void draw_provider_job_progress(const LauncherTheme& th, const char* titl
+@@ -115,6 +115,9 @@ extern "C" void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hoo
+ #include <vector>
+ #if defined(_WIN32)
+ #include <direct.h>
++#if defined(RECOMP_UI_CUSTOM_CHROME)
++#include <SDL_syswm.h>
++#endif
+ #else
+ #include <sys/stat.h>
+ #endif
+@@ -17542,8 +17545,16 @@ static void draw_provider_job_progress(const LauncherTheme& th, const char* titl
      ImGui::PopStyleColor();
  }
  
+-void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logical_h) {
 +#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
 +#include RECOMP_UI_CUSTOM_SHELL_HEADER
 +#endif
 +
- void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logical_h) {
++void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logical_h,
++             LauncherPlatform* platform) {
      launcher_model_custom_content_poll(m);
 +#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
-+    if (draw_title_launcher_shell(m, th, logical_w, logical_h)) return;
++    if (draw_title_launcher_shell(m, th, logical_w, logical_h, platform)) return;
 +#endif
      ImGuiViewport* vp = ImGui::GetMainViewport();
      ImGui::SetNextWindowPos(vp->Pos);
      ImGui::SetNextWindowSize(vp->Size);
+@@ -18434,6 +18445,9 @@ extern "C" LngAction launcher_backend_run(LauncherPlatform* p,
+             g_wordmark = launcher_texture_load(
+                 asset((std::string("assets/img/") + bprof->wordmark_image).c_str()).c_str());
+     }
++#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
++    title_launcher_open(p);
++#endif
+     // Transfer Pak cartridge art (only a console with accessory ports needs
+     // it): real GB cart PNGs keyed by cart_kind, empty shell at index 0 (see
+     // g_cart / pak_body_transfer).
+@@ -18743,7 +18757,7 @@ extern "C" LngAction launcher_backend_run(LauncherPlatform* p,
+             draw_provider_job_progress(*th, "Preparing game##launch_commit", "Preparing your game...",
+                 launch_commit.job, launch_commit.close_requested || p->should_quit);
+         else if (m->setup_preparing) draw_setup_wizard_modal(m, *th);
+-        else draw_ui(m, *th, p->logical_w, p->logical_h);
++        else draw_ui(m, *th, p->logical_w, p->logical_h, p);
+         if (!provider_job_pending()) card_manager_ui::draw(m);
+         ImGui::Render();
+ 
+@@ -18819,6 +18833,9 @@ extern "C" LngAction launcher_backend_run(LauncherPlatform* p,
+     launcher_texture_free(&g_pad);
+     launcher_texture_free(&g_pad_analog);
+     launcher_texture_free(&g_pad_digital);
++#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
++    title_launcher_close();
++#endif
+     launcher_texture_free(&g_brand);
+     launcher_texture_free(&g_verdict_ok);
+     launcher_texture_free(&g_verdict_warn);
+diff --git a/src/common/launcher_platform_sdl2.c b/src/common/launcher_platform_sdl2.c
+index b6a1e54..289aa45 100644
+--- a/src/common/launcher_platform_sdl2.c
++++ b/src/common/launcher_platform_sdl2.c
+@@ -286,6 +286,9 @@ bool launcher_platform_open(LauncherPlatform* p, const char* title,
+     }
+     Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
+                           SDL_WINDOW_ALLOW_HIGHDPI;
++#if defined(RECOMP_UI_CUSTOM_CHROME) && !defined(__ANDROID__)
++    window_flags |= SDL_WINDOW_BORDERLESS;
++#endif
+     /* Automated launcher checks must not steal the user's desktop/focus. */
+     const bool test_hidden = getenv("LNG_SCRIPT") && getenv("LNG_TEST_HIDDEN");
+     if (s_hidden_window || test_hidden) window_flags |= SDL_WINDOW_HIDDEN;

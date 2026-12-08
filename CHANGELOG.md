@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-09
+
+- Added Frutiger Aero gradients, glossy controls, bubbles and matching native
+  window chrome to the launcher. Added a licensed GitHub icon and offline
+  conversion without extra build dependencies.
+- Added explicit missing-ROM and invalid-ROM footer guidance.
+
 ## Unreleased — 2026-12-08
 
 - Implemented the owner's launcher wireframe with full cover, narrow rail,

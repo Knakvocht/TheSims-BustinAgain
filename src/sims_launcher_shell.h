@@ -1,15 +1,17 @@
 // Title-owned layout, included inside recomp-ui's ImGui backend namespace.
 // Actions, validation, settings, binding capture and launch lifetime remain
 // owned by the shared model/backend. No game state is touched here.
+#include "sims_aero.h"
 
 static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
-                                      int /*logical_w*/, int /*logical_h*/) {
+                                      int /*logical_w*/, int /*logical_h*/, LauncherPlatform* platform) {
     if (m->in_session || (m->view != LNG_VIEW_DASHBOARD &&
-        m->view != LNG_VIEW_SETTINGS && m->view != LNG_VIEW_CONTROLLER)) return false;
+        m->view != LNG_VIEW_SETTINGS && m->view != LNG_VIEW_CONTROLLER &&
+        m->view != LNG_VIEW_MODS)) return false;
     static bool files_page = false;
     const bool home = m->view == LNG_VIEW_DASHBOARD;
     ImGuiViewport* vp = ImGui::GetMainViewport();
-    const float rail = px(56), footer = px(64), pad = px(12), button_h = px(40);
+    const float rail = px(56), footer = px(64), pad = px(12), button_h = px(40), title_h=px(50);
     const ImVec2 origin = vp->Pos, size = vp->Size;
     ImGui::SetNextWindowPos(origin);
     ImGui::SetNextWindowSize(size);
@@ -21,11 +23,22 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
     ImGui::PopStyleColor();
     ImGui::PopStyleVar();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    const ImVec2 image_min(origin.x + rail, origin.y);
+    const ImVec2 image_min(origin.x + rail, origin.y + title_h);
     const ImVec2 image_max(origin.x + size.x, origin.y + size.y - footer);
-    dl->AddRectFilled(origin, ImVec2(origin.x + rail, image_max.y), imcol(th.panel));
-    dl->AddRectFilled(ImVec2(origin.x, image_max.y), ImVec2(origin.x + size.x, origin.y + size.y), imcol(th.panel));
-    dl->AddLine(ImVec2(origin.x + rail, origin.y), ImVec2(origin.x + rail, image_max.y), imcol(th.border));
+    sims_gradient(dl,origin,ImVec2(origin.x+size.x,origin.y+size.y),
+                   ImVec4(.35f,.78f,.94f,1),ImVec4(.91f,.99f,1,1));
+    for(int i=0;i<7;++i) {
+        const float radius=px(18+i*6);
+        const ImVec2 center(origin.x+rail+px(45+(i%2)*30),origin.y+title_h+px(80+i*94));
+        dl->AddCircleFilled(center,radius,IM_COL32(255,255,255,35),48);
+        dl->AddCircle(center,radius,IM_COL32(255,255,255,130),48,px(1));
+        dl->AddCircleFilled(ImVec2(center.x-radius*.3f,center.y-radius*.3f),radius*.23f,IM_COL32(255,255,255,120),24);
+    }
+    sims_gradient(dl,ImVec2(origin.x,origin.y+title_h),ImVec2(origin.x+rail,image_max.y),
+                   ImVec4(.85f,.97f,1,1),ImVec4(.58f,.85f,.94f,1));
+    sims_gradient(dl,ImVec2(origin.x,image_max.y),ImVec2(origin.x+size.x,origin.y+size.y),
+                   ImVec4(.90f,.98f,1,1),ImVec4(.55f,.83f,.93f,1),0,true);
+    sims_titlebar(platform,origin,size);
 
     // The full cover stays visible: no stretching or cropping off its title.
     if (home && g_boxart.id && g_boxart.w > 0 && g_boxart.h > 0) {
@@ -40,14 +53,12 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         ImGui::TextUnformatted("The Sims Bustin' Again");
     }
 
-    // The owner will create the repository later. The disabled, labelled
-    // control communicates that state and never opens an invented URL.
-    ImGui::SetCursorScreenPos(ImVec2(origin.x + px(4), origin.y + px(8)));
-    ImGui::SetWindowFontScale(.8f);
-    ImGui::BeginDisabled();
-    ImGui::Button("Git\nHub", ImVec2(rail - px(8), button_h));
-    ImGui::EndDisabled();
-    ImGui::SetWindowFontScale(1.0f);
+    // The repository is deferred, but the actual licensed GitHub mark is shown.
+    const ImVec2 github_pos(origin.x+px(6),origin.y+title_h+px(10));
+    ImGui::SetCursorScreenPos(github_pos);
+    sims_glass_button("##github",ImVec2(rail-px(12),button_h),false);
+    if(sims_github.id) dl->AddImage(tid(sims_github),ImVec2(github_pos.x+px(6),github_pos.y+px(4)),
+                                   ImVec2(github_pos.x+px(38),github_pos.y+px(36)));
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         ImGui::SetTooltip("Project page coming later");
 
@@ -55,13 +66,13 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         ImGui::SetCursorScreenPos(ImVec2(image_min.x + pad, image_min.y + pad));
         begin_container("sims_settings", ImVec2(image_max.x - image_min.x - pad * 2,
                                                 image_max.y - image_min.y - pad * 2));
-        if (ImGui::Button("Home", ImVec2(px(80), button_h)))
+        if (sims_glass_button("Home", ImVec2(px(80), button_h)))
             launcher_model_set_view(m, LNG_VIEW_DASHBOARD);
         const auto tab = [&](const char* label, float width) {
             const float edge = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
             if (ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + px(width) <= edge)
                 ImGui::SameLine();
-            return ImGui::Button(label, ImVec2(px(width), button_h));
+            return sims_glass_button(label, ImVec2(px(width), button_h));
         };
         if (tab("Display & audio", 160)) {
             files_page = false;
@@ -74,7 +85,8 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         }
         if (m->mods && tab("Mods", 80)) launcher_model_set_view(m, LNG_VIEW_MODS);
         ImGui::Dummy(ImVec2(0, px(12)));
-        if (m->view == LNG_VIEW_CONTROLLER) draw_controller(m, th);
+        if (m->view == LNG_VIEW_MODS) draw_mods(m, th);
+        else if (m->view == LNG_VIEW_CONTROLLER) draw_controller(m, th);
         else if (files_page) panel_game_draw(m, &th);
         else draw_settings(m, th);
         end_container();
@@ -85,18 +97,12 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
     const bool enabled = (launcher_model_can_launch(m) || launcher_model_bios_blocks_play(m)) &&
         launcher_model_rom_sources_ready(m) && !launching && !launcher_model_custom_content_busy(m);
     if (rui_nav_rehome_to_play()) ImGui::SetKeyboardFocusHere();
-    ImGui::BeginDisabled(!enabled);
-    ImGui::PushStyleColor(ImGuiCol_Button, col(th.accent_dim));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, col(th.accent));
-    ImGui::PushStyleColor(ImGuiCol_Text, col(th.accent_text));
-    if (ImGui::Button(launching ? "Starting..." : "Play", ImVec2(px(96), button_h))) press_play(m);
-    ImGui::PopStyleColor(3);
-    ImGui::EndDisabled();
+    if (sims_glass_button(launching ? "Starting..." : "Play", ImVec2(px(96), button_h),enabled,true)) press_play(m);
     ImGui::SetItemDefaultFocus();
     if (!enabled && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         ImGui::SetTooltip("%s", m->rom_detail[0] ? m->rom_detail : "Select a verified ROM first");
     ImGui::SameLine(0, px(12));
-    if (ImGui::Button("Load ROM", ImVec2(px(128), button_h))) {
+    if (sims_glass_button("Load ROM", ImVec2(px(128), button_h))) {
         const auto filter = active_rom_filter(m, (const SystemProfile*)m->profile);
         request_rom_picker(m, "Select your original GBA ROM", filter.patterns,
                            filter.pattern_count, filter.desc, false);
@@ -105,12 +111,16 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         ImGui::SameLine(0, px(20));
         ImGui::AlignTextToFramePadding();
         const bool ready = launcher_model_rom_verified(m);
+        const char* status = ready ? "Ready to play" :
+            (!m->rom_full[0] || !m->rom_present) ? "Load a ROM to play" :
+            "ROM not recognized - load a valid ROM";
         ImGui::TextColored(col(ready ? th.good : th.warn), "%s",
-                           ready ? "Ready to play" : "Select a ROM");
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", m->rom_full);
+                           status);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",
+            m->rom_detail[0] ? m->rom_detail : m->rom_full);
     }
     ImGui::SetCursorScreenPos(ImVec2(origin.x + size.x - pad - px(48), image_max.y + pad));
-    if (ImGui::Button("##sims_settings_button", ImVec2(px(48), button_h))) {
+    if (sims_glass_button("##sims_settings_button", ImVec2(px(48), button_h))) {
         files_page = false;
         launcher_model_set_view(m, home ? LNG_VIEW_SETTINGS : LNG_VIEW_DASHBOARD);
     }

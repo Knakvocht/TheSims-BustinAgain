@@ -1,6 +1,10 @@
 # Known issues
 
-- New launcher follows the owner's wireframe; final visual acceptance and
+- Aero edge/corner resize did not change dimensions during automated drag
+  attempts. Native hit handling exists but this interaction remains unresolved.
+  Maximize/restore and moving by the titlebar work in the tested configuration.
+
+- New Aero launcher follows the owner's wireframe; final visual acceptance and
   physical Xbox navigation remain pending. The GitHub control is intentionally
   inactive until the owner creates a repository. No external URL is guessed.
 - Optional cover artwork is a local input; clean checkouts contain its theme

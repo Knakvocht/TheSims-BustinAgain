@@ -51,6 +51,9 @@ def main():
     stage_config(root / "game.toml", output / "game.toml")
     assets = output / "assets"
     assets.mkdir(exist_ok=True)
+    from svg_icon import rasterize
+    (assets / "img").mkdir(exist_ok=True)
+    rasterize(root / "assets/launcher/github.svg", assets / "img/github.tga")
     shutil.copyfile(root / "assets/launcher/theme_game.ini", assets / "theme_game.ini")
     if args.artwork:
         folder = assets / "img"

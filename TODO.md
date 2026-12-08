@@ -2,8 +2,9 @@
 
 ## Launcher
 
-- Owner review of the wireframe layout and real Xbox navigation test.
+- Owner review of the Frutiger Aero implementation and real Xbox navigation.
 - Check narrow windows and alternate Windows DPI scales; refine to feedback.
+- Resolve edge resizing: automated drags currently leave dimensions unchanged.
 - Connect the GitHub control only after the owner creates/provides a repository.
 - Keep logo/cover local; do not commit or publish game artwork.
 

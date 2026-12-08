@@ -4,11 +4,19 @@
 
 `RECOMP_UI_CUSTOM_SHELL_HEADER` is a title-target-only compile definition. The
 recomp-ui patch includes that header after shared widget/helper definitions and
-offers it the draw call. The Sims header handles Home/Settings/Controls; other
+offers it the draw call. The Sims header handles Home/Settings/Controls/Mods; other
 views and in-session surfaces retain the shared renderer. The shell uses the
 existing `press_play`, `request_rom_picker`, model validation, deferred commit
 worker and settings/binding/save widgets. Cover fitting preserves aspect and
 whole-image visibility. Footer/rail sizes use shared DPI scaling helpers.
+
+`RECOMP_UI_CUSTOM_CHROME` selects a borderless SDL2 launcher window only for
+this title. `sims_aero.h` provides glossy drawing and native hit testing.
+On Windows a temporary WNDPROC removes the caption while retaining native
+resize/minimize/maximize styles. Work-area bounds include tracking limits;
+button-driven restore explicitly reinstates saved geometry because SDL2's
+borderless restore can retain the maximized dimensions. The game window is
+unaffected. The GitHub SVG is rasterized offline with the standard library.
 
 `launcher_expose_bios` defaults true in RunOptions. The title clears it only
 for BIOS-free packages. Required-image mode always retains the picker; native

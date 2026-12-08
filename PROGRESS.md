@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-12-09 — Aero launcher
+
+- Replaced the dark appearance with sky gradients, glass buttons/bubbles,
+  a matching titlebar and an actual MIT-licensed GitHub icon. Cover stays local.
+- Explicit footer prompt without ROM: `Load a ROM to play`. Confirmed in a
+  private player with an empty ROM path and no cached selection.
+- Release qa-stop build passes; icon/staging tests pass (2 + 3). Aero build
+  reproduces all 1,326 doorway frames, zero fallback, BIOS-free:
+  `out/launcher-aero-accepted-regression/replay.log`. This does not resolve transition lag.
+- Window controls: maximize/restore, titlebar movement and close observed;
+  Play reaches language selection. Edge resize did not respond to automated
+  drags and needs further investigation/manual checking.
+- GitHub linking remains deferred. Physical Xbox navigation and alternate
+  DPI/monitor configurations remain manual checks.
+
 ## 2026-12-08
 
 - Owner confirms BIOS-free play works very well; individual manual checks were

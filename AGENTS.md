@@ -20,6 +20,9 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 - The owner's wireframe is the launcher reference: cover, narrow left rail,
   bottom-left Play/Load ROM, bottom-right settings gear. GitHub is deferred
   until the owner creates a repository; never publish or invent its URL.
+- Keep the requested Frutiger Aero styling, including the custom titlebar.
+  The committed MIT Bootstrap GitHub SVG is separate from private game artwork;
+  retain its license. Test native window controls when changing the chrome.
 - Record tested, assumed, and unverified behaviour separately.
 - Static acceptance requires an `ExecutionProfile qa-stop` build, startup
   `stop_on_miss=1`, exact replay and zero fallback counters. An environment
