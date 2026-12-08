@@ -15,6 +15,11 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 - Use decompilation projects for symbol and layout evidence, not as a substitute
   for runtime validation.
 - Keep generated sources outside version control.
+- Launcher cover/logo images are owner-supplied local inputs, staged under
+  ignored output. Commit only the layout/theme/staging code, never the artwork.
+- The owner's wireframe is the launcher reference: cover, narrow left rail,
+  bottom-left Play/Load ROM, bottom-right settings gear. GitHub is deferred
+  until the owner creates a repository; never publish or invent its URL.
 - Record tested, assumed, and unverified behaviour separately.
 - Static acceptance requires an `ExecutionProfile qa-stop` build, startup
   `stop_on_miss=1`, exact replay and zero fallback counters. An environment

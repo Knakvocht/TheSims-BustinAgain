@@ -1,5 +1,12 @@
 # TODO
 
+## Launcher
+
+- Owner review of the wireframe layout and real Xbox navigation test.
+- Check narrow windows and alternate Windows DPI scales; refine to feedback.
+- Connect the GitHub control only after the owner creates/provides a repository.
+- Keep logo/cover local; do not commit or publish game artwork.
+
 ## BIOS-free play
 
 - Manually launch build-sims-bios-free with the BIOS field empty. Verify fresh

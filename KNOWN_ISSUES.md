@@ -1,5 +1,11 @@
 # Known issues
 
+- New launcher follows the owner's wireframe; final visual acceptance and
+  physical Xbox navigation remain pending. The GitHub control is intentionally
+  inactive until the owner creates a repository. No external URL is guessed.
+- Optional cover artwork is a local input; clean checkouts contain its theme
+  and layout but no copyrighted image. Narrow-window/DPI variants need tests.
+
 - BIOS-free player passes fresh 1,200-frame headless boot and 1,326 frames of
   the owner's doorway recording with zero fallback. Firmware logo/chime is
   skipped; BIOS-intro snapshots require the original BIOS reference. Full

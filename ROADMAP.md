@@ -33,6 +33,7 @@
 
 ## Phase 5 — Optional PC enhancements
 
+- [ ] Owner approval and controller qualification of the wireframe launcher
 - [ ] Configurable scaling, fullscreen and controls
 - [ ] Optional controller, widescreen and frame-pacing improvements
 - [ ] Steam Deck/ROG Ally evaluation

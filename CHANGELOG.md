@@ -2,6 +2,11 @@
 
 ## Unreleased — 2026-12-08
 
+- Implemented the owner's launcher wireframe with full cover, narrow rail,
+  bottom Play/ROM actions and settings gear backed by real shared controls.
+- Added local artwork/theme staging, verified/rebased runtime input paths and
+  BIOS-picker visibility policy for native packages. Preserved existing players.
+
 - Added BIOS-free build/launch support without generated retail firmware,
   preserving optional BIOS-backed references. Connected existing native wait
   services and added no-image regression coverage. Passed 1,200-frame boot and

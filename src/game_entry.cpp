@@ -76,6 +76,8 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
 void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
     sims::start_discord_presence();
     options.bios_free_supported = SIMS_BIOS_FREE != 0;
+    options.launcher_expose_bios = SIMS_BIOS_FREE == 0;
+    options.launcher_expose_widescreen = false;
     // These are title identity and launcher metadata only. Hardware behaviour
     // remains in the shared GBA runtime and generated cartridge code.
     options.builtin_game_name = "The Sims Bustin' Again";

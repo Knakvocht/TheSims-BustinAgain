@@ -1,0 +1,20 @@
+diff --git a/src/common/backends/imgui/launcher_imgui.cpp b/src/common/backends/imgui/launcher_imgui.cpp
+index 737d466..b7620e1 100644
+--- a/src/common/backends/imgui/launcher_imgui.cpp
++++ b/src/common/backends/imgui/launcher_imgui.cpp
+@@ -17542,8 +17542,15 @@ static void draw_provider_job_progress(const LauncherTheme& th, const char* titl
+     ImGui::PopStyleColor();
+ }
+ 
++#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
++#include RECOMP_UI_CUSTOM_SHELL_HEADER
++#endif
++
+ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logical_h) {
+     launcher_model_custom_content_poll(m);
++#ifdef RECOMP_UI_CUSTOM_SHELL_HEADER
++    if (draw_title_launcher_shell(m, th, logical_w, logical_h)) return;
++#endif
+     ImGuiViewport* vp = ImGui::GetMainViewport();
+     ImGui::SetNextWindowPos(vp->Pos);
+     ImGui::SetNextWindowSize(vp->Size);

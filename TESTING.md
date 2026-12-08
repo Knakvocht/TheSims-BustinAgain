@@ -1,5 +1,40 @@
 # Testing
 
+## Launcher wireframe implementation (2026-12-08)
+
+- Built `build-sims-launcher`, Release/release/qa-stop, BIOS-free with reviewed
+  decoder/audio/collision overlays. Final sketch shell replay: all 1,326
+  doorway frames match with zero interpreter/healed/missing dispatch work,
+  exit 0 (`out/launcher-sketch-regression/replay.log`).
+- Computer-use checks on a private copied player/save under out/: main cover
+  layout, Play/Load ROM/gear placement, native ROM-picker open and cancel,
+  ROM remains verified after cancel, settings opened by the gear with no BIOS
+  panel. The art is fitted without cropping or distortion.
+  The new bottom-left Play button started the actual rendered language menu
+  using the private smoke.sav; the game was then closed normally.
+  Final cosmetic build passed and the divider-free bottom bar was visually
+  checked in the actual build-sims-launcher executable, left open for review.
+- Before the wireframe revision, the same native settings/model integration
+  passed volume 100→95, close/reopen persistence, controls-page navigation and
+  Play→rendered language-selection screen. Recorded launch args carried 95
+  volume and an explicit empty BIOS despite a valid BIOS cache. Private
+  `smoke.sav` only. That fresh GUI session replayed all 1,973 frames exactly,
+  zero fallback (`out/launcher-native-boot-replay/replay.log`). These are widget/
+  model checks, not owner approval of the superseded card layout.
+- `scripts/test-launcher-staging.py`: three tests pass for rebasing paths with
+  spaces/apostrophes/Unicode, rejecting wrong input hashes before output and
+  preserving source/input bytes without copying a ROM. Actual staged nested
+  ROM path also resolves to the supplied hash. PNG→TGA decoded pixels match.
+- Eleven upstream theme parser fixtures pass via an ignored test-source copy
+  whose Linux-only /tmp name is changed to a relative Windows temp filename.
+  The unadapted fixture fails its temp-file case on Windows; no assertions or
+  theme behavior were removed. Initial CMake PNG staging lacked Pillow in
+  MSYS Python; resolved by converting once with the available Pillow Python
+  and staging TGA through the standard library.
+- Physical Xbox navigation, arbitrary resize/DPI layouts, save import/clear
+  and owner acceptance of the wireframe implementation remain unverified.
+  No new transition-performance improvement is claimed.
+
 ## BIOS-free player (2026-12-08)
 
 - Built `build-sims-bios-free` with qa-stop/release/Release and the decoder,

@@ -1,5 +1,14 @@
 # Third-party notices
 
+- recomp-ui is MIT licensed, Copyright (c) 2026 Matthew Stanley; full notice
+  is retained in `licenses/recomp-ui-MIT.txt`. The optional title-shell hook
+  is recorded in `patches/recomp-ui-title-shell.patch` (2026-12-08); the
+  corresponding game-owned layout is `src/sims_launcher_shell.h`.
+- `patches/gbarecomp-launcher-bios-visibility.patch` records local 2026-12-08
+  changes to the engine launcher metadata/seam under its original terms.
+  Owner-supplied cover art is staged only in ignored local output and is not
+  included in repository sources or granted a new license by these notices.
+
 - BIOS-free wait-service integration dated 2026-12-08 is retained in
   `patches/gbarecomp-bios-free-waits.patch`, including regression tests.
   GBARecomp `bios_hle.cpp` is derived from mGBA BIOS HLE by Jeffrey Pfau and

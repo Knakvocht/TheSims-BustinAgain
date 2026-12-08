@@ -10,7 +10,8 @@ param(
     [string]$RecompConfig = 'config/sims_rev0.toml',
     [switch]$EnableRuntimeRecompilation,
     [string[]]$ConfigOverlays = @(),
-    [switch]$WithBios
+    [switch]$WithBios,
+    [string]$LauncherArtwork = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,6 +46,10 @@ foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $symbols,
 }
 
 $env:Path = "$mingwRoot;$env:Path"
+$launcherArgs = @()
+if ($LauncherArtwork) {
+    $launcherArgs += "-DSIMS_LAUNCHER_ARTWORK=$((Resolve-Path -LiteralPath $LauncherArtwork).Path)"
+}
 & (Join-Path $PSScriptRoot 'apply-runtime-patches.ps1')
 # Keep the generator synchronized with reviewed compiler patches. A stale host
 # tool would otherwise emit old guards despite a newly patched runtime.
@@ -63,7 +68,7 @@ if ($LASTEXITCODE -ne 0) { throw "Host recompiler build failed with exit code $L
     "-DSIMS_RECOMP_CONFIG=$configPath" `
     "-DSIMS_RECOMP_OVERLAYS=$($ConfigOverlays -join ';')" `
     "-DSIMS_RUNTIME_RECOMPILATION=$($EnableRuntimeRecompilation.IsPresent.ToString().ToUpperInvariant())" `
-    "-DGBARECOMP_BUILD_PROFILE=$BuildProfile"
+    "-DGBARECOMP_BUILD_PROFILE=$BuildProfile" @launcherArgs
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed with exit code $LASTEXITCODE" }
 
 & $cmake --build $buildPath --parallel 4

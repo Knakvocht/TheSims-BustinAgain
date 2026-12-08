@@ -1,0 +1,34 @@
+diff --git a/src/runtime/launcher_seam.h b/src/runtime/launcher_seam.h
+index 7e5ad0d..ff14fb9 100644
+--- a/src/runtime/launcher_seam.h
++++ b/src/runtime/launcher_seam.h
+@@ -930,6 +930,7 @@ inline int gbarecomp_launcher_preboot(std::vector<std::string>& args,
+     }
+ 
+     RecompLauncherCSettings ls;
++    if (!title_requires_bios && !opts.launcher_expose_bios) seed_bios.clear();
+     std::memset(&ls, 0, sizeof(ls));
+     ls.output_method = 2;                 // launcher UI renders via OpenGL
+     ls.window_scale  = cfg.scale;
+@@ -986,6 +987,7 @@ inline int gbarecomp_launcher_preboot(std::vector<std::string>& args,
+     RecompLauncherCGameInfo gi;
+     std::memset(&gi, 0, sizeof(gi));
+     launcher_profile_apply("gba", &gi);   // GBA identity + capability defaults
++    gi.has_bios = (title_requires_bios || opts.launcher_expose_bios) ? 1 : 0;
+     gi.name = opts.builtin_game_name ? opts.builtin_game_name : "GBA cartridge";
+     gi.region = opts.launcher_region;
+     // SHA-1 is gbarecomp's real ROM identity gate — hand the launcher the
+diff --git a/src/runtime/runtime.h b/src/runtime/runtime.h
+index d895878..a215e5d 100644
+--- a/src/runtime/runtime.h
++++ b/src/runtime/runtime.h
+@@ -318,6 +318,9 @@ struct RunOptions {
+     // Consumed by the recomp-ui launcher seam a game's main() runs BEFORE
+     // run_game(); the runtime itself never reads these. All optional.
+     const char* launcher_region = nullptr;      // display region, e.g. "USA"
++    // Hide the optional firmware picker for native-only title packages.
++    // A runtime that actually requires an image always keeps its picker.
++    bool launcher_expose_bios = true;
+     // The game's default game.toml path (GBARECOMP_DEFAULT_GAME_CONFIG). The
+     // seam reads its [rom].path / [bios].path to PREFILL the launcher when no
+     // rom.cfg / bios.cfg sidecar exists yet, so a first run isn't blank.

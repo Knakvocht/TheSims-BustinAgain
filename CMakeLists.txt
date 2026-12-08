@@ -48,13 +48,30 @@ gbarecomp_add_game(TheSimsBustinAgain
     WINDOW_TITLE "The Sims: Bustin' Again"
 )
 target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SIMS_BIOS_FREE}>)
-# The pinned engine copies CONFIG to RUNTIME_CONFIG, which would place analysis
-# metadata beside the player. Keep the actual runtime settings at that path.
+# Stage actual runtime settings, rebasing local inputs for Explorer launches.
+# The pinned engine initially copies analysis CONFIG into RUNTIME_CONFIG.
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+set(SIMS_LAUNCHER_ARTWORK "" CACHE FILEPATH "Optional owner artwork, staged locally and never committed")
+set(_launcher_stage_args --output "${CMAKE_CURRENT_BINARY_DIR}")
+if(SIMS_LAUNCHER_ARTWORK)
+    list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
+endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game.toml")
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/game.toml" "${CMAKE_CURRENT_BINARY_DIR}/game.toml" COPYONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/theme_game.ini")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
+    ${_launcher_stage_args} RESULT_VARIABLE _launcher_stage_result)
+if(NOT _launcher_stage_result EQUAL 0)
+    message(FATAL_ERROR "Launcher staging failed")
+endif()
+set(_launcher_stage_args --output "$<TARGET_FILE_DIR:TheSimsBustinAgain>")
+if(SIMS_LAUNCHER_ARTWORK)
+    list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
+endif()
 add_custom_command(TARGET TheSimsBustinAgain POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/game.toml" "$<TARGET_FILE_DIR:TheSimsBustinAgain>/game.toml")
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
+        ${_launcher_stage_args} VERBATIM)
 
 # Keep both the launcher binding editor and the runtime on the same GBA pad
 # table. The alternate cardinal bindings make the Xbox left stick act as a
@@ -63,3 +80,5 @@ target_include_directories(gbarecomp_runtime BEFORE PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(TheSimsBustinAgain_launcher BEFORE PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(TheSimsBustinAgain_launcher PRIVATE
+    RECOMP_UI_CUSTOM_SHELL_HEADER="sims_launcher_shell.h")

@@ -1,5 +1,26 @@
 # Technical notes
 
+## Title launcher shell (2026-12-08)
+
+`RECOMP_UI_CUSTOM_SHELL_HEADER` is a title-target-only compile definition. The
+recomp-ui patch includes that header after shared widget/helper definitions and
+offers it the draw call. The Sims header handles Home/Settings/Controls; other
+views and in-session surfaces retain the shared renderer. The shell uses the
+existing `press_play`, `request_rom_picker`, model validation, deferred commit
+worker and settings/binding/save widgets. Cover fitting preserves aspect and
+whole-image visibility. Footer/rail sizes use shared DPI scaling helpers.
+
+`launcher_expose_bios` defaults true in RunOptions. The title clears it only
+for BIOS-free packages. Required-image mode always retains the picker; native
+mode ignores optional cached BIOS selections without deleting that cache.
+
+At configure and post-link, `stage-launcher.py` stages runtime settings and
+the theme. Local ROM/BIOS/save paths are rebased to the output directory; the
+ROM identity is checked before emitting config. Original data is never copied.
+The optional PNG-to-TGA conversion preserves RGB/RGBA pixels. Prepared TGA
+staging uses the standard library, avoiding a Pillow dependency in MSYS Python.
+Existing config.ini/keybinds and saves are not overwritten by staging.
+
 ## BIOS-free runtime (2026-12-08)
 
 `SIMS_BIOS_FREE` marks the title's `RunOptions::bios_free_supported` capability.

@@ -2,6 +2,24 @@
 
 ## 2026-12-08
 
+- Owner confirms BIOS-free play works very well; individual manual checks were
+  not enumerated. Requested launcher visual/usability work next.
+- Owner rejected the first card-based visual pass and supplied a wireframe.
+  Implemented the final scope around that drawing: full cover, narrow left
+  rail, bottom-left Play/Load ROM and bottom-right settings gear. Existing
+  display/audio/controls/save/mod widgets remain behind Settings.
+- Removed the horizontal divider above the bottom bar at the owner's request.
+- Fixed generated runtime ROM paths for Explorer/shortcut launch. Added local
+  artwork conversion/staging and theme; no image/ROM/BIOS pixels enter Git.
+- New `build-sims-launcher` built successfully. Its sketch-layout binary
+  reproduced all 1,326 doorway frames in enforced BIOS-free qa-stop, zero
+  fallback (`out/launcher-sketch-regression/replay.log`).
+- Real-window checks: cover layout, settings gear, native ROM-picker open/cancel
+  and correct prefilled ROM verification. Earlier same-widget test confirmed
+  volume persistence, control editor and boot to language selection; final
+  sketch launch check is recorded in TESTING.md. GitHub is deferred by owner;
+  its control is intentionally inactive. No repository published.
+
 - BIOS-free qa-stop player built at `build-sims-bios-free`: no generated retail
   BIOS linked, no BIOS build input. Native fresh boot passed 1,200 headless
   frames with zero fallback. Final player reproduced all 1,326 remaining

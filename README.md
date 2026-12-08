@@ -27,6 +27,8 @@ See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 The long-term distribution target is [RecompLauncher](RECOMPLAUNCHER.md), with
 optional Recomp Achievements support after gameplay parity is established.
 Optional Discord Rich Presence setup is documented in [DISCORD.md](DISCORD.md).
+The launcher layout follows the owner's wireframe; build/asset instructions
+are in [LAUNCHER.md](LAUNCHER.md). Current local player: `build-sims-launcher`.
 
 ## Local checks
 
