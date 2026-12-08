@@ -11,6 +11,10 @@ game assets or firmware are distributed here.
 
 ## Current status
 
+A separate ROM-free launcher and local preparation pipeline are under active
+validation. See [LOCAL_RECOMPILATION.md](LOCAL_RECOMPILATION.md) for the developer
+build and storage contract. The original integrated player remains available.
+
 The initial host build is complete. The supplied ROM is identified as the
 multilingual USA/Europe `rev0` release and matches the reference SHA-1
 documented by the matching decompilation project. The native executable now

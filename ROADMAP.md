@@ -1,5 +1,12 @@
 # Roadmap
 
+## Agreed distribution direction (2026-12-09)
+
+- ROM-free native launcher, one-time offline static preparation from the
+  player's verified ROM, then cached native play. Preserve saves/settings
+  outside the cache. Validate this locally before any GitHub/RecompLauncher
+  release; see LOCAL_RECOMPILATION.md and PUBLICATION.md.
+
 ## Phase 1 — Research and preparation
 
 - [x] Inventory repository and local ROM input

@@ -1,5 +1,13 @@
 # Launcher
 
+The ROM-driven variant is `TheSimsBustinAgainLauncher.exe`, built separately
+with `SIMS_BOOTSTRAP_ONLY`. Load ROM -> Play starts local preparation when
+needed and reuses a complete native cache on later starts. The integrated
+developer player below is retained for comparison. See LOCAL_RECOMPILATION.md
+for the offline candidate and its build/test commands. Private cover art stays
+optional; default tool/source staging excludes it even if the build cache has
+previously used artwork.
+
 The owner's wireframe is the design reference: a large central cover, a narrow
 left rail, Play and Load ROM at bottom left, and Settings at bottom right.
 The full square cover is fitted without stretching/cropping; unused space

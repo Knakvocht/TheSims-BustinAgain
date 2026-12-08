@@ -9,6 +9,11 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         m->view != LNG_VIEW_SETTINGS && m->view != LNG_VIEW_CONTROLLER &&
         m->view != LNG_VIEW_MODS)) return false;
     static bool files_page = false;
+#if defined(SIMS_BOOTSTRAP)
+    // This title uses Load ROM + Play as its setup surface. Keep the actual
+    // shared prepare worker/progress modal, without a second first-run wizard.
+    if(!m->setup_preparing) m->setup_wizard_open=false;
+#endif
     const bool home = m->view == LNG_VIEW_DASHBOARD;
     ImGuiViewport* vp = ImGui::GetMainViewport();
     const float rail = px(56), footer = px(64), pad = px(12), button_h = px(40), title_h=px(50);
@@ -93,11 +98,22 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
     }
 
     ImGui::SetCursorScreenPos(ImVec2(origin.x + pad, image_max.y + pad));
-    const bool launching = launcher_model_launch_announced(m);
-    const bool enabled = (launcher_model_can_launch(m) || launcher_model_bios_blocks_play(m)) &&
+    const bool launching = launcher_model_launch_announced(m) || m->setup_preparing;
+    const bool enabled =
+#if defined(SIMS_BOOTSTRAP)
+        launcher_model_rom_verified(m) &&
+#else
+        (launcher_model_can_launch(m) || launcher_model_bios_blocks_play(m)) &&
+#endif
         launcher_model_rom_sources_ready(m) && !launching && !launcher_model_custom_content_busy(m);
     if (rui_nav_rehome_to_play()) ImGui::SetKeyboardFocusHere();
-    if (sims_glass_button(launching ? "Starting..." : "Play", ImVec2(px(96), button_h),enabled,true)) press_play(m);
+    if (sims_glass_button(launching ? "Starting..." : "Play", ImVec2(px(96), button_h),enabled,true)) {
+#if defined(SIMS_BOOTSTRAP)
+        launcher_model_start_rebuild(m);
+#else
+        press_play(m);
+#endif
+    }
     ImGui::SetItemDefaultFocus();
     if (!enabled && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         ImGui::SetTooltip("%s", m->rom_detail[0] ? m->rom_detail : "Select a verified ROM first");
@@ -114,10 +130,14 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         const char* status = ready ? "Ready to play" :
             (!m->rom_full[0] || !m->rom_present) ? "Load a ROM to play" :
             "ROM not recognized - load a valid ROM";
+#if defined(SIMS_BOOTSTRAP)
+        if(ready) status="Ready to prepare & play";
+        if(m->setup_error[0]) status="Preparation failed - try again";
+#endif
         ImGui::TextColored(col(ready ? th.good : th.warn), "%s",
                            status);
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",
-            m->rom_detail[0] ? m->rom_detail : m->rom_full);
+            m->setup_error[0] ? m->setup_error : m->rom_detail[0] ? m->rom_detail : m->rom_full);
     }
     ImGui::SetCursorScreenPos(ImVec2(origin.x + size.x - pad - px(48), image_max.y + pad));
     if (sims_glass_button("##sims_settings_button", ImVec2(px(48), button_h))) {

@@ -1,0 +1,117 @@
+"""Assemble an ignored, offline development bundle without retail game code.
+
+Copies reviewed source inputs and an existing compiler toolchain. This creates
+a local test candidate, not an approved public release or a license clearance.
+Never copy a native game executable, original ROM/BIOS, saves or generated code.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+FORBIDDEN = {".gba", ".agb", ".bin", ".sav", ".exe", ".dll", ".replay", ".state", ".zip", ".png", ".tga", ".jpg"}
+
+
+def copy(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if not destination.exists() or source.stat().st_size != destination.stat().st_size or \
+       source.stat().st_mtime_ns != destination.stat().st_mtime_ns:
+        shutil.copy2(source, destination)
+
+
+def tree(source, destination, excluded=()):
+    for path in source.rglob("*"):
+        relative = path.relative_to(source)
+        if path.is_file() and not any(part in excluded for part in relative.parts):
+            copy(path, destination / relative)
+
+
+def tracked(repo):
+    result = subprocess.run(["git", "-C", str(repo), "ls-files", "--recurse-submodules", "-z"],
+                            capture_output=True, check=True)
+    return [Path(name) for name in result.stdout.decode("utf-8").split("\0") if name]
+
+
+def source_files(destination):
+    # Source/data boundaries are explicit. Working-tree modifications implement
+    # our committed engine patches; untracked generated/build output is excluded.
+    root_files = [Path(name) for name in ("CMakeLists.txt", "game.toml")]
+    for folder in ("bootstrap", "src", "scripts", "config", "licenses", "assets/launcher"):
+        root_files += [path.relative_to(ROOT) for path in (ROOT / folder).rglob("*") if path.is_file()]
+    for relative in root_files:
+        if "__pycache__" in relative.parts or relative.suffix == ".pyc":
+            continue
+        if relative.suffix.lower() in FORBIDDEN:
+            raise ValueError(f"Forbidden source input: {relative}")
+        copy(ROOT / relative, destination / relative)
+    for name in ("gbarecomp", "recomp-ui"):
+        repo = ROOT / "external" / name
+        for relative in tracked(repo):
+            source = repo / relative
+            if not source.is_file() or source.suffix.lower() in FORBIDDEN:
+                continue
+            copy(source, destination / "external" / name / relative)
+    # Symbol names/addresses only; never original instruction or asset bytes.
+    symbols = ROOT / "out/symbols/sims_rev0_symbols.tsv"
+    copy(symbols, destination / "out/symbols/sims_rev0_symbols.tsv")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--toolchain", type=Path, default=Path(r"C:\msys64\mingw64"))
+    parser.add_argument("--launcher", type=Path, default=ROOT / "build-bootstrap/TheSimsBustinAgainLauncher.exe")
+    parser.add_argument("--private-artwork", action="store_true", help="Include local owner art; never publish this candidate")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    if not output.is_relative_to(ROOT / "out"):
+        raise ValueError("Development bundles must stay below ignored out/")
+    private_names = ("boxart.tga", "brand_game.tga")
+    if not args.private_artwork and any((output / "assets/img" / name).exists() for name in private_names):
+        raise ValueError("Output contains private artwork; explicitly use --private-artwork or a fresh output folder")
+    tools = output / "tools"
+    source = output / "payload/project"
+    source_files(source)
+    print("Staged reviewed sources without generated game code", flush=True)
+    names = {"gcc", "g++", "cc", "c++", "as", "ld", "ld.bfd", "ar", "ranlib", "windres",
+             "strip", "objcopy", "objdump", "gcc-ar", "gcc-ranlib", "gcc-nm", "cmake", "ninja", "python3.14"}
+    for path in (args.toolchain / "bin").iterdir():
+        if path.suffix == ".dll" or path.suffix == ".exe" and path.stem in names:
+            copy(path, tools / "bin" / path.name)
+    for folder in ("include", "x86_64-w64-mingw32", "lib/gcc", "lib/cmake", "share/cmake", "share/licenses"):
+        tree(args.toolchain / folder, tools / folder)
+    for path in (args.toolchain / "lib").iterdir():
+        if path.is_file():
+            copy(path, tools / "lib" / path.name)
+    tree(args.toolchain / "lib/python3.14", tools / "lib/python3.14",
+         excluded=("site-packages", "__pycache__", "test", "tests", "idlelib", "tkinter", "turtledemo", "ensurepip"))
+    copy(ROOT / "external/gbarecomp/build-mingw/gba_recompile.exe", tools / "bin/gba_recompile.exe")
+    copy(args.launcher, output / "TheSimsBustinAgainLauncher.exe")
+    tree(ROOT / "build-bootstrap/assets", output / "assets", excluded=() if args.private_artwork else private_names)
+    for name in ("SDL2.dll", "libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll"):
+        copy(args.toolchain / "bin" / name, output / name)
+    fingerprint = hashlib.sha256()
+    for path in sorted(source.rglob("*")):
+        if path.is_file():
+            fingerprint.update(path.relative_to(source).as_posix().encode())
+            fingerprint.update(hashlib.sha256(path.read_bytes()).digest())
+    fingerprint.update(hashlib.sha256((tools / "bin/gba_recompile.exe").read_bytes()).digest())
+    compiler = subprocess.run([str(tools / "bin/g++.exe"), "--version"], capture_output=True, check=True)
+    recipe = {"format": 1, "rom_sha1": "fb5662172fadebf4577f6f6f163741fc041c11e6",
+              "source_sha256": fingerprint.hexdigest(), "compiler": compiler.stdout.decode().splitlines()[0]}
+    (output / "recipe.json").write_text(json.dumps(recipe, indent=2), encoding="utf-8")
+    (output / "LOCAL-CANDIDATE.txt").write_text(
+        "Offline development candidate. No ROM/BIOS/game executable was packaged.\n"
+        "Local generated game code is written only under userdata/cache after ROM selection.\n"
+        "Do not redistribute userdata or this candidate without completing toolchain/source license review.\n",
+        encoding="utf-8")
+    print(f"Staged offline local candidate: {output}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

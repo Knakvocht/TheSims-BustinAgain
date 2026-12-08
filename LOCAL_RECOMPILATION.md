@@ -1,0 +1,77 @@
+# Local ROM preparation
+
+The agreed player flow is ROM -> local static recompilation -> cached native
+Windows player. The frontend is a separate executable, built with
+`SIMS_BOOTSTRAP_ONLY=ON`. It links recomp-ui, Discord IPC and title-owned chrome;
+it never calls `gbarecomp_add_game` or links generated cartridge/BIOS sources.
+The existing developer player remains available for comparisons.
+
+## Developer build
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-local-launcher.ps1 -StageBundle
+.\out\local-recomp-dev\TheSimsBustinAgainLauncher.exe
+```
+
+The developer machine needs the existing MSYS2 toolchain, reviewed external
+checkouts, built `gba_recompile.exe` and imported symbol names/addresses. The
+staged candidate carries those source inputs, a relocated compiler, CMake,
+Ninja, Python and their existing notices. It performs no automatic downloads.
+GCC needs an explicit `CMAKE_SYSROOT` after relocation; using its configured
+`/mingw64` prefix failed the first isolated build and is no longer relied on.
+The package is a local development candidate, not an approved public release.
+Toolchain source/provenance/license obligations still need release review.
+`-LauncherArtwork <local-cover.tga>` optionally preserves the owner's local
+cover in this development launcher. Such a candidate also contains private
+artwork and must not be published. Omit it for an artwork-free source/tool pack.
+
+## Player flow and storage
+
+- Load ROM checks the supported multilingual rev0 SHA-1. Play starts the real
+  shared UI rebuild worker, which runs `prepare-local.py` via an inherited
+  progress pipe. Code generation and native compilation have separate status
+  messages. Ninja's actual completed/total counts drive the compile progress.
+- The helper verifies the ROM again before building and before marking success.
+  No BIOS is supplied or generated. Runtime compilation/self-healing is off;
+  prepared players use enforced `qa-stop` static execution.
+- `userdata/cache/<recipe-key>/build` contains private generated C++ and the
+  locally linked native player. Keep it ignored and never redistribute it.
+  `ready.json` is written atomically only after successful compilation. Cache
+  hits require matching recipe identity and hashes of the EXE/runtime DLLs.
+  Failed/incomplete/mismatched caches are not launched as completed builds.
+- The recipe covers packaged sources, generator and compiler version, plus
+  the bundle location. Updates to this recipe use a different cache directory;
+  old results stay available. Moving the bundle triggers preparation again
+  because CMake caches absolute paths. Selecting the same ROM at a new path
+  reuses valid code and rewrites only the local runtime config.
+- `userdata/config.ini`, `keybinds.ini`, `rom.cfg` and `saves/game.sav` remain
+  outside the versioned cache. The prepared game receives `SIMS_DATA_DIRECTORY`
+  and starts with `--no-launcher`, preserving the shared GBA settings/bindings.
+  Existing development saves are not imported or overwritten automatically.
+  GBA's settings require `local_settings.h`: unlike SNES/Wii, the shared C ABI
+  does not persist this host's settings format. The adapter reads the native
+  GBA keys and writes through the shared INI editor, checking the result.
+- A Windows byte-range lock rejects concurrent preparation of the same cache.
+  Closing during a build currently waits for the shared worker to finish;
+  immediate cancellation is not implemented.
+
+The framework gates rebuild callbacks behind `setup_wizard_supported`. This
+frontend enables that capability but uses the title-owned Home surface in
+place of its extra first-run wizard. Play stays gated on real ROM verification;
+the actual framework worker and progress/error state remain in use. The
+portable recipe also overrides the engine's MinGW runtime-DLL staging path;
+the developer machine's default `C:/msys64` must not supply package inputs.
+
+## Checks
+
+Run `powershell -ExecutionPolicy Bypass -File scripts/test-local-preparation.ps1`
+for the synthetic preparation/staging/icon cases and the native GBA settings
+contract test. It needs no ROM/BIOS and propagates compilation/test failures.
+
+`python scripts/test-local-preparation.py` uses synthetic inputs to check wrong
+ROM rejection before output, recipe invalidation, missing/corrupt runtime
+artifacts, concurrent-builder rejection and selected-ROM staging independent
+of the developer's ROM path. No synthetic fixture is used as a game runtime.
+
+Current real build/UI/replay results are recorded in TESTING.md. Do not equate
+a successful local build with complete game progression or release clearance.

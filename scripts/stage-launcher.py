@@ -15,10 +15,10 @@ import shutil
 import tomllib
 
 
-def stage_config(source, destination):
+def stage_config(source, destination, selected_rom=None):
     text = source.read_text(encoding="utf-8")
     data = tomllib.loads(text)
-    rom = source.parent / data["rom"]["path"]
+    rom = Path(selected_rom).resolve() if selected_rom else source.parent / data["rom"]["path"]
     if hashlib.sha1(rom.read_bytes()).hexdigest() != data["rom"]["sha1"]:
         raise ValueError("ROM identity mismatch; refusing launcher prefill")
     section = ""
@@ -29,6 +29,9 @@ def stage_config(source, destination):
             section = match[1]
         if section in ("rom", "bios", "save") and re.match(r"\s*path\s*=", line):
             value = data[section]["path"]
+            if section == "rom" and selected_rom:
+                value = str(rom)
+                line = "path = " + json.dumps(value.replace("\\", "/"), ensure_ascii=False)
             if value and not Path(value).is_absolute():
                 path = (source.parent / value).resolve()
                 try:
@@ -44,11 +47,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--artwork", type=Path)
+    parser.add_argument("--rom", type=Path, help="Use the locally selected verified ROM")
+    parser.add_argument("--bootstrap", action="store_true", help="Stage UI only; never read game input")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    stage_config(root / "game.toml", output / "game.toml")
+    if not args.bootstrap:
+        stage_config(root / "game.toml", output / "game.toml", args.rom)
     assets = output / "assets"
     assets.mkdir(exist_ok=True)
     from svg_icon import rasterize
@@ -72,7 +78,7 @@ def main():
                 image.save(folder / "boxart.tga")
                 image.save(folder / "brand_game.tga")
         print("Staged owner-supplied artwork locally; no artwork belongs in Git")
-    print(f"Staged launcher theme and verified ROM path: {output}")
+    print(f"Staged {'ROM-free launcher' if args.bootstrap else 'launcher and verified ROM path'}: {output}")
 
 
 if __name__ == "__main__":

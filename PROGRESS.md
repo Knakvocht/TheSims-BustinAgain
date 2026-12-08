@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-12-09 — ROM-driven preparation
+
+- Built a separate `SIMS_BOOTSTRAP_ONLY` frontend without generated game/runtime
+  objects; audited its Ninja graph. Existing integrated players remain available.
+- Implemented real ROM verification, shared rebuild-worker progress, offline
+  relocated tools, recipe cache and atomic completion with runtime DLL hashes.
+  Player data lives outside the cache; no original BIOS or ROM is packaged.
+- First complete CLI preparation succeeded under ignored `out/local-recomp-dev`.
+  Its native player matches all 1,326 doorway frames, zero fallback, BIOS-free:
+  `out/local-prepared-player-regression/replay.log`. Cache reuse took 0.17 s
+  in the CLI check and left its build log unchanged.
+- Fixed two integration findings: GCC needs the staged sysroot, and recomp-ui
+  only retains rebuild callbacks when its setup capability is enabled. The
+  title keeps Home/Load ROM/Play instead of a redundant setup wizard.
+- A second cold build completed through actual UI Play in 4m19s, overriding
+  the engine's developer DLL-staging path with bundled tools. It automatically
+  opened the rendered language menu. Its player also reproduces 1,326 frames:
+  `out/local-ui-prepared-regression/replay.log`. This configure cache contains
+  no C:/msys64 references. A cached CLI run completes in 0.17 s without building.
+- Added the required GBA settings adapter: shared UI only owns persistence for
+  SNES/Wii. The adapter uses the shared surgical INI writer, verifies its writes
+  and preserves other sections. Its native INI contract test passes.
+- Final GUI check: volume 100 -> 95 survives closing/reopening. A second Play
+  launches the same cached player without changing build.log; native recorded
+  arguments contain `--volume 95` and `--audio-rate 48000`. Diagnostics go under
+  userdata, confirming the runtime receives the external player-data directory.
+- Six synthetic preparation tests, three staging tests and two icon tests
+  pass. The PowerShell bootstrap build wrapper succeeds. Full clean-machine
+  validation, package-size reduction, cancellation and release licensing remain.
+
 ## 2026-12-09 — Aero launcher
 
 - Follow-up after owner's resize report: fixed native tracking constraints and

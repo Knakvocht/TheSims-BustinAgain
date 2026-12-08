@@ -1,5 +1,13 @@
 # Third-party notices
 
+- The local preparation candidate copies existing MSYS2 GCC/binutils, CMake,
+  Ninja, Python and runtime DLLs from the developer's installation, retaining
+  their installed notices under `tools/share/licenses`. GCC's GPLv3 and Runtime
+  Library Exception and Python's license were inspected for this local work.
+  The resulting toolchain package is a private development candidate; full
+  dependency/source/provenance obligations must be reviewed before publishing.
+  The ROM-derived player/cache must never be included in that tool package.
+
 - The GitHub mark in `assets/launcher/github.svg` is from
   [Bootstrap Icons](https://icons.getbootstrap.com/icons/github/), copyright
   2019–2024 The Bootstrap Authors, MIT. The full notice is retained in

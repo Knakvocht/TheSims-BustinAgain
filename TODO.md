@@ -1,5 +1,16 @@
 # TODO
 
+## ROM-driven preparation
+
+- Expand gameplay paths beyond the existing doorway replay after this local
+  pipeline milestone. Cold preparation, cached Play and settings handoff pass.
+- Check a clean Windows machine without developer tools; audit all bundled
+  toolchain licenses/source obligations and reduce the tool pack before release.
+- Add immediate cancellation, improve busy-window chrome and validate physical
+  Xbox navigation. Save import and portable-folder migration need manual checks.
+- Literal ROM drag-and-drop is not connected on Home; Load ROM is the current
+  selection path. Keep this explicit until implemented and tested.
+
 ## Launcher
 
 - Owner review of the Frutiger Aero implementation and real Xbox navigation.

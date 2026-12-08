@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 project(TheSimsBustinAgain VERSION 0.1.0 LANGUAGES C CXX)
+option(SIMS_BOOTSTRAP_ONLY "Build ROM-free local preparation launcher only" OFF)
+if(SIMS_BOOTSTRAP_ONLY)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/bootstrap/CMakeLists.txt")
+    return()
+endif()
 
 set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/gbarecomp"
     CACHE PATH "Path to the pinned GBARecomp checkout")
@@ -52,7 +57,7 @@ target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SI
 # The pinned engine initially copies analysis CONFIG into RUNTIME_CONFIG.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(SIMS_LAUNCHER_ARTWORK "" CACHE FILEPATH "Optional owner artwork, staged locally and never committed")
-set(_launcher_stage_args --output "${CMAKE_CURRENT_BINARY_DIR}")
+set(_launcher_stage_args --output "${CMAKE_CURRENT_BINARY_DIR}" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
 endif()
@@ -67,7 +72,7 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scr
 if(NOT _launcher_stage_result EQUAL 0)
     message(FATAL_ERROR "Launcher staging failed")
 endif()
-set(_launcher_stage_args --output "$<TARGET_FILE_DIR:TheSimsBustinAgain>")
+set(_launcher_stage_args --output "$<TARGET_FILE_DIR:TheSimsBustinAgain>" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
 endif()

@@ -1,5 +1,48 @@
 # Testing
 
+## Local preparation (2026-12-09)
+
+- `SIMS_BOOTSTRAP_ONLY=ON` configured/built a separate 3 MB frontend without
+  a ROM build input. Ninja graph contains no generated cartridge objects or
+  GBA runtime.cpp. Real window opens without a ROM and shows the required
+  missing-ROM prompt; native picker opens/cancels. Prefill test used an actual
+  ROM path in the private rom.cfg (not an automated successful picker choice).
+- First CLI native preparation used staged Python/CMake/Ninja/GCC and reviewed
+  sources; no existing native player was a build input. A missing relocated
+  sysroot failed loudly initially, then the explicit sysroot build succeeded.
+  That native player matches 1,326 exact doorway frames under BIOS-free
+  enforced qa-stop, no misses/interpreted/healed instructions:
+  `out/local-prepared-player-regression/replay.log`.
+- CLI cache-hit check: exit 0 in 0.17 s; build.log timestamp unchanged
+  (`out/local-cache-hit-test.log`). Completion hashes cover the EXE and four
+  runtime DLLs. A second cold UI build also overrides the engine's default
+  developer DLL path; its configure cache has no C:/msys64 references.
+- Actual UI Play now runs the shared worker with live Ninja completed/total
+  progress. Cold build 00:39:30 -> 00:43:49 (4m19s) automatically opens the
+  real language menu. That exact prepared EXE reproduces all 1,326 frames:
+  `out/local-ui-prepared-regression/replay.log`, enforced BIOS-free qa-stop,
+  zero fallback. Final CLI cache reuse: 0.17 s, unchanged build.log timestamp
+  (`out/local-final-cache-hit-test.log`).
+- GBA settings adapter native test passes against the actual shared INI writer:
+  settings round-trip, sample rate/screen/fullscreen retained and unrelated
+  KeyMap/Other sections preserved. Actual UI volume 100 -> 95 writes the
+  expected userdata/config.ini on Quit. Reopening shows 95%; second GUI Play
+  starts the same rendered language menu, build.log remains 201986 bytes with
+  its 00:43:49 timestamp, and native recorded arguments carry `--volume 95`
+  and `--audio-rate 48000`. Runtime diagnostics live in userdata/diagnostics.
+  This verifies handoff/settings, not physical audio/controller/game completion.
+- Synthetic tests (not substitute gameplay): 6 preparation tests, 3 launcher
+  staging tests and 2 icon tests pass. PowerShell bootstrap build wrapper
+  succeeds. Private owner cover is staged locally only; package artwork is
+  excluded by default and an existing private-art folder requires an explicit
+  flag before any staging mutation. No external publication, clean-machine or
+  physical Xbox claim.
+- The original integrated player's compatibility rebuild initially hit a
+  Windows output-file lock: the prior review launcher was still open. No old
+  executable was deleted; compilation itself reached linking. Closing that
+  launcher normally resolved the lock; incremental retry succeeds:
+  `out/integrated-launcher-compat-build-retry.log`.
+
 ## Aero window resize/restore repair (2026-12-09 follow-up)
 
 - Incremental Release/qa-stop build succeeds (`out/launcher-restore-fix-build.log`).

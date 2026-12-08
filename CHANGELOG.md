@@ -2,6 +2,11 @@
 
 ## Unreleased — 2026-12-09
 
+- Added a ROM-free frontend and offline local static recompilation pipeline,
+  including verified selected-ROM staging, real build progress, versioned
+  caches, completion hashes, concurrent-build lock and separate player data.
+  Added development tool/source staging and a PowerShell build wrapper.
+
 - Fixed Aero edge/corner resize constraints and preserved normal window bounds
   across native maximize/restore commands, including titlebar double-clicks.
 - Documented source-only GitHub readiness separately from the current local

@@ -1,5 +1,12 @@
 # Known issues
 
+- Local recompilation has a separate ignored development candidate. Its CLI
+  and UI cold builds/replays pass, including handoff to the language menu. The
+  tool pack is not size-optimized or clean-machine/release-license qualified.
+  Closing during preparation waits for the build worker. Home uses Load ROM;
+  literal file drag-and-drop is not yet wired. Existing saves are not migrated
+  automatically into the new userdata folder.
+
 - Aero edge/corner resize and restore are fixed in the 2026-12-09 follow-up:
   automated right-edge/corner drags and button restore pass. Alternate DPI and
   monitor arrangements still need testing; see TESTING.md for exact scope.

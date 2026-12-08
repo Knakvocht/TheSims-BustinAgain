@@ -75,6 +75,7 @@ void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
 
 void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
     sims::start_discord_presence();
+    options.config_dir = std::getenv("SIMS_DATA_DIRECTORY");
     options.bios_free_supported = SIMS_BIOS_FREE != 0;
     options.launcher_expose_bios = SIMS_BIOS_FREE == 0;
     options.launcher_expose_widescreen = false;

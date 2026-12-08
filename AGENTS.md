@@ -24,6 +24,10 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
   The committed MIT Bootstrap GitHub SVG is separate from private game artwork;
   retain its license. Test native window controls when changing the chrome.
 - Record tested, assumed, and unverified behaviour separately.
+- The owner chose ROM-driven local static preparation. The ROM-free frontend
+  is built with SIMS_BOOTSTRAP_ONLY; never link generated cartridge code into
+  that distributable launcher. See LOCAL_RECOMPILATION.md. Generated players
+  and caches remain private, including after a successful preparation test.
 - Static acceptance requires an `ExecutionProfile qa-stop` build, startup
   `stop_on_miss=1`, exact replay and zero fallback counters. An environment
   variable/banner alone is insufficient on the pinned runtime. Preserve

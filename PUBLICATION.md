@@ -45,7 +45,10 @@ clearance to publish the current binary.
 Before a player release, resolve the distribution basis for translated game
 code. An alternative to investigate is supplying project/runtime tooling and
 building the game code locally from each player's own ROM; that preparation
-flow is not implemented or validated yet. It remains static recompilation.
+flow now has a separate frontend and an offline local development candidate;
+see LOCAL_RECOMPILATION.md and TESTING.md for tested scope. It remains static
+recompilation. This is not clearance to redistribute the candidate's toolchain
+or the locally generated executable; finish the separate source/license review.
 Also assemble the runtime/library notices and a package without original game
 art, BIOS, ROM, local paths or saves, then validate on another Windows setup.
 Follow the same requirement for any RecompLauncher release.

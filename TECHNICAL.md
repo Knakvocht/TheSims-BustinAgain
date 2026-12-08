@@ -1,5 +1,23 @@
 # Technical notes
 
+## ROM-free frontend and local preparation (2026-12-09)
+
+`SIMS_BOOTSTRAP_ONLY` returns before GbaGame integration. Its executable links
+the existing ImGui/SDL2 UI and Discord IPC, with no cartridge or GBA runtime
+objects. Play uses recomp-ui's actual rebuild worker; `setup_wizard_supported`
+must be enabled for the model to retain that callback. The title Home replaces
+the extra wizard; verification and the real progress/error model stay active.
+
+The worker starts staged Python through CreateProcessW with CRT-compatible
+quoting and an inherited progress pipe. The helper verifies the ROM, runs the
+real generator/compiler offline and atomically marks a hash-checked EXE/DLL
+cache ready. GCC sysroot and runtime-DLL staging must both point at the staged
+tools. Cache identity covers the preparation recipe and installation location.
+Player configuration/saves stay in userdata; the child gets SIMS_DATA_DIRECTORY
+and --no-launcher. A title adapter persists GBA settings using the native host's
+INI keys and shared surgical writer; the generic C ABI only persists SNES/Wii.
+See LOCAL_RECOMPILATION.md and TESTING.md for exact commands and qualified scope.
+
 ## Title launcher shell (2026-12-08)
 
 `RECOMP_UI_CUSTOM_SHELL_HEADER` is a title-target-only compile definition. The
