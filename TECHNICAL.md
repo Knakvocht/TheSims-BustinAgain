@@ -1,5 +1,31 @@
 # Technical notes
 
+## Runtime compile policy and frame timings (2026-12-08)
+
+`SIMS_RUNTIME_RECOMPILATION` defaults OFF and controls the upstream
+`GBARECOMP_SELFHEAL_RECOMPILE_DEFAULT` cache option before runtime target
+creation. Missing AOT coverage still uses the loud discovery interpreter
+bridge and reports counters; disabling compiler spawning does not make the
+port fully static. `-EnableRuntimeRecompilation` enables it for development;
+the upstream `GBARECOMP_SELFHEAL_RECOMPILE` environment override still works.
+No CPU/device/save behavior is stubbed or suppressed.
+
+`src/frame_timings.h` records host intervals at the existing extended-view
+frame callback only when `SIMS_FRAME_TIMINGS` names a CSV. One steady-clock
+sample and one ordinary IWRAM scene read per measured frame; buffered CSV
+writes, flush on scene change/normal exit. Default launches open no timing
+file. Columns: frame, previous_scene, scene, delta_ms, frame_reset. The first
+sample and a counter reset have zero interval; 0xFFFFFFFF is unknown previous
+scene. IDs outside 0..49 are raw boot/transient values. Gaps include pacing,
+rendering and default replay recording, so scene changes are correlation
+markers, not an asserted exact map-loading interval. File errors are logged.
+
+`scripts/measure-transitions.ps1` clears sampling and clock-target diagnostic
+variables only in its child launch scope, restores the owner's environment,
+and stores CSV plus logs under ignored out/frame-timings. The normal replay
+recording preference is retained. The headless benchmark is separately scoped
+and does not substitute for this normal-game measurement.
+
 ## Clock-aligned replay validation (2026-12-07)
 
 The first decoder mismatch is a recording/scheduling granularity difference.

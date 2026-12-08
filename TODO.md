@@ -2,7 +2,8 @@
 
 ## Current transition work
 
-- Measure location transitions without guest sampling/clock-test overhead.
+- Headless replay benchmark completed; measure actual doorway/frame gaps using
+  scripts/measure-transitions.ps1 with the same route/save in each player.
 - Qualify ordinary-play input/frame phase for the opt-in decoder build; exact
   clock-aligned replay of the captured 2,200 frames now passes.
 - Investigate 14 remaining RAM dispatch misses from aligned replay.

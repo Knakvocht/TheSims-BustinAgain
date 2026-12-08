@@ -13,6 +13,11 @@ if(NOT EXISTS "${RECOMP_UI_ROOT}/recomp_ui.cmake")
     message(FATAL_ERROR "RECOMP_UI_ROOT does not point to a recomp-ui checkout")
 endif()
 
+# Player runs should not spawn a compiler on a missing static RAM entry.
+# Coverage misses remain loud and counted; this does not qualify them as AOT.
+option(SIMS_RUNTIME_RECOMPILATION "Allow development runtime overlay compilation" OFF)
+set(GBARECOMP_SELFHEAL_RECOMPILE_DEFAULT "${SIMS_RUNTIME_RECOMPILATION}"
+    CACHE BOOL "Title-controlled runtime overlay compilation policy" FORCE)
 include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 set(SIMS_RECOMP_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/config/sims_rev0.toml"
     CACHE FILEPATH "Reviewed Sims recompilation config (override for isolated comparisons)")

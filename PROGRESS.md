@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-12-08
+
+- Both new HLE players built successfully with runtime compilation disabled by
+  default and passed full clock-aligned replay again. Actual runtime frame CSV
+  callback tested with a matching 20-frame replay; manual doorway timing pending.
+- Measured full 2,200-frame replay with no CPU sampling/phase profiling. All
+  twelve runs (one warmup plus three measured runs per variant) matched all
+  original fingerprints at the same clock targets. Medians: reference 14.080 s,
+  reference without runtime compilation 13.453 s, decoder without runtime
+  compilation 5.565 s. Scope is headless replay process time, not interactive
+  map-load time, GPU rendering, FPS or frame pacing.
+- Runtime compilation alone has no clearly isolated throughput benefit given
+  the measured spread. Disabled compiler spawning by default as title policy;
+  missing static code remains explicitly reported/interpreted. Development
+  opt-in and upstream environment override remain available.
+- Added reproducible replay benchmark and optional passive frame/scene CSV
+  capture for ordinary gameplay. CSV smoke checks and PowerShell syntax passed.
+- Next manual check: measure the same doorway three times in each newly built
+  player with scripts/measure-transitions.ps1. This requires the owner's route
+  and controller input. Coverage and normal-play timing remain incomplete.
+
 ## 2026-12-07
 
 - Added opt-in replay clock capture/target synchronization. With the original

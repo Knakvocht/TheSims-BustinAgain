@@ -2,7 +2,9 @@
 #include "discord_presence.h"
 #include "runtime_bus_bridge.h"
 #include "gba_bus.h"
+#include "frame_timings.h"
 #include <cstdio>
+#include <cstdlib>
 
 namespace {
 
@@ -31,6 +33,11 @@ const char* scene_name(std::uint32_t scene) {
 }
 
 void update_discord_scene(const gbarecomp::ExtendedViewFrameInfo* frame) {
+    static sims::FrameTimings timings(std::getenv("SIMS_FRAME_TIMINGS"));
+    if (frame && timings.enabled()) {
+        if (auto* bus = gbarecomp::active_bus())
+            timings.record(frame->frame_count, bus->read32(kSceneIdAddress));
+    }
     static std::uint32_t candidate_scene = 0xFFFFFFFFu;
     static std::uint32_t reported_scene = 0xFFFFFFFFu;
     static unsigned stable_frames = 0;

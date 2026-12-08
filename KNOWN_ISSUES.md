@@ -1,5 +1,12 @@
 # Known issues
 
+- Headless replay benchmark demonstrates lower decoder processing time, but
+  actual normal-game doorway timing and GPU/frame pacing remain unmeasured.
+- Starting clock-target replay directly at segment 3 rejected frame 1202;
+  start the validated full chain at segment 1 for this test mode.
+- Default runtime compilation is disabled, but missing RAM coverage still
+  uses the interpreter and is reported. This is not a fully static acceptance.
+
 - Decoder validation now passes all 2,200 original frames when checkpoints and
   inputs are delivered at the reference CPU clocks. Ordinary replay still has
   the frame-654 boundary mismatch; neither that test nor its hashes are ignored.

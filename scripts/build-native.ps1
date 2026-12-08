@@ -7,7 +7,8 @@ param(
     [string]$ExecutionProfile = 'lle',
     [ValidateSet('quick', 'release')]
     [string]$BuildProfile = 'quick',
-    [string]$RecompConfig = 'config/sims_rev0.toml'
+    [string]$RecompConfig = 'config/sims_rev0.toml',
+    [switch]$EnableRuntimeRecompilation
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,6 +43,7 @@ $env:Path = "$mingwRoot;$env:Path"
     "-DGBARECOMP_RECOMPILER=$recompiler" `
     "-DGBARECOMP_EXECUTION_PROFILE=$ExecutionProfile" `
     "-DSIMS_RECOMP_CONFIG=$configPath" `
+    "-DSIMS_RUNTIME_RECOMPILATION=$($EnableRuntimeRecompilation.IsPresent.ToString().ToUpperInvariant())" `
     "-DGBARECOMP_BUILD_PROFILE=$BuildProfile"
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed with exit code $LASTEXITCODE" }
 

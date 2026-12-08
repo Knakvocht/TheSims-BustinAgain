@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-08
+
+- Added repeatable headless replay benchmark with warmups, alternating trial
+  order, executable identities and mandatory replay verification.
+- Disabled runtime compiler spawning by default; retained explicit development
+  opt-in, loud fallback coverage and existing hardware semantics.
+- Added optional passive frame/scene CSV logging and a normal-game measurement
+  script to investigate doorway stalls without CPU sampling.
+
 ## Unreleased — 2026-12-07
 
 - Added opt-in, exact-clock replay synchronization and validated all 2,200

@@ -1,5 +1,37 @@
 # Testing
 
+## Replay performance and passive frame measurement (2026-12-08)
+
+- Final reference and decoder player builds succeeded with upstream runtime
+  compilation default FALSE. Both matched all 2,200 frames again using clock
+  targets, without the environment override: runtime logs report `build default`,
+  zero healed functions/calls and zero failed compile attempts. Remaining
+  interpreted coverage is still reported (19 reference/14 decoder misses).
+- Actual runtime frame callback smoke: exported CSV while replaying the first
+  20 frames. All 20 fingerprints matched; at least 20 real callback rows were
+  produced. This verifies integration, not visible gameplay timing.
+- Benchmark output: `out/benchmark-20261208-full/{summary.json,measurements.csv}`.
+  Measured child process only; player/save staging excluded. Private player and
+  save per run; one warmup, then three measured runs in alternating order.
+  No CPU sampler, device phase profiler or frame-state export. Strict original
+  fingerprints and reference clock synchronization remain active in all runs.
+- Reference: median 14.080 s (range 13.091–16.452 s); reference without runtime
+  compilation: 13.453 s (13.345–17.382 s); decoder without runtime compilation:
+  5.565 s (5.303–5.862 s). All 12 runs matched 2,200 frames. The decoder takes
+  about 58.6% less process time than the no-compilation reference in this test.
+  This includes startup, input replay and hash verification, and excludes GPU
+  display/pacing. It is not a measured improvement of doorway wait times.
+- A first benchmark wrapper missed upstream's STDOUT constant; fixed before
+  timing. A segment-3-only trial rejected clock target 1202 on bootstrap; not
+  counted. Used the full validated chain. Mid-chain clock synchronization
+  remains an unsupported control-plane case and is not silently bypassed.
+- Passive frame logger smoke passed: disabled mode opens no file, duplicate
+  frame skipped, scene change captured, decreasing frame counter marked with
+  `frame_reset=1`, no negative intervals. PowerShell syntax checks passed.
+- Actual normal-game doorway CSV capture still requires manual controller
+  testing. CSV intervals include normal pacing/rendering/recording and show raw
+  scene IDs; they are not exact load-start/load-complete markers.
+
 ## Equal-clock decoder validation (2026-12-07)
 
 - Rebuilt reference with a local diagnostic patch, captured its frame clocks

@@ -72,6 +72,26 @@ opt-in through `config/sims_rev0_decoders_experimental.toml`.
 Run `powershell -File scripts/test-replay-clock.ps1` for the focused schedule
 contract tests. Clock synchronization is inactive during normal launches.
 
+Runtime compiler spawning now defaults off. `-EnableRuntimeRecompilation`
+enables it when building for development. Missing static code remains logged
+and counted through the interpreter; this is not full static qualification.
+
+For normal-game timing without CPU sampling, run:
+
+```powershell
+.\scripts\measure-transitions.ps1 -Executable .\build-sims-baseline\TheSimsBustinAgain.exe
+.\scripts\measure-transitions.ps1 -Executable .\build-sims-hle\TheSimsBustinAgain.exe
+```
+
+Use the same save/doorway three times per run and close normally. The second
+player uses the experimental decoder config. CSV/logs go to `out/frame-timings`.
+These are frame gaps around raw scene changes, not exact loading-duration
+markers. Normal launch without the script does not record frame timings.
+
+`scripts/benchmark-replay.py --help` describes the separate verified headless
+benchmark. Use a new work folder under `out/`; it makes private save copies,
+excludes staging time, and refuses runs that do not match the replay.
+
 - [GBARecomp](https://github.com/mstan/gbarecomp)
 - [tsbodp matching decompilation](https://github.com/DaBrown95/tsbodp)
 - [BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp)
