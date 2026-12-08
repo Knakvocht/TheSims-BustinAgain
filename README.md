@@ -4,9 +4,10 @@ Unofficial native Windows x64 recompilation research project for the Game Boy
 Advance version of *The Sims: Bustin' Out*.
 
 The project targets static recompilation through
-[GBARecomp](https://github.com/mstan/gbarecomp). The original ROM and GBA BIOS
-are required local inputs and are deliberately excluded from Git. No
-copyrighted game assets are distributed here.
+[GBARecomp](https://github.com/mstan/gbarecomp). The original ROM is a required
+local input. Native builds can run without a BIOS image; an original BIOS is
+optional for reference builds. Both inputs are excluded from Git. No copyrighted
+game assets or firmware are distributed here.
 
 ## Current status
 
@@ -17,7 +18,8 @@ builds locally. The owner has completed the first few missions and reports
 working controller input and Discord stats. Measured frame gaps improved at
 the Biker Bar doorway. An opt-in audio/collision candidate reproduces two
 recordings with zero interpreter work; full gameplay parity, complete static
-coverage and progression are still unverified.
+coverage and progression are still unverified. The owner reports no meaningful
+additional transition improvement from the latest audio/collision build.
 
 See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the current state.
@@ -31,14 +33,36 @@ Optional Discord Rich Presence setup is documented in [DISCORD.md](DISCORD.md).
 Run `powershell -File scripts\check-environment.ps1` to inspect the machine.
 Run `powershell -File scripts\inspect-rom.ps1` to verify the ROM identity.
 Run `powershell -File scripts\build-native.ps1` to configure and build the
-native host after the local ROM, BIOS, symbols and GBARecomp checkout exist.
-Do not place a BIOS in this repository; configure a local BIOS path when
-GBARecomp is available.
+native host after the local ROM, symbols and GBARecomp checkout exist.
+HLE is the script default and does not require or generate retail BIOS code.
+Use `-WithBios` for an HLE reference with the local dump; `-ExecutionProfile lle`
+also requires the owner's BIOS automatically. Use separate build directories.
 
 The first conservative ROM configuration is
 `config/sims_rev0.toml`; generated code remains ignored under `out/`.
 
 ## References
+
+Current BIOS-free strict test build (keeps existing players intact):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-native.ps1 `
+  -BuildDirectory build-sims-bios-free -Configuration Release -BuildProfile release `
+  -ExecutionProfile qa-stop -RecompConfig config/sims_rev0_decoders_experimental.toml `
+  -ConfigOverlays 'config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml'
+powershell -ExecutionPolicy Bypass -File scripts/launch.ps1 `
+  -Executable .\build-sims-bios-free\TheSimsBustinAgain.exe
+```
+
+Select the original ROM in the launcher if needed. The BIOS field is optional;
+leave it empty for native services. The GBA firmware logo/chime is skipped.
+ROM language content and game code are unchanged. Existing launcher save slots
+and cross-backend savestates are not assumed compatible. Normal cartridge saves
+remain local and should be tested separately on this player.
+
+Run `powershell -File scripts/test-bios-services.ps1` for the native IRQ/wait
+fixtures. Optional `-BiosPath .\BIOS\gba_bios.bin` additionally runs the local
+original-BIOS math/copy oracles; the player build itself never needs this file.
 
 Build the experimental audio/collision candidate separately from the owner's
 existing player and reference builds:
@@ -54,11 +78,15 @@ powershell -ExecutionPolicy Bypass -File scripts/test-native-ram.ps1
 For enforced static acceptance use a separate `build-sims-qa` directory and
 `-ExecutionProfile qa-stop` with the same config/overlays. Then use Python 3.11+
 to run `scripts/validate-static-replay.py <first-segment.replay> --exe <qa.exe>
---rom <local.gba> --bios <local.bin> --work <new-private-directory>` and, when
+--rom <local.gba> --bios-free --work <new-private-directory>` and, when
 comparing checkpoint granularities across builds, `--clock-targets <schedule>`.
 The gate requires exact replay, `stop_on_miss=1` and zero fallback counters.
 This establishes coverage of that recording only. Manual audio, saves and
 other locations still require testing; see TESTING.md for the current results.
+Use `--bios <local.bin>` instead of `--bios-free` for BIOS-backed recordings
+and a player built with `-WithBios`. Full recordings starting inside the original
+BIOS intro need that reference. A successful BIOS-free doorway test starts at
+segment 2 (frame 602), reproducing 1,326 frames without clock overrides.
 
 For the optimized HLE player (compiler Release alone is insufficient):
 
@@ -101,8 +129,8 @@ and counted through the interpreter; this is not full static qualification.
 For normal-game timing without CPU sampling, run:
 
 ```powershell
-.\scripts\measure-transitions.ps1 -Executable .\build-sims-baseline\TheSimsBustinAgain.exe
-.\scripts\measure-transitions.ps1 -Executable .\build-sims-hle\TheSimsBustinAgain.exe
+.\scripts\measure-transitions.ps1 -Executable .\build-sims-baseline\TheSimsBustinAgain.exe -BiosPath .\BIOS\gba_bios.bin
+.\scripts\measure-transitions.ps1 -Executable .\build-sims-hle\TheSimsBustinAgain.exe -BiosPath .\BIOS\gba_bios.bin
 ```
 
 Use the same save/doorway three times per run and close normally. The second

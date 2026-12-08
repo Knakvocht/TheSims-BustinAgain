@@ -1,5 +1,13 @@
 # Third-party notices
 
+- BIOS-free wait-service integration dated 2026-12-08 is retained in
+  `patches/gbarecomp-bios-free-waits.patch`, including regression tests.
+  GBARecomp `bios_hle.cpp` is derived from mGBA BIOS HLE by Jeffrey Pfau and
+  contributors and licensed MPL-2.0 at file scope, as its source notice and
+  upstream THIRD_PARTY_ATTRIBUTION.md specify. The MPL-2.0 text is retained in
+  `licenses/MPL-2.0.txt`. Source modifications remain available as this patch;
+  the rest of the framework retains its applicable upstream terms.
+
 - Local modifications dated 2026-12-08 by The Sims Bustin' Again project:
   `patches/gbarecomp-live-memory-shift.patch` changes GBARecomp's RAM template
   code generation, runtime matching and tests under its original terms.

@@ -1,0 +1,34 @@
+diff --git a/src/runtime/bios_hle.cpp b/src/runtime/bios_hle.cpp
+index b1c45ac..35a208a 100644
+--- a/src/runtime/bios_hle.cpp
++++ b/src/runtime/bios_hle.cpp
+@@ -646,6 +646,11 @@ void do_soft_reset() {
+ }
+ 
+ int dispatch_native(uint32_t swi) {
++    // These services enter the ordinary SVC frame, then the native firmware
++    // hook services vector 0x08 and the resumable wait PCs. No BIOS image or
++    // generated firmware is consulted. Preserve their exception/IRQ ABI.
++    if (swi == SWI_HALT || swi == SWI_INTR_WAIT || swi == SWI_VBLANK_INTR_WAIT)
++        return 0;
+     // A BIOS-free bus cannot execute the recompiled retail reset routine:
+     // its service table is image data, not protected/open-bus instructions.
+     if (swi == SWI_SOFT_RESET) {
+diff --git a/tests/runtime/bios_irq_hle_test.cpp b/tests/runtime/bios_irq_hle_test.cpp
+index b1bcfda..3e476d0 100644
+--- a/tests/runtime/bios_irq_hle_test.cpp
++++ b/tests/runtime/bios_irq_hle_test.cpp
+@@ -276,9 +276,10 @@ int main() try {
+     bus->deserialize(state);
+     require(state.ok() && bus->read32(0u) == 0xE3A02004u,
+             "save-state restore preserves the native BIOS latch");
+-    // Halt is firmware-backed in the supported BIOS catalog. Its three
+-    // ARM/Thumb/masking cases above retain the synthetic firmware image;
+-    // this BIOS-free section checks only the supported native services.
++    check_interrupt_wait(*bus);
++    check_halt(*bus, false, true, false);
++    check_halt(*bus, true, false, false);
++    check_halt(*bus, false, true, true);
+ 
+     gba::bios_hle_set_mode(gba::BiosHleMode::Off);
+     gba::bios_hle_set_interrupts_enabled(false);

@@ -11,7 +11,9 @@ import subprocess
 import sys
 
 
-def require_static_log(log):
+def require_static_log(log, bios_free=False):
+    if bios_free and "bios_backend=HLE (no firmware image)" not in log:
+        raise ValueError("Expected BIOS-free native firmware services")
     startup = re.findall(r"\[GBA-PATH-AUDIT\] phase=startup ([^\r\n]+)", log)
     if not startup or any("execution=qa-stop " not in row or
                           not re.search(r"\bstop_on_miss=1\b", row) for row in startup):
@@ -29,12 +31,17 @@ def require_static_log(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
-    for name in ("exe", "rom", "bios", "work"):
+    for name in ("exe", "rom", "work"):
         parser.add_argument("--" + name, type=Path, required=True)
+    firmware = parser.add_mutually_exclusive_group(required=True)
+    firmware.add_argument("--bios", type=Path)
+    firmware.add_argument("--bios-free", action="store_true")
     parser.add_argument("--clock-targets", type=Path)
     args = parser.parse_args()
     command = [sys.executable, str(Path(__file__).with_name("replay-session.py")),
                "replay", str(args.replay)]
+    if args.bios_free:
+        command.append("--bios-free")
     for name in ("exe", "rom", "bios", "work", "clock_targets"):
         value = getattr(args, name)
         if value is not None:
@@ -43,7 +50,7 @@ def main():
     if result.returncode:
         raise SystemExit(result.returncode)
     try:
-        frames = require_static_log((args.work / "replay.log").read_text(encoding="utf-8"))
+        frames = require_static_log((args.work / "replay.log").read_text(encoding="utf-8"), args.bios_free)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Static acceptance rejected: {error}\n")
     print(f"Static acceptance passed: {frames} frames, qa-stop enforced, zero fallback; recording scope only")

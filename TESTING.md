@@ -1,5 +1,46 @@
 # Testing
 
+## BIOS-free player (2026-12-08)
+
+- Built `build-sims-bios-free` with qa-stop/release/Release and the decoder,
+  audio and collision metadata. GBARECOMP_BIOS is empty, source path is the
+  deliberately empty build-local bios-free-no-firmware directory. Build graph
+  contains no bios_recompiled.cpp, bios_dispatch_table.cpp or HAVE_BIOS_RECOMP.
+  Startup confirms `bios_backend=HLE (no firmware image)` and stop_on_miss=1.
+- Native fresh boot: 1,200 headless frames, no restored state, private save,
+  exit 0, zero unmapped/IO errors and zero interpreter/healed/missing dispatch
+  work (`out/bios-free-release-boot.log`). This does not exercise a window/controller.
+- Final replay acceptance: owner's 20261208-215941 recording, starting at
+  segment 2/frame 602, all 1,326 remaining frames matched exactly without
+  clock targets or a BIOS image. Covers the recorded scene 1/20 transitions.
+  `out/bios-free-release-doorway/replay.log`: enforced qa-stop, no-firmware
+  banner, zero dispatch misses/interpreted instructions/healed code, exit 0.
+- The first 600 fingerprinted frames of that session start inside firmware
+  boot and are deliberately not counted as BIOS-free replay coverage.
+- Native IRQ/wait regression suite passed both BIOS-backed and no-firmware
+  linkage. Extends existing fixtures to no-image VBlankIntrWait/IntrWait and
+  three ARM/Thumb/IME/CPSR Halt cases. Verifies wake/acknowledgement, flags,
+  preserved registers/stacks and protected reads; no silent wait replacement.
+  Reproduce with `powershell -File scripts/test-bios-services.ps1`, optionally
+  adding `-BiosPath .\BIOS\gba_bios.bin` for the original-BIOS oracles.
+- Local original-BIOS oracles passed: CpuFastSet 576 cases / 31,248 reference
+  instructions, including two unsupported alignment declines; math 1,064
+  cases / 124,226 instructions, zero failures. Firmware stays local.
+- LLE plus BIOS-free CMake combination rejects with the expected error.
+  Conflicting --bios-free/--bios flags reject explicitly. PowerShell syntax
+  passes. Correct runtime settings are copied to the player directory.
+- Retained failed experiments: full clock schedule with doorway segment 2
+  rejects bootstrap frame 2; trimmed original schedule still rejects frame
+  602. Mid-chain target mode remains unsupported. Ordinary original segment 3
+  matches 96 frames then rejects CPU at 1299; preserved BIOS-backed qa-stop
+  control rejects the same frame and has identical CPU0 and AUD0 snapshots.
+  This is not a new BIOS-free-only CPU difference. Neither run counts as a
+  replay pass; their logs are under out/bios-free-original-segment3 and
+  out/bios-backed-original-segment3-control. Full older replay coverage is open.
+- Manual BIOS-free launcher play, fresh/load game, music, controller, Discord,
+  save/reload and later missions remain unverified. Cartridge progress was
+  not modified: all automated player saves/states are under ignored out/.
+
 ## Guarded audio/collision AOT (2026-12-08)
 
 - Candidate: `build-sims-audio`, Release/release/HLE, decoder config plus

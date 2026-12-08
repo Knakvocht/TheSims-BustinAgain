@@ -18,6 +18,8 @@
 
 ## Phase 3 — Runtime compatibility
 
+- [x] BIOS-free native boot and recorded doorway route (1,200 boot frames,
+  1,326 exact replay frames); fresh interactive play and later paths pending
 - [x] Enforce zero interpreter fallback in two captured sessions and a
   300-frame headless boot (opt-in audio/collision build; limited path coverage)
 - [ ] Validate boot, BIOS/SWI, interrupts, DMA, timers and memory

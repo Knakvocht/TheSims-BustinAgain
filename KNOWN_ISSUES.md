@@ -1,5 +1,18 @@
 # Known issues
 
+- BIOS-free player passes fresh 1,200-frame headless boot and 1,326 frames of
+  the owner's doorway recording with zero fallback. Firmware logo/chime is
+  skipped; BIOS-intro snapshots require the original BIOS reference. Full
+  fresh-game, controller, audio, saves and later paths still need manual tests.
+- Older segment-3 recording diverges at CPU frame 1299 in both preserved
+  BIOS-backed and BIOS-free players, with identical CPU0 failure snapshots.
+  The ordinary doorway segment-2 replay passes; do not generalize its result
+  to every cross-build recording or full game compatibility.
+
+- Owner reports the latest audio/collision candidate still does not noticeably
+  improve location transitions. The previous doorway CSV comparison applies
+  to baseline versus decoder only; it does not qualify this newer change.
+
 - Normal-game evidence now supports smoother scene 1↔20 transitions: three
   round trips/build, worst local frame gap 37.09→20.34 ms. Exact loading/fade
   duration and other location pairs remain unqualified; do not generalize the

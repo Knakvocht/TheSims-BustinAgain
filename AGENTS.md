@@ -32,5 +32,8 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 4. Update the project documentation.
 5. Commit only validated, non-copyrighted project files locally.
 
-The ROM and BIOS remain local inputs. A clean checkout must still explain how
-the owner supplies those inputs and reproduces the build.
+The ROM remains a local input. Native BIOS-free builds must not link generated
+retail firmware; keep the owner's optional BIOS and existing reference builds
+for comparisons. A clean checkout must explain the ROM input and how to opt
+into a BIOS-backed reference build. Never claim old firmware-boot snapshots
+work across BIOS backends unless replayed successfully without changed hashes.

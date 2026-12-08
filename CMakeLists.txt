@@ -22,6 +22,18 @@ include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 set(SIMS_RECOMP_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/config/sims_rev0.toml"
     CACHE FILEPATH "Reviewed Sims recompilation config (override for isolated comparisons)")
 set(SIMS_RECOMP_OVERLAYS "" CACHE STRING "Project-relative reviewed metadata overlays")
+option(SIMS_BIOS_FREE "Use native BIOS services without linking original firmware" OFF)
+if(SIMS_BIOS_FREE)
+    if(GBARECOMP_EXECUTION_PROFILE STREQUAL "lle" OR GBARECOMP_BIOS)
+        message(FATAL_ERROR "SIMS_BIOS_FREE requires HLE/qa-stop and an empty GBARECOMP_BIOS")
+    endif()
+    # Also clear stale firmware source paths when reconfiguring an old build.
+    set(GBARECOMP_GENERATED_BIOS_DIR "${CMAKE_BINARY_DIR}/bios-free-no-firmware"
+        CACHE PATH "BIOS-free builds must not link generated firmware" FORCE)
+    if(EXISTS "${GBARECOMP_GENERATED_BIOS_DIR}/bios_recompiled.cpp")
+        message(FATAL_ERROR "Unexpected firmware sources in BIOS-free output path")
+    endif()
+endif()
 
 # GBARECOMP_ROM, GBARECOMP_BIOS and GBARECOMP_RECOMPILER are explicit local
 # inputs. They are never copied into Git or packaged into a release.
@@ -35,6 +47,14 @@ gbarecomp_add_game(TheSimsBustinAgain
         src/discord_presence.cpp
     WINDOW_TITLE "The Sims: Bustin' Again"
 )
+target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SIMS_BIOS_FREE}>)
+# The pinned engine copies CONFIG to RUNTIME_CONFIG, which would place analysis
+# metadata beside the player. Keep the actual runtime settings at that path.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game.toml")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/game.toml" "${CMAKE_CURRENT_BINARY_DIR}/game.toml" COPYONLY)
+add_custom_command(TARGET TheSimsBustinAgain POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/game.toml" "$<TARGET_FILE_DIR:TheSimsBustinAgain>/game.toml")
 
 # Keep both the launcher binding editor and the runtime on the same GBA pad
 # table. The alternate cardinal bindings make the Xbox left stick act as a

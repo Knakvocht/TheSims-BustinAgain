@@ -4,12 +4,13 @@ param(
     [string]$Configuration = 'Debug',
     [string]$BuildDirectory = 'build-sims',
     [ValidateSet('lle', 'hle', 'qa-stop')]
-    [string]$ExecutionProfile = 'lle',
+    [string]$ExecutionProfile = 'hle',
     [ValidateSet('quick', 'release')]
     [string]$BuildProfile = 'quick',
     [string]$RecompConfig = 'config/sims_rev0.toml',
     [switch]$EnableRuntimeRecompilation,
-    [string[]]$ConfigOverlays = @()
+    [string[]]$ConfigOverlays = @(),
+    [switch]$WithBios
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +23,8 @@ $gxx = Join-Path $mingwRoot 'g++.exe'
 $recompiler = Join-Path $projectRoot 'external\gbarecomp\build-mingw\gba_recompile.exe'
 $rom = Join-Path $projectRoot 'ROM\Sims, The - Bustin'' Out (USA, Europe) (En,Fr,De,Es,It,Nl).gba'
 $bios = Join-Path $projectRoot 'BIOS\gba_bios.bin'
+$biosFree = $ExecutionProfile -ne 'lle' -and -not $WithBios
+if ($biosFree) { $bios = '' }
 $symbols = Join-Path $projectRoot 'out\symbols\sims_rev0_symbols.tsv'
 $buildPath = Join-Path $projectRoot $BuildDirectory
 $configPath = if ([IO.Path]::IsPathRooted($RecompConfig)) { $RecompConfig } else { Join-Path $projectRoot $RecompConfig }
@@ -35,7 +38,7 @@ foreach ($overlay in $ConfigOverlays) {
     }
 }
 
-foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $symbols, $configPath)) {
+foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $symbols, $configPath) + @($bios | Where-Object { $_ })) {
     if (-not (Test-Path -LiteralPath $required)) {
         throw "Required build input not found: $required"
     }
@@ -54,6 +57,7 @@ if ($LASTEXITCODE -ne 0) { throw "Host recompiler build failed with exit code $L
     "-DCMAKE_MAKE_PROGRAM=$ninja" `
     "-DGBARECOMP_ROM=$rom" `
     "-DGBARECOMP_BIOS=$bios" `
+    "-DSIMS_BIOS_FREE=$($biosFree.ToString().ToUpperInvariant())" `
     "-DGBARECOMP_RECOMPILER=$recompiler" `
     "-DGBARECOMP_EXECUTION_PROFILE=$ExecutionProfile" `
     "-DSIMS_RECOMP_CONFIG=$configPath" `

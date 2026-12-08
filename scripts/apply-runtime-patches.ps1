@@ -26,4 +26,5 @@ function Apply-ReviewedPatch([string]$TargetRoot, [string]$PatchName) {
 }
 Apply-ReviewedPatch $engineRoot 'gbarecomp-replay-clock-sync.patch'
 Apply-ReviewedPatch $engineRoot 'gbarecomp-live-memory-shift.patch'
+Apply-ReviewedPatch $engineRoot 'gbarecomp-bios-free-waits.patch'
 Apply-ReviewedPatch (Join-Path $engineRoot 'external\arm-recomp-core') 'arm-core-live-memory-shift.patch'

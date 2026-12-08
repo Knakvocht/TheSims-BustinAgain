@@ -2,6 +2,14 @@
 
 ## Unreleased — 2026-12-08
 
+- Added BIOS-free build/launch support without generated retail firmware,
+  preserving optional BIOS-backed references. Connected existing native wait
+  services and added no-image regression coverage. Passed 1,200-frame boot and
+  1,326 exact doorway replay frames with enforced zero fallback.
+- Added explicit BIOS-free replay acceptance, optional BIOS launch/timing
+  arguments and correct runtime configuration staging. Transition performance
+  remains unresolved according to the owner's latest play test.
+
 - Added reviewed opt-in audio/collision RAM metadata and native support for
   self-modified ARM LDRB/ASR counts with fixed-bit guards and cold dispatch
   lookup. Both tested recordings now match with zero interpreter work.

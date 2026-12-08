@@ -1,15 +1,15 @@
 [CmdletBinding()]
 param(
-    [string]$Executable = 'build-sims-baseline\TheSimsBustinAgain.exe',
-    [string]$BiosPath = 'BIOS\gba_bios.bin'
+    [string]$Executable = 'build-sims-bios-free\TheSimsBustinAgain.exe',
+    [string]$BiosPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 if (-not [IO.Path]::IsPathRooted($Executable)) { $Executable = Join-Path $projectRoot $Executable }
-if (-not [IO.Path]::IsPathRooted($BiosPath)) { $BiosPath = Join-Path $projectRoot $BiosPath }
+if ($BiosPath -and -not [IO.Path]::IsPathRooted($BiosPath)) { $BiosPath = Join-Path $projectRoot $BiosPath }
 $executablePath = (Resolve-Path -LiteralPath $Executable).Path
-$resolvedBios = (Resolve-Path -LiteralPath $BiosPath).Path
+$resolvedBios = if ($BiosPath) { (Resolve-Path -LiteralPath $BiosPath).Path } else { '' }
 $directory = Join-Path $projectRoot 'out\frame-timings'
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
 $prefix = Join-Path $directory (Get-Date -Format 'yyyyMMdd-HHmmss-fff')

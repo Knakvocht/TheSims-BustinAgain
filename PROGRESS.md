@@ -2,6 +2,28 @@
 
 ## 2026-12-08
 
+- BIOS-free qa-stop player built at `build-sims-bios-free`: no generated retail
+  BIOS linked, no BIOS build input. Native fresh boot passed 1,200 headless
+  frames with zero fallback. Final player reproduced all 1,326 remaining
+  doorway frames from segment 2/frame 602 without clocks, BIOS image, misses,
+  interpreter instructions or healed code. Original hashes unchanged.
+- Connected BIOS-free Halt/IntrWait/VBlankIntrWait to the existing native
+  firmware ABI. Native IRQ/wait tests pass, also on the no-firmware build.
+  BIOS-backed contract oracles: CpuFastSet 576 cases and math 1,064 cases pass.
+- HLE/qa-stop build script now defaults to BIOS-free; `-WithBios` and LLE
+  preserve optional original-BIOS references. Launch/timing/replay helpers
+  support no BIOS. Correct runtime game.toml is staged beside the player.
+- Original early recording is not fully qualified across backends: BIOS-boot
+  snapshots need firmware, mid-chain clock mode rejects bootstrap deadlines,
+  and segment-3 ordinary replay diverges at frame 1299 identically in the
+  preserved BIOS-backed control (full CPU0 matches the BIOS-free failure).
+  No replay hashes were weakened. Manual fresh game/launcher/audio/save testing
+  of the BIOS-free player remains next. Existing user saves were not changed.
+
+- Owner reports no meaningful additional transition improvement from the new
+  audio/collision build. Do not equate zero interpreter work with smoother
+  interactive play. Current priority is BIOS-free play, requested by owner.
+
 - Added opt-in audio and collision IWRAM overlays, with verified rev0 ROM
   identity and 14 live entry-prefix checks. Generated game code stays ignored.
 - Extended guarded native ARM LDRB/ASR handling to read only the five live

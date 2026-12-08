@@ -1,5 +1,13 @@
 # TODO
 
+## BIOS-free play
+
+- Manually launch build-sims-bios-free with the BIOS field empty. Verify fresh
+  or loaded game, music, controller, Discord, cartridge save/reload and maps.
+- Add BIOS-free recordings of new paths; keep firmware-boot snapshots tied
+  to the original BIOS reference. Investigate remaining cross-build replay
+  checkpoint limitations separately, preserving strict hashes.
+
 ## Current transition work
 
 - Normal-game Biker Bar doorway measurements completed and improved. Follow

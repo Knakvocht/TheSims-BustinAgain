@@ -1,5 +1,44 @@
 # Technical notes
 
+## BIOS-free runtime (2026-12-08)
+
+`SIMS_BIOS_FREE` marks the title's `RunOptions::bios_free_supported` capability.
+The build helper defaults to HLE with no GBARECOMP_BIOS input. `-WithBios` opts
+into generation/linking for a reference; LLE requires the image automatically.
+BIOS-free CMake rejects LLE or a nonempty image input and selects an empty,
+build-local firmware-source path so stale generated BIOS bodies cannot link.
+The engine's empty dispatch table remains an explicit failure for unsupported
+firmware execution, not a fake implementation of any BIOS service.
+
+Native BIOS mode uses the existing runtime catalog and protected-read latch.
+The missing native wait connection was in `dispatch_native`: SWIs 02/04/05
+aborted before the existing firmware hook could service them. These now enter
+the regular SVC frame; the hook handles 0x08/0x1B4/0x348 and ordinary IRQ entry/
+return in C++, preserving guest stack, masks, wait flags and continuation.
+No retail image or generated BIOS instructions are needed. Unsupported other
+SWIs retain an explicit abort. `swi_bios_lle` in the legacy audit also counts
+these SVC entries; it is not proof that retail instructions executed.
+
+Generated SWI-site review finds IDs 05/06/0A/0B/0C/0F/11/12/13/14/15. This
+includes conditional/discovery paths and is not reachability proof. These
+map to existing wait, math, copy, affine and decompression implementations.
+Game audio remains the original statically recompiled Krawall driver.
+
+BIOS-free launch skips only the firmware logo/chime and establishes the
+runtime's documented cartridge handoff. Firmware-intro savestates cannot run
+without firmware. Game content and language bytes are unchanged. Existing
+native saves and later game paths still require manual coverage.
+
+Replay `--bios-free` passes an explicit empty --bios override after staged
+recorded arguments/config, so caches cannot silently load an image. The
+acceptance gate additionally requires the no-firmware backend banner. Original
+sidecars/hashes remain intact. Disable argparse abbreviation in this adapter
+so --bios cannot be mistaken for the new --bios-free flag.
+
+The pinned engine copies the analysis CONFIG into the named RUNTIME_CONFIG
+output. The title now stages the actual runtime game.toml at configure and
+post-build; this prevents analysis TOML from replacing launcher settings.
+
 ## Audio/collision native RAM coverage (2026-12-08)
 
 Optional metadata overlays are passed through `SIMS_RECOMP_OVERLAYS`, exposed
