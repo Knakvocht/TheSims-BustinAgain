@@ -1,5 +1,17 @@
 # Third-party notices
 
+- Local modifications dated 2026-12-08 by The Sims Bustin' Again project:
+  `patches/gbarecomp-live-memory-shift.patch` changes GBARecomp's RAM template
+  code generation, runtime matching and tests under its original terms.
+  `patches/arm-core-live-memory-shift.patch` modifies the ARMv4T generator
+  from arm-recomp-core, Copyright (c) 2026 Matthew Stanley, MIT licensed.
+  The full MIT notice is retained in `licenses/arm-recomp-core-MIT.txt`.
+  Keep both upstream notices and the patch modification dates with derivatives.
+- Audio/collision placements and function labels use tsbodp rev0 metadata as
+  research evidence. No Krawall driver source is copied; that reference driver
+  has separate LGPL provenance. Actual game instructions are decoded locally
+  from the owner's ignored ROM and are not distributed in this repository.
+
 - Local modifications dated 2026-12-07 by The Sims Bustin' Again project:
   GBARecomp `src/runtime/diagnostic_replay.cpp` and
   `src/runtime/runtime_bus_bridge.cpp` have opt-in replay-clock instrumentation.

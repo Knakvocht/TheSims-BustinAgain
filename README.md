@@ -14,8 +14,10 @@ The initial host build is complete. The supplied ROM is identified as the
 multilingual USA/Europe `rev0` release and matches the reference SHA-1
 documented by the matching decompilation project. The native executable now
 builds locally. The owner has completed the first few missions and reports
-working controller input and Discord stats. Location transitions remain slow;
-full gameplay parity and complete progression are still unverified.
+working controller input and Discord stats. Measured frame gaps improved at
+the Biker Bar doorway. An opt-in audio/collision candidate reproduces two
+recordings with zero interpreter work; full gameplay parity, complete static
+coverage and progression are still unverified.
 
 See [PROGRESS.md](PROGRESS.md), [ROADMAP.md](ROADMAP.md), and
 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the current state.
@@ -37,6 +39,26 @@ The first conservative ROM configuration is
 `config/sims_rev0.toml`; generated code remains ignored under `out/`.
 
 ## References
+
+Build the experimental audio/collision candidate separately from the owner's
+existing player and reference builds:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-native.ps1 `
+  -BuildDirectory build-sims-audio -Configuration Release -BuildProfile release `
+  -ExecutionProfile hle -RecompConfig config/sims_rev0_decoders_experimental.toml `
+  -ConfigOverlays 'config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml'
+powershell -ExecutionPolicy Bypass -File scripts/test-native-ram.ps1
+```
+
+For enforced static acceptance use a separate `build-sims-qa` directory and
+`-ExecutionProfile qa-stop` with the same config/overlays. Then use Python 3.11+
+to run `scripts/validate-static-replay.py <first-segment.replay> --exe <qa.exe>
+--rom <local.gba> --bios <local.bin> --work <new-private-directory>` and, when
+comparing checkpoint granularities across builds, `--clock-targets <schedule>`.
+The gate requires exact replay, `stop_on_miss=1` and zero fallback counters.
+This establishes coverage of that recording only. Manual audio, saves and
+other locations still require testing; see TESTING.md for the current results.
 
 For the optimized HLE player (compiler Release alone is insufficient):
 

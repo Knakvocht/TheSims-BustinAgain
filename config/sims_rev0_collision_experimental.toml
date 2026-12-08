@@ -1,0 +1,16 @@
+# tsbodp config/rev0/ram-map.json: historical copy key frame_emit_iwram.
+# Matching owner is frame_dispatch_collisions, not a graphics emitter.
+# Complete 0x280-byte ARM body, no literal pool; installed by 0x0800109C.
+# Source, destination and count literals are at ROM offsets 0x10F8..0x1100.
+
+[[code_copy]]
+runtime_start = 0x03002A20
+source_start = 0x0800B0E8
+size = 0x280
+name = "collision_dispatch_iwram"
+note = "Observed missing continuation 0x03002BEC lies inside this reviewed body."
+
+[[extra_func]]
+addr = 0x03002A20
+mode = "arm"
+name = "iwram_frame_dispatch_collisions"

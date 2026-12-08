@@ -21,11 +21,13 @@ set(GBARECOMP_SELFHEAL_RECOMPILE_DEFAULT "${SIMS_RUNTIME_RECOMPILATION}"
 include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 set(SIMS_RECOMP_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/config/sims_rev0.toml"
     CACHE FILEPATH "Reviewed Sims recompilation config (override for isolated comparisons)")
+set(SIMS_RECOMP_OVERLAYS "" CACHE STRING "Project-relative reviewed metadata overlays")
 
 # GBARECOMP_ROM, GBARECOMP_BIOS and GBARECOMP_RECOMPILER are explicit local
 # inputs. They are never copied into Git or packaged into a release.
 gbarecomp_add_game(TheSimsBustinAgain
     CONFIG "${SIMS_RECOMP_CONFIG}"
+    CONFIG_OVERLAYS ${SIMS_RECOMP_OVERLAYS}
     RUNTIME_CONFIG game.toml
     SYMBOLS out/symbols/sims_rev0_symbols.tsv
     SOURCES

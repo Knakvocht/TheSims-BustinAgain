@@ -2,6 +2,14 @@
 
 ## Unreleased — 2026-12-08
 
+- Added reviewed opt-in audio/collision RAM metadata and native support for
+  self-modified ARM LDRB/ASR counts with fixed-bit guards and cold dispatch
+  lookup. Both tested recordings now match with zero interpreter work.
+- Added RAM placement checks, targeted native tests, qa-stop build support,
+  strict replay acceptance checks and reproducible engine/ARM-core patches.
+- Passed enforced zero-fallback acceptance for both recordings and a fresh
+  300-frame headless boot; manual play of this candidate remains pending.
+
 - Analyzed owner's six doorway transitions per build and confirmed lower
   frame gaps for scene 1↔20. Added repeatable CSV analysis with overlap/reset
   rejection and kept startup/shutdown gaps separate from gameplay results.

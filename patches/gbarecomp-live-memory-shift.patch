@@ -1,0 +1,277 @@
+diff --git a/src/armv4t/runtime_arm.cpp b/src/armv4t/runtime_arm.cpp
+index ff5f641..71b1894 100644
+--- a/src/armv4t/runtime_arm.cpp
++++ b/src/armv4t/runtime_arm.cpp
+@@ -1133,8 +1133,12 @@ const RuntimeNativeRamEntry* lookup_native_ram(uint32_t pc, bool thumb,
+     uint32_t opcode = 0;
+     for (uint32_t b = 0; b < step; ++b) opcode |= uint32_t(bytes[b]) << (8u*b);
+     const uint64_t keys[] = {(uint64_t(opcode) << 1) | unsigned(thumb),
+-                            uint64_t(opcode & ~0xFFFu) << 1};
+-    for (unsigned search=0;search<(thumb || !(opcode & 0xFFFu) ? 1u : 2u);++search) {
++                            uint64_t(opcode & ~0xFFFu) << 1,
++                            uint64_t(opcode & ~0xF80u) << 1};
++    for (unsigned search=0;search<(thumb ? 1u : 3u);++search) {
++    bool duplicate=false;
++    for (unsigned previous=0;previous<search;++previous) duplicate |= keys[previous]==keys[search];
++    if (duplicate) continue;
+     const uint64_t key=keys[search];
+     uint32_t lo = 0, hi = g_native_ram_entry_count;
+     while (lo < hi) {
+@@ -1454,6 +1458,12 @@ extern "C" uint32_t runtime_native_arm_immediate(uint32_t pc) {
+     return rotate ? (value>>rotate)|(value<<(32u-rotate)) : value;
+ }
+ 
++extern "C" uint32_t runtime_native_arm_memory_shift(uint32_t pc) {
++    const auto* bytes=g_runtime_ram_code_view ? g_runtime_ram_code_view(pc,4u) : nullptr;
++    if (!bytes) { runtime_unimplemented_op("native memory shift view",pc); return 0; }
++    return ((uint32_t(bytes[0]) >> 7) | (uint32_t(bytes[1]) << 1)) & 31u;
++}
++
+ extern "C" unsigned long long g_runtime_call_return_evictions = 0;
+ 
+ extern "C" void runtime_call_push_return(uint32_t return_pc) {
+diff --git a/src/armv4t/runtime_arm.h b/src/armv4t/runtime_arm.h
+index 72459f4..c3cf755 100644
+--- a/src/armv4t/runtime_arm.h
++++ b/src/armv4t/runtime_arm.h
+@@ -285,6 +285,7 @@ int runtime_native_ram_instruction_matches(uint32_t pc, uint32_t opcode,
+ int runtime_native_ram_instruction_matches_masked(uint32_t pc, uint32_t opcode,
+                                                   uint32_t size, uint32_t mask);
+ uint32_t runtime_native_arm_immediate(uint32_t pc);
++uint32_t runtime_native_arm_memory_shift(uint32_t pc);
+ void runtime_dispatch_tail(void);                // runtime_dispatch(g_runtime_tail_arg)
+ void runtime_dispatch_with_exchange_tail(void);  // runtime_dispatch_with_exchange(g_runtime_tail_arg)
+ void runtime_swi_tail(void);                     // runtime_swi(g_runtime_tail_arg)
+@@ -654,6 +655,11 @@ public:
+         const uint32_t value = encoded & 0xFFu, rotate = ((encoded >> 8) & 15u) * 2u;
+         return rotate ? (value >> rotate) | (value << (32u - rotate)) : value;
+     }
++    uint32_t arm_memory_shift(uint32_t pc) const {
++        const uint8_t* bytes = current_bytes(pc, 4u);
++        if (!bytes) return runtime_native_arm_memory_shift(pc);
++        return ((uint32_t(bytes[0]) >> 7) | (uint32_t(bytes[1]) << 1)) & 31u;
++    }
+ 
+ private:
+     const uint8_t* current_bytes(uint32_t pc, uint32_t size) const {
+diff --git a/src/recompile/emit_function.cpp b/src/recompile/emit_function.cpp
+index 1497413..aef41ce 100644
+--- a/src/recompile/emit_function.cpp
++++ b/src/recompile/emit_function.cpp
+@@ -220,6 +220,8 @@ std::string emit_function_body_str(
+             "        return _ram_code.matches(pc, opcode, size, mask);\n    };\n"
+             "    [[maybe_unused]] const auto runtime_native_arm_immediate = [&_ram_code](uint32_t pc) {\n"
+             "        return _ram_code.arm_immediate(pc);\n    };\n"
++            "    [[maybe_unused]] const auto runtime_native_arm_memory_shift = [&_ram_code](uint32_t pc) {\n"
++            "        return _ram_code.arm_memory_shift(pc);\n    };\n"
+             "#endif\n");
+         // The same fragment may be placed at several guest PCs. Preserve only
+         // exact reviewed mod sites in its live bus class, including a fresh
+@@ -773,6 +775,8 @@ std::string emit_function_body_str(
+                 bx_c_return_pcs.count(pc) != 0;
+             ctx.runtime_arm_immediate = runtime_ram_placement &&
+                 armv4t::ArmCodegen::supports_runtime_arm_immediate(ins);
++            ctx.runtime_arm_memory_shift = runtime_ram_placement &&
++                armv4t::ArmCodegen::supports_runtime_arm_memory_shift(ins);
+             std::string emitted = armv4t::ArmCodegen::emit_instr(ins, ctx, &ni
+ #if defined(ARMV4T_GBA_HAS_RUN_INSTRUCTION_ACCOUNTING)
+                 , instruction_counter, remaining
+@@ -791,14 +795,16 @@ std::string emit_function_body_str(
+ #endif
+                 const char* guard_flush = block
+                     ? "        if (_blk) { runtime_tick(_blk); _blk = 0u; }\n" : "";
+-                if (ctx.runtime_arm_immediate) appendf(guard,
++                if (ctx.runtime_arm_immediate || ctx.runtime_arm_memory_shift) appendf(guard,
+                     "    if (!runtime_native_ram_instruction_matches_masked("
+-                    "_ram_base + %uu, 0x%08Xu, %uu, 0xFFFFF000u)) {\n"
++                    "_ram_base + %uu, 0x%08Xu, %uu, 0x%08Xu)) {\n"
+                     "%s%s"
+                     "        g_cpu.R[15] = _ram_base + %uu;\n"
+                     "        GBARECOMP_TAIL_DISPATCH(_ram_base + %uu);\n"
+                     "    }\n",
+-                    pc - fn.addr, opcode, step, guard_refund.c_str(),guard_flush, pc - fn.addr, pc - fn.addr);
++                    pc - fn.addr, opcode, step,
++                    ctx.runtime_arm_memory_shift ? 0xFFFFF07Fu : 0xFFFFF000u,
++                    guard_refund.c_str(),guard_flush, pc - fn.addr, pc - fn.addr);
+                 else appendf(guard,
+                     "    if (!runtime_native_ram_instruction_matches("
+                     "_ram_base + %uu, 0x%08Xu, %uu)) {\n"
+diff --git a/src/recompile/ram_templates.cpp b/src/recompile/ram_templates.cpp
+index cfa53fd..811e08c 100644
+--- a/src/recompile/ram_templates.cpp
++++ b/src/recompile/ram_templates.cpp
+@@ -337,6 +337,8 @@ std::vector<RamCodeTemplate> collect_ram_code_templates(
+                             const auto ins=armv4t::ArmDecoder::decode(raw,t.function.addr+n);
+                             if (armv4t::ArmCodegen::supports_runtime_arm_immediate(ins)) {
+                                 masks[n]=0; masks[n+1u]=0xF0u; parameters=true;
++                            } else if (armv4t::ArmCodegen::supports_runtime_arm_memory_shift(ins)) {
++                                masks[n]=0x7Fu; masks[n+1u]=0xF0u; parameters=true;
+                             }
+                         }
+                         if (parameters) t.masks=std::move(masks);
+diff --git a/tests/codegen/gen_codegen_tests.cpp b/tests/codegen/gen_codegen_tests.cpp
+index 0924a8d..aba81bc 100644
+--- a/tests/codegen/gen_codegen_tests.cpp
++++ b/tests/codegen/gen_codegen_tests.cpp
+@@ -209,6 +209,33 @@ int emit(FILE* f, const char* out_path) {
+     }
+     std::fprintf(f,"extern \"C\" const TestFn kNativeParamFns[2][2] = {"
+         "{native_param_3_0,native_param_3_1},{native_param_8_0,native_param_8_1}};\n");
++    for (unsigned region : {3u,8u}) {
++        const uint32_t pc=region<<24;
++        const auto ins=armv4t::ArmDecoder::decode(0xE7DCA2CAu,pc);
++        if (!armv4t::ArmCodegen::supports_runtime_arm_memory_shift(ins)) return 1;
++        armv4t::CodegenCtx ctx{};
++        ctx.current_function_addr=pc; ctx.current_function_end_addr=pc+4u;
++        ctx.runtime_pc_base="_runtime_base"; ctx.runtime_arm_memory_shift=true;
++        bool missing=false;
++        const auto body=armv4t::ArmCodegen::emit_instr(ins,ctx,&missing);
++        if (missing) return 1;
++        std::fprintf(f,"extern \"C\" void memory_shift_%u(void) {\n"
++            "const uint32_t _runtime_base=g_cpu.R[15];\n%s"
++            "codegen_test_fellthrough();\n}\n",region,body.c_str());
++    }
++    std::fprintf(f,"extern \"C\" const TestFn kMemoryShiftFns[2] = {memory_shift_3,memory_shift_8};\n");
++    for (uint32_t raw : {0x17DCA2CAu,0xE7CCA2CAu,0xE7DFA2CAu,0xE7DCF2CAu,
++                         0xE7DCA2CFu,0xE7DCA2AAu,0xE7FCA2CAu,0xE6DCA2CAu}) {
++        const auto ins=armv4t::ArmDecoder::decode(raw,0x03000000u);
++        if (armv4t::ArmCodegen::supports_runtime_arm_memory_shift(ins)) return 1;
++        armv4t::CodegenCtx ctx{};
++        ctx.current_function_addr=0x03000000u; ctx.runtime_pc_base="base";
++        ctx.runtime_arm_memory_shift=true;
++        bool rejected=false,missing=false;
++        try { armv4t::ArmCodegen::emit_instr(ins,ctx,&missing); }
++        catch (const std::invalid_argument&) { rejected=true; }
++        if (!rejected) return 1;
++    }
+     // Fixed control/flag fields are never eligible for parameter matching.
+     for (uint32_t raw : {0xE3B0A000u,0x13A0A000u,0xE28F0000u,0xE3A0F000u,0xE3E0A000u}) {
+         const auto ins=armv4t::ArmDecoder::decode(raw,0x03000000u);
+diff --git a/tests/codegen/test_main.cpp b/tests/codegen/test_main.cpp
+index 6254ec7..de3b29d 100644
+--- a/tests/codegen/test_main.cpp
++++ b/tests/codegen/test_main.cpp
+@@ -40,6 +40,7 @@ extern "C" int overlay_runtime_trace_gate_compile_smoke(
+ extern "C" void ram_mutation_fixture_0(void);
+ extern "C" void ram_mutation_fixture_1(void);
+ extern "C" const TestFn kNativeParamFns[2][2];
++extern "C" const TestFn kMemoryShiftFns[2];
+ 
+ namespace {
+ 
+@@ -1051,6 +1052,24 @@ bool run_native_parameter_cases() {
+     const WaitConfig waits[]={{"parameter-reset",0,0x0D000020u,false},
+                               {"parameter-prefetch",0x4317u,0x0D000020u,true}};
+     unsigned runs=0;
++    for (unsigned region=0;region<2;++region)
++    for (uint32_t flags : {0u,0xF0000000u}) for (const auto& wait : waits)
++    for (unsigned count=0;count<32;++count)
++    for (uint32_t value : {0u,1u,7u,128u,0xFFFFFF80u,0xFFFFFFFFu,0x80000000u,0x7FFFFFFFu}) {
++        TestCase tc{};
++        tc.name="live ARM LDRB ASR count"; tc.pc=region ? 0x08001000u : 0x03001000u;
++        tc.word=0xE7DCA04Au|(count<<7);
++        const uint32_t offset=count ? uint32_t(int32_t(value)>>count)
++            : ((value&0x80000000u) ? 0xFFFFFFFFu : 0u);
++        tc.r_init[10]=value; tc.r_init[12]=tc.pc+0x100u-offset;
++        tc.cpsr_init=0x1Fu|flags; tc.mem_base=tc.pc; tc.mem_size=0x200u;
++        const TestMemInit data[]={{tc.pc,tc.word},{tc.pc+0x100u,0x123456A5u}};
++        tc.mem_init=data; tc.mem_init_count=2;
++        if (!run_case(tc,0,kMemoryShiftFns[region],wait)) {
++            g_runtime_ram_code_view=old_view; return false;
++        }
++        ++runs;
++    }
+     for (unsigned region=0;region<2;++region) for (unsigned op=0;op<2;++op)
+     for (uint32_t flags : {0u,0xF0000000u}) for (const auto& wait : waits)
+     for (uint32_t encoded=0;encoded<4096u;++encoded) {
+@@ -1089,9 +1108,32 @@ bool run_native_parameter_cases() {
+             ram_match_memory[byte]^=0x10u;
+         }
+     }
++    const uint8_t shift_code[]={0x4A,0xA0,0xDC,0xE7,0x1E,0xFF,0x2F,0xE1};
++    const uint8_t shift_masks[]={0x7F,0xF0,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
++    const RuntimeNativeRamTemplate shift_templates[]={{shift_code,8u,0,ram_match_body,ram_match_body,shift_masks}};
++    const RuntimeNativeRamEntry shift_entries[]={{uint64_t(0xE12FFF1Eu)<<1,0,4},
++        {uint64_t(0xE7DCA04Au)<<1,0,0}};
++    runtime_register_native_ram_templates(shift_templates,1,shift_entries,2);
++    for (uint32_t base : {0x03001000u,0x02001000u,0x08001000u,0x0C001000u}) {
++        ram_match_base=base;
++        for (uint32_t count=0;count<32;++count) {
++            // Every count must work on a cold lookup, not just after count 0
++            // primed a successful cache entry for this address.
++            runtime_register_native_ram_templates(shift_templates,1,shift_entries,2);
++            std::memcpy(ram_match_memory,shift_code,sizeof(shift_code));
++            const uint32_t opcode=0xE7DCA04Au|(count<<7);
++            for (unsigned byte=0;byte<4;++byte) ram_match_memory[byte]=uint8_t(opcode>>(byte*8));
++            ok &= runtime_has_static_entry(base,0) && runtime_has_static_entry(base+4u,0);
++            for (unsigned bit=0;bit<32;++bit) if (bit<7 || bit>11) {
++                ram_match_memory[bit/8]^=uint8_t(1u<<(bit%8));
++                ok &= !runtime_has_static_entry(base,0);
++                ram_match_memory[bit/8]^=uint8_t(1u<<(bit%8));
++            }
++        }
++    }
+     runtime_register_native_ram_templates(nullptr,0,nullptr,0);
+     g_runtime_ram_code_view=old_view;
+-    std::printf("codegen_tests: %u live ARM immediate differential runs\n",runs);
++    std::printf("codegen_tests: %u live ARM parameter differential runs\n",runs);
+     if (!ok) std::printf("FAIL native ARM parameter guard/cache boundaries\n");
+     return ok;
+ }
+diff --git a/tests/recompile/ram_templates_test.cpp b/tests/recompile/ram_templates_test.cpp
+index 06e15bd..fd8e6fc 100644
+--- a/tests/recompile/ram_templates_test.cpp
++++ b/tests/recompile/ram_templates_test.cpp
+@@ -64,7 +64,28 @@ static bool initialized_instruction_slots(unsigned fault) {
+         image[0x205]==0x56u && image[0x206]==0x34u && image[0x207]==0x12u;
+ }
+ 
++static bool memory_shift_template() {
++    constexpr uint32_t base=0x08000000u,ram=0x03000000u;
++    const uint8_t image[]={0xCA,0xA2,0xDC,0xE7,0x1E,0xFF,0x2F,0xE1};
++    gbarecomp::Function fn{};
++    fn.addr=ram; fn.source_addr=base; fn.end_addr=fn.walk_end_addr=ram+sizeof(image);
++    fn.mode=gbarecomp::CpuMode::Arm;
++    const auto templates=gbarecomp::collect_ram_code_templates({fn},image,sizeof(image),base,"shift_");
++    for (const auto& t : templates) if (t.function.source_addr==base && t.bytes.size()==sizeof(image)) {
++        const std::vector<uint8_t> expected={0x7F,0xF0,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
++        if (t.masks!=expected) return false;
++        const auto body=gbarecomp::emit_function_body_str(t.function,t.bytes.data(),t.bytes.size(),
++            t.function.source_addr,{},nullptr,nullptr,true);
++        return body.find("runtime_native_arm_memory_shift")!=std::string::npos &&
++            body.find("0xFFFFF07Fu")!=std::string::npos;
++    }
++    return false;
++}
++
+ int main() {
++    if (!memory_shift_template()) {
++        std::fprintf(stderr,"Guarded memory-shift template failed\n"); return 1;
++    }
+     for (unsigned fault=0;fault<7;++fault) if (!initialized_instruction_slots(fault)) {
+         std::fprintf(stderr,"Initialized instruction slot failed: fault=%u\n",fault);
+         return 1;
+diff --git a/tests/runtime/native_ram_code_view_test.cpp b/tests/runtime/native_ram_code_view_test.cpp
+index 1e1a56a..5f938f6 100644
+--- a/tests/runtime/native_ram_code_view_test.cpp
++++ b/tests/runtime/native_ram_code_view_test.cpp
+@@ -97,6 +97,18 @@ int main() {
+         require(runtime_native_arm_immediate(0x03FFFFFCu) == expected, "Maintained immediate oracle mismatch");
+         comparisons += 5;
+     }
++    for (uint32_t count=0;count<32;++count) {
++        const uint32_t opcode=0xE7DCA04Au|(count<<7);
++        auto* p=a.iwram_ptr()+0x7FFCu;
++        for (unsigned n=0;n<4;++n) p[n]=uint8_t(opcode>>(n*8));
++        require(borrowed.arm_memory_shift(0x03FFFFFCu)==count, "Inline memory shift field mismatch");
++        require(runtime_native_arm_memory_shift(0x03FFFFFCu)==count, "Callback memory shift field mismatch");
++        require(borrowed.matches(0x03FFFFFCu,0xE7DCA2CAu,4u,0xFFFFF07Fu), "Live count guard declined");
++        for (unsigned bit=0;bit<32;++bit) if (bit<7 || bit>11)
++            require(!borrowed.matches(0x03FFFFFCu,opcode^(1u<<bit),4u,0xFFFFF07Fu),
++                    "Changed fixed LDRB opcode/register/control field accepted");
++        comparisons+=30;
++    }
+     for (uint32_t region : {0x02000000u, 0x03000000u}) {
+         const uint32_t end = region | 0x00FFFFFFu;
+         for (uint32_t width : {2u, 4u}) {
+

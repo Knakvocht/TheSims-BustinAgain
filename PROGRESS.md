@@ -2,6 +2,23 @@
 
 ## 2026-12-08
 
+- Added opt-in audio and collision IWRAM overlays, with verified rev0 ROM
+  identity and 14 live entry-prefix checks. Generated game code stays ignored.
+- Extended guarded native ARM LDRB/ASR handling to read only the five live
+  shift-count bits. Fixed cold template lookup for this new mask. All opcode,
+  register and control bits remain guarded; unsupported changes still fail.
+- Candidate `build-sims-audio` matches the original 2,200-frame recording and
+  the owner's 1,926-frame doorway recording at their reference clock targets:
+  zero dispatch misses, zero interpreted instructions and zero healed code.
+  AUD0 snapshot payloads match the reference at frames 650 through 654.
+- Native RAM tests pass: 166 instruction cases, 960 ROM wait-state runs,
+  67,584 live-parameter differential runs and 86,978 live-view comparisons.
+- Existing `build-sims-hle` and `build-sims-baseline` remain unchanged.
+  Separate `build-sims-qa` enforced acceptance passed both full recordings
+  (2,200 and 1,926 frames, stop_on_miss=1, zero fallback). A fresh 300-frame
+  headless boot also passed with zero fallback. Manual audio/doorway checks
+  are next; recording coverage does not establish full-game completeness.
+
 - The owner's two new normal-play recordings also replayed exactly without
   reference clock-target overrides: 2,005 reference frames and 1,926 decoder
   frames matched. Biker Bar doorway work has a measured normal-play result;

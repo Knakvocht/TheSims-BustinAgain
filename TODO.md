@@ -8,7 +8,11 @@
   use scripts/measure-transitions.ps1 for additional doorways when available.
 - Extend ordinary-play qualification beyond the Biker Bar route; its new native
   recording now reproduces all 1,926 frames without clock-target overrides.
-- Investigate 14 remaining RAM dispatch misses from aligned replay.
+- Audio/collision candidate eliminates the 14 observed misses in two aligned
+  recordings; enforced qa-stop acceptance and headless boot passed. Check audio,
+  controller/Discord, saves and transitions in additional locations.
+- Broaden static coverage to minigames and later missions; zero misses in
+  these recordings is not proof of whole-game coverage.
 - Keep full static acceptance separate from discovery runs with interpreter
   fallback; preserve the real-BIOS LLE reference and original recordings.
 

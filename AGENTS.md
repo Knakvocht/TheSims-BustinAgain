@@ -16,6 +16,13 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
   for runtime validation.
 - Keep generated sources outside version control.
 - Record tested, assumed, and unverified behaviour separately.
+- Static acceptance requires an `ExecutionProfile qa-stop` build, startup
+  `stop_on_miss=1`, exact replay and zero fallback counters. An environment
+  variable/banner alone is insufficient on the pinned runtime. Preserve
+  original recording hashes and use reference clocks for cross-build checks.
+- Keep reviewed engine/compiler changes in `patches/`; apply them through
+  `scripts/apply-runtime-patches.ps1` and rebuild the host recompiler before
+  regenerating game code. Never hand-edit generated output to fix coverage.
 
 ## Workflow
 

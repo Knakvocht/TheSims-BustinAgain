@@ -1,0 +1,80 @@
+# Reviewed rev0 startup placement: tsbodp config/rev0/ram-map.json audio_iwram.
+# This mixed 0x15B0-byte copy contains code, pools, tables and initial data.
+# Only reviewed ARM function entries below are roots; this mapping does not
+# assert that the whole span is executable. Original ROM bytes are decoded.
+# Audio patches its IRQ tail and converter instructions at runtime. Unsupported
+# live changes MUST retain the runtime's loud guarded interpreter fallback.
+# Do not bypass code guards or replace the mixer with guessed C logic.
+
+[[code_copy]]
+runtime_start = 0x03000000
+source_start = 0x08FDA478
+size = 0x15B0
+name = "audio_iwram_startup"
+note = "rev0 RAM map startup_literal_offset 0x114; immutable image backing for guarded native code."
+
+[[extra_func]]
+addr = 0x03000004
+mode = "arm"
+name = "iwram_audio_timer_irq"
+
+[[extra_func]]
+addr = 0x03000094
+mode = "arm"
+name = "iwram_audio_start_sample_extended"
+
+[[extra_func]]
+addr = 0x030002EC
+mode = "arm"
+name = "iwram_audio_start_sample"
+
+[[extra_func]]
+addr = 0x03000320
+mode = "arm"
+name = "iwram_audio_sample_release"
+
+[[extra_func]]
+addr = 0x030003E8
+mode = "arm"
+name = "iwram_audio_set_sample_step"
+
+[[extra_func]]
+addr = 0x03000434
+mode = "arm"
+name = "iwram_audio_set_channel_volume"
+
+[[extra_func]]
+addr = 0x030004B4
+mode = "arm"
+name = "iwram_audio_set_channel_pan"
+
+[[extra_func]]
+addr = 0x03000578
+mode = "arm"
+name = "iwram_audio_set_channel_position"
+
+[[extra_func]]
+addr = 0x030005C8
+mode = "arm"
+name = "iwram_audio_sample_active"
+
+[[extra_func]]
+addr = 0x03000604
+mode = "arm"
+name = "iwram_audio_mixer_primitives"
+
+[[extra_func]]
+addr = 0x03000C48
+mode = "arm"
+name = "iwram_audio_mix_channels"
+
+[[extra_func]]
+addr = 0x03001080
+mode = "arm"
+name = "iwram_audio_mix_frame"
+
+[[extra_func]]
+addr = 0x03000BF0
+mode = "arm"
+name = "iwram_audio_set_converter_shift"
+note = "ram-map entry audio_set_shift, ROM pointer literal offset 0x499D4; observed twice at startup."

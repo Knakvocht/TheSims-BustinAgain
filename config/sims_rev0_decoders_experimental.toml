@@ -1,4 +1,6 @@
-# EXPERIMENTAL: decoder AOT mappings fail replay at frame 654.
+# EXPERIMENTAL: cross-build replay needs exact reference clock targets
+# (historical checkpoint granularity difference at frame 654). Full aligned
+# recording and owner's ordinary-play doorway recording now pass; see TESTING.md.
 # Use only with a separate build directory and -RecompConfig.
 # The Sims: Bustin' Out — USA/Europe multilingual rev0
 #

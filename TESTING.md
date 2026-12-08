@@ -1,5 +1,53 @@
 # Testing
 
+## Guarded audio/collision AOT (2026-12-08)
+
+- Candidate: `build-sims-audio`, Release/release/HLE, decoder config plus
+  audio and collision experimental overlays, runtime recompilation OFF.
+- Verified local ROM SHA-1 and snapshot identity; all 13 audio entry prefixes
+  and the collision prefix match 16 original bytes. Wrong source mapping
+  negative control rejected. Prefix equality is not full-body validation.
+- `powershell -File scripts/test-native-ram.ps1`: passed. Includes 166
+  instruction corpus cases, 960 cartridge wait-state runs and 67,584
+  live-parameter interpreter comparisons (2,048 new LDRB/ASR runs across all
+  32 counts, signed operands, flags, waits and region placements). Live RAM
+  view tests pass 86,978 comparisons; template generation tests also pass.
+- Cold lookup resets cache for every shift count. Changed fixed opcode,
+  register/control fields are rejected, including unsupported LDRB shapes.
+- Original recording: 2,200 frames match with `out/reference-frame-clocks.txt`;
+  log `out/ram-cold-replay/replay.log`. Owner's decoder doorway recording:
+  1,926 frames match with `out/decoder-doorway-clocks.txt`; log
+  `out/doorway-ram-native/replay.log`. Both report FULLY_STATIC, zero dispatch
+  misses, zero interpreted instructions, zero healed functions.
+- Doorway clocks were captured with the preserved decoder executable, whose
+  own replay matched all 1,926 frames (`out/doorway-clock-reference/replay.log`).
+  Exact clock delivery is required for cross-build checkpoint comparison;
+  no original state hash was changed or omitted.
+- Exported AUD0 payloads at frames 650..654 match the saved reference byte
+  for byte. Audio is not part of the ordinary replay fingerprints; this adds
+  five state samples, not a listening test or a complete waveform comparison.
+- Development sequence: metadata reduced 14 misses to three, then one
+  converter miss; live ASR codegen exposed a separate cold lookup miss at
+  0x030007DC. Fixed index lookup and strengthened cold-cache tests before
+  obtaining zero fallback. Prior intermediate runs are not acceptance passes.
+- `GBARECOMP_STRICT_STATIC=1` alone did not enforce abort in this pinned
+  runtime. Only a built qa-stop player plus stop_on_miss=1 qualifies enforced
+  acceptance. New `validate-static-replay.py` checks this and exact counters;
+  its negative control rejects the successful HLE candidate log.
+- Manual candidate music, input, Discord, saves and additional maps remain
+  untested. Existing playable and reference executables are preserved.
+- Separate Release/release/qa-stop build completed successfully. Enforced
+  acceptance passed all 2,200 original and all 1,926 doorway frames, both
+  with exact reference clocks and zero fallback. Logs:
+  `out/qa-native-original/replay.log`, `out/qa-native-doorway/replay.log`.
+  `validate-static-replay.py` returned success for both; actual startup audit
+  confirms execution=qa-stop and stop_on_miss=1. Parser fixtures also reject
+  missing replay success, nonzero interpreter work and duplicate summaries.
+- Fresh headless boot (no restored checkpoint, private save, 300 frames)
+  passed in qa-stop: zero misses/interpreted/healed instructions, exit 0,
+  end_frame=300. Log `out/qa-native-cold-boot.log`. No window/audio playback
+  or interactive input was exercised; this is a boot-path smoke test.
+
 ## Owner's normal-game Biker Bar captures (2026-12-08)
 
 - Both new recordings replayed without clock-target overrides against their

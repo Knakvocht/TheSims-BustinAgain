@@ -1,0 +1,68 @@
+diff --git a/profiles/armv4t_gba/arm_codegen.cpp b/profiles/armv4t_gba/arm_codegen.cpp
+index 50ae7c0..1666c12 100644
+--- a/profiles/armv4t_gba/arm_codegen.cpp
++++ b/profiles/armv4t_gba/arm_codegen.cpp
+@@ -618,6 +618,15 @@ void emit_mem_offset(std::ostringstream& s, const MemAddress& mem,
+     s << indent << "uint32_t " << rm_var << " = "
+       << read_reg_expr(sr.rm, ins, ctx) << ";\n";
+     unsigned n = sr.imm_or_rs;
++    if (ctx.runtime_arm_memory_shift) {
++        const std::string count = "_memory_shift" + uniq_suffix(ins);
++        s << indent << "const uint32_t " << count << " = runtime_native_arm_memory_shift("
++          << pc_expr(ins.pc, ctx) << ");\n";
++        s << indent << offset_var << " = " << count << " == 0u ? ((" << rm_var
++          << " & 0x80000000u) ? 0xFFFFFFFFu : 0u) : (uint32_t)((int32_t)"
++          << rm_var << " >> " << count << ");\n";
++        return;
++    }
+     switch (sr.type) {
+         case ShiftType::LSL:
+             if (n == 0) s << indent << offset_var << " = " << rm_var << ";\n";
+@@ -1512,6 +1521,9 @@ static std::string emit_reference_instr(const Instr& ins, const CodegenCtx& ctx,
+     if (ctx.runtime_arm_immediate && (ctx.runtime_pc_base.empty() ||
+         !ArmCodegen::supports_runtime_arm_immediate(ins)))
+         throw std::invalid_argument("live ARM immediate requires a guarded AL non-S MOV/ADD without PC operands");
++    if (ctx.runtime_arm_memory_shift && (ctx.runtime_pc_base.empty() ||
++        !ArmCodegen::supports_runtime_arm_memory_shift(ins)))
++        throw std::invalid_argument("live memory shift requires guarded AL LDRB register ASR without writeback or PC");
+     if (!ctx.runtime_pc_base.empty() &&
+         ((code_region(ins.pc) != 2u && code_region(ins.pc) != 3u &&
+           !(code_region(ins.pc) >= 8u && code_region(ins.pc) <= 13u)) ||
+@@ -1806,7 +1818,7 @@ std::string ArmCodegen::emit_instr(const Instr& ins, const CodegenCtx& ctx,
+         throw std::invalid_argument("Control transfer must finish its instruction accounting run");
+     if(!ctx.native_region) return emit_reference_instr(ins,ctx,not_implemented,guest_instruction_counter,run_remaining);
+     if(!supports_native_region(ins) || !ctx.runtime_pc_base.empty() ||
+-       ctx.runtime_arm_immediate || (ctx.alu_immediate_override_pcs &&
++       ctx.runtime_arm_immediate || ctx.runtime_arm_memory_shift || (ctx.alu_immediate_override_pcs &&
+        ctx.alu_immediate_override_pcs->count(ins.pc)))
+         throw std::invalid_argument("Unsupported bounded native-region instruction");
+     bool missing=false;
+diff --git a/profiles/armv4t_gba/arm_codegen.h b/profiles/armv4t_gba/arm_codegen.h
+index a7fe257..0c2e9c7 100644
+--- a/profiles/armv4t_gba/arm_codegen.h
++++ b/profiles/armv4t_gba/arm_codegen.h
+@@ -72,6 +72,9 @@ struct CodegenCtx {
+     // registers remain fixed and validated; no instruction is decoded at run
+     // time. Requires runtime_pc_base and supports_runtime_arm_immediate().
+     bool runtime_arm_immediate = false;
++    // Guarded AL LDRB [Rn, Rm, ASR #imm5], preindexed additive, no writeback.
++    // Only the count is live data; operation/register/control bits stay fixed.
++    bool runtime_arm_memory_shift = false;
+ 
+     // Stage 2 idle-loop elision. Set of back-edge branch PCs whose
+     // in-function backward branch closes a statically-eligible
+@@ -142,6 +145,13 @@ public:
+             !i.set_flags && i.rd < 15 && i.op2.kind == Op2::Kind::Imm &&
+             (i.op == IrOp::MOV || (i.op == IrOp::ADD && i.rn < 15));
+     }
++    static bool supports_runtime_arm_memory_shift(const Instr& i) {
++        return !i.thumb && !i.is_undefined && i.cond == Cond::AL &&
++            i.op == IrOp::LDRB && i.rd < 15 && i.mem.rn < 15 &&
++            i.mem.by_register && !i.mem.reg_offset.by_register &&
++            i.mem.reg_offset.rm < 15 && i.mem.reg_offset.type == ShiftType::ASR &&
++            i.mem.pre_indexed && i.mem.add && !i.mem.writeback;
++    }
+ 
+     // Emit C source for one decoded instruction. `not_implemented`
+     // is set true if the IR shape is not yet lowered. The string
+

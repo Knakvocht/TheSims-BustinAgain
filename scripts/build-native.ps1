@@ -3,12 +3,13 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Debug',
     [string]$BuildDirectory = 'build-sims',
-    [ValidateSet('lle', 'hle')]
+    [ValidateSet('lle', 'hle', 'qa-stop')]
     [string]$ExecutionProfile = 'lle',
     [ValidateSet('quick', 'release')]
     [string]$BuildProfile = 'quick',
     [string]$RecompConfig = 'config/sims_rev0.toml',
-    [switch]$EnableRuntimeRecompilation
+    [switch]$EnableRuntimeRecompilation,
+    [string[]]$ConfigOverlays = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,15 @@ $bios = Join-Path $projectRoot 'BIOS\gba_bios.bin'
 $symbols = Join-Path $projectRoot 'out\symbols\sims_rev0_symbols.tsv'
 $buildPath = Join-Path $projectRoot $BuildDirectory
 $configPath = if ([IO.Path]::IsPathRooted($RecompConfig)) { $RecompConfig } else { Join-Path $projectRoot $RecompConfig }
+# A semicolon list also works through Windows PowerShell -File, whose native
+# command-line interface cannot reliably bind array-valued parameters.
+$ConfigOverlays = @($ConfigOverlays | ForEach-Object { $_ -split ';' } | Where-Object { $_ })
+foreach ($overlay in $ConfigOverlays) {
+    if ([IO.Path]::IsPathRooted($overlay)) { throw 'ConfigOverlays must use project-relative paths.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $projectRoot $overlay))) {
+        throw "Config overlay not found: $overlay"
+    }
+}
 
 foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $symbols, $configPath)) {
     if (-not (Test-Path -LiteralPath $required)) {
@@ -33,6 +43,10 @@ foreach ($required in @($cmake, $ninja, $gcc, $gxx, $recompiler, $rom, $bios, $s
 
 $env:Path = "$mingwRoot;$env:Path"
 & (Join-Path $PSScriptRoot 'apply-runtime-patches.ps1')
+# Keep the generator synchronized with reviewed compiler patches. A stale host
+# tool would otherwise emit old guards despite a newly patched runtime.
+& $cmake --build (Split-Path $recompiler -Parent) --target gba_recompile --parallel 4
+if ($LASTEXITCODE -ne 0) { throw "Host recompiler build failed with exit code $LASTEXITCODE" }
 & $cmake -S $projectRoot -B $buildPath -G Ninja `
     "-DCMAKE_BUILD_TYPE=$Configuration" `
     "-DCMAKE_C_COMPILER=$gcc" `
@@ -43,6 +57,7 @@ $env:Path = "$mingwRoot;$env:Path"
     "-DGBARECOMP_RECOMPILER=$recompiler" `
     "-DGBARECOMP_EXECUTION_PROFILE=$ExecutionProfile" `
     "-DSIMS_RECOMP_CONFIG=$configPath" `
+    "-DSIMS_RECOMP_OVERLAYS=$($ConfigOverlays -join ';')" `
     "-DSIMS_RUNTIME_RECOMPILATION=$($EnableRuntimeRecompilation.IsPresent.ToString().ToUpperInvariant())" `
     "-DGBARECOMP_BUILD_PROFILE=$BuildProfile"
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed with exit code $LASTEXITCODE" }

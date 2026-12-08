@@ -18,6 +18,8 @@
 
 ## Phase 3 — Runtime compatibility
 
+- [x] Enforce zero interpreter fallback in two captured sessions and a
+  300-frame headless boot (opt-in audio/collision build; limited path coverage)
 - [ ] Validate boot, BIOS/SWI, interrupts, DMA, timers and memory
 - [ ] Validate PPU, audio, input and save hardware
 

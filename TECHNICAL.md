@@ -1,5 +1,43 @@
 # Technical notes
 
+## Audio/collision native RAM coverage (2026-12-08)
+
+Optional metadata overlays are passed through `SIMS_RECOMP_OVERLAYS`, exposed
+as `-ConfigOverlays` in the build script. The audio overlay describes the
+rev0 startup copy 0x08FDA478 -> 0x03000000, size 0x15B0. This contains code,
+literals, tables and initial data; only 13 reviewed function entries are
+explicit roots. Collision dispatch is the 0x280-byte ARM body copied from
+0x0800B0E8 to 0x03002A20. Names/placements come from tsbodp's matching rev0
+metadata; implementation bytes are read exclusively from the verified local ROM.
+`verify-ram-entry-prefixes.py` verifies ROM/snapshot identity and 16 bytes at
+each entry. This is placement evidence, not whole-function verification.
+
+The mixer patches eight converter ASR counts (RAM offsets B70/B74/B8C/B90/
+BB0/BB4/BCC/BD0). Supported native shape is unconditional pre-indexed additive
+register-offset LDRB with immediate ASR, no writeback and no PC operands.
+The code generator reads the live five-bit shift count; zero retains ARM's
+ASR #32 semantics. Template and instruction guard masks are 0xFFFFF07F;
+every other bit remains fixed. No audio driver implementation was copied.
+The startup IRQ-tail patch still uses existing guarded fragment recognition.
+
+Cold dispatch lookup now also searches opcode & ~0xF80, alongside exact and
+existing MOV/ADD immediate keys. Full template matching is mandatory after
+index lookup. Cold-cache tests reset registration for each of the 32 counts;
+the initial warm-cache-only test missed this requirement. Unsupported shapes,
+fixed-bit mutations and unavailable live views remain rejected.
+
+Reproducible patches are `gbarecomp-live-memory-shift.patch` (engine runtime,
+generator and tests) and `arm-core-live-memory-shift.patch` (ARM code generator).
+The build script verifies/applies all three local patches and rebuilds the host
+recompiler before generating cartridge code. Generated sources are not edited.
+
+Static acceptance requires compile-time `ExecutionProfile qa-stop`, confirmed
+by startup `stop_on_miss=1`, exact replay and zero coverage counters. The
+upstream `GBARECOMP_STRICT_STATIC` environment/banner alone does not enforce
+interpreter rejection in this pinned runtime. `validate-static-replay.py`
+rejects an HLE-only log even when its counters are zero. HLE remains useful
+for discovery/play; qa-stop turns missing coverage into an immediate error.
+
 ## Normal-game doorway evidence (2026-12-08)
 
 Owner's two passive captures contain three round trips between scene 1 and 20.
