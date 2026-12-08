@@ -1,5 +1,10 @@
 # RecompLauncher integration plan
 
+See [PUBLICATION.md](PUBLICATION.md) before publishing any archive. The current
+EXE links ROM-derived translated game code. A player-supplied ROM requirement
+alone does not settle permission to distribute that EXE. The portable layout
+below is a technical target, not clearance for the present local build.
+
 RecompLauncher is a post-parity distribution target, not part of the first
 boot milestone. The official SDK describes a portable GitHub release archive
 with `recomplauncher.json` beside the executable. It supports player-provided

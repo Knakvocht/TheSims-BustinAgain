@@ -2,6 +2,11 @@
 
 ## Unreleased — 2026-12-09
 
+- Fixed Aero edge/corner resize constraints and preserved normal window bounds
+  across native maximize/restore commands, including titlebar double-clicks.
+- Documented source-only GitHub readiness separately from the current local
+  EXE, which contains translated game code. No repository was published.
+
 - Added Frutiger Aero gradients, glossy controls, bubbles and matching native
   window chrome to the launcher. Added a licensed GitHub icon and offline
   conversion without extra build dependencies.

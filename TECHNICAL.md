@@ -13,9 +13,14 @@ whole-image visibility. Footer/rail sizes use shared DPI scaling helpers.
 `RECOMP_UI_CUSTOM_CHROME` selects a borderless SDL2 launcher window only for
 this title. `sims_aero.h` provides glossy drawing and native hit testing.
 On Windows a temporary WNDPROC removes the caption while retaining native
-resize/minimize/maximize styles. Work-area bounds include tracking limits;
-button-driven restore explicitly reinstates saved geometry because SDL2's
-borderless restore can retain the maximized dimensions. The game window is
+resize/minimize/maximize styles. The frame owns WM_GETMINMAXINFO with an
+explicit 760x500 logical minimum and monitor work-area maximum; delegating
+these constraints to SDL left edge resizing blocked. Native WM_SYSCOMMAND
+handles both titlebar buttons and OS maximize/restore paths. Normal outer
+bounds are tracked outside transitions; restore reapplies those physical
+coordinates with SetWindowPos instead of mixing them with SDL client sizing.
+The caption icon queries IsZoomed, matching the native command state.
+The game window is
 unaffected. The GitHub SVG is rasterized offline with the standard library.
 
 `launcher_expose_bios` defaults true in RunOptions. The title clears it only

@@ -1,5 +1,31 @@
 # Testing
 
+## Aero window resize/restore repair (2026-12-09 follow-up)
+
+- Incremental Release/qa-stop build succeeds (`out/launcher-restore-fix-build.log`).
+  Its native, BIOS-free player matches all 1,326 doorway frames, zero misses,
+  interpreted instructions or healed entries, exit 0:
+  `out/launcher-restore-fix-regression/replay.log`.
+- Actual window, private executable/save: right edge 1100x880 -> 1000x880;
+  bottom-right corner -> enforced minimum 760x500; maximize -> 2560x1408
+  monitor work area; restore -> exact 760x500 at original (730,264) position.
+  Double-clicking the titlebar also maximizes; restored size remains tracked
+  outside the state transition. The previous edge-drag failure is resolved in
+  these cases. No game code or saves were changed.
+- Computer-use rejects drag destinations outside the current captured bounds;
+  that attempted outward drag was not a game failure and was not counted as
+  a successful manual enlargement. Other DPI/monitor layouts remain untested.
+
+## GitHub preparation check (2026-12-09)
+
+- Enumerated tracked files and all reachable Git object paths. No ROM/BIOS,
+  saves, cover raster files, generated-build directories or native binaries
+  matched the checked filename categories. This inventory does not establish
+  complete content/rights clearance. There is no remote or root project license.
+- Read pinned framework LICENSE/PERMISSIONS and upstream README. Local EXE
+  includes ROM-derived translated game code; a source repo and a binary release
+  need separate preparation. No push/repository creation/release was attempted.
+
 ## Frutiger Aero launcher (2026-12-09)
 
 - Latest Release/release/qa-stop BIOS-free executable builds successfully.

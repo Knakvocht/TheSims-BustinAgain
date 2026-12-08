@@ -2,6 +2,16 @@
 
 ## 2026-12-09 — Aero launcher
 
+- Follow-up after owner's resize report: fixed native tracking constraints and
+  centralized maximize/restore via WM_SYSCOMMAND with physical normal bounds.
+  Right-edge/corner resizing, enforced 760x500 minimum and restore after
+  maximize pass in the actual window. Strict 1,326-frame replay still passes:
+  `out/launcher-restore-fix-regression/replay.log`.
+- Assessed GitHub readiness in PUBLICATION.md. Source publication can precede
+  full gameplay parity after source/license/build preparation; current EXE
+  contains translated game code and is not approved for redistribution.
+  No remote, repository publication or release has been created.
+
 - Replaced the dark appearance with sky gradients, glass buttons/bubbles,
   a matching titlebar and an actual MIT-licensed GitHub icon. Cover stays local.
 - Explicit footer prompt without ROM: `Load a ROM to play`. Confirmed in a
@@ -9,7 +19,7 @@
 - Release qa-stop build passes; icon/staging tests pass (2 + 3). Aero build
   reproduces all 1,326 doorway frames, zero fallback, BIOS-free:
   `out/launcher-aero-accepted-regression/replay.log`. This does not resolve transition lag.
-- Window controls: maximize/restore, titlebar movement and close observed;
+- Initial Aero pass: maximize/restore, titlebar movement and close observed;
   Play reaches language selection. Edge resize did not respond to automated
   drags and needs further investigation/manual checking.
 - GitHub linking remains deferred. Physical Xbox navigation and alternate

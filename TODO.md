@@ -4,7 +4,9 @@
 
 - Owner review of the Frutiger Aero implementation and real Xbox navigation.
 - Check narrow windows and alternate Windows DPI scales; refine to feedback.
-- Resolve edge resizing: automated drags currently leave dimensions unchanged.
+- Owner confirmation of the edge/restore repair; test alternate DPI/monitors.
+- Prepare source-only GitHub publication as outlined in PUBLICATION.md. Resolve
+  game-code redistribution separately before offering the current EXE.
 - Connect the GitHub control only after the owner creates/provides a repository.
 - Keep logo/cover local; do not commit or publish game artwork.
 

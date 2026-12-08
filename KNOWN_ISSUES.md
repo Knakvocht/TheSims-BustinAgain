@@ -1,8 +1,8 @@
 # Known issues
 
-- Aero edge/corner resize did not change dimensions during automated drag
-  attempts. Native hit handling exists but this interaction remains unresolved.
-  Maximize/restore and moving by the titlebar work in the tested configuration.
+- Aero edge/corner resize and restore are fixed in the 2026-12-09 follow-up:
+  automated right-edge/corner drags and button restore pass. Alternate DPI and
+  monitor arrangements still need testing; see TESTING.md for exact scope.
 
 - New Aero launcher follows the owner's wireframe; final visual acceptance and
   physical Xbox navigation remain pending. The GitHub control is intentionally

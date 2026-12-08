@@ -5,11 +5,37 @@ static WNDPROC sims_original_window_proc = nullptr;
 static HWND sims_native_window = nullptr;
 static RECT sims_restore_rect{};
 static LauncherPlatform* sims_native_platform = nullptr;
+static bool sims_changing_window_state = false;
 
 static LRESULT CALLBACK sims_aero_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
     // Keep Windows' real resize/minimize/maximize styles, while giving the
     // whole client rectangle to the title-owned chrome rather than a caption.
     if(message == WM_NCCALCSIZE && wparam) return 0;
+    if(message == WM_SYSCOMMAND) {
+        const auto command=wparam & 0xfff0;
+        if(command==SC_MAXIMIZE || command==SC_RESTORE) {
+            const bool restoring_maximized=command==SC_RESTORE && IsZoomed(window) && !IsIconic(window);
+            if(command==SC_MAXIMIZE && !IsZoomed(window) && !IsIconic(window)) {
+                if(!GetWindowRect(window,&sims_restore_rect))
+                    throw std::runtime_error("Cannot preserve launcher restore bounds");
+            }
+            sims_changing_window_state=true;
+            const LRESULT result=DefWindowProcW(window,message,wparam,lparam);
+            if(restoring_maximized && sims_restore_rect.right>sims_restore_rect.left) {
+                // Use physical outer bounds, not SDL's cached client geometry.
+                if(!SetWindowPos(window,nullptr,sims_restore_rect.left,sims_restore_rect.top,
+                    sims_restore_rect.right-sims_restore_rect.left,
+                    sims_restore_rect.bottom-sims_restore_rect.top,SWP_NOZORDER|SWP_NOACTIVATE))
+                    throw std::runtime_error("Cannot restore launcher window bounds");
+            }
+            sims_changing_window_state=false;
+            return result;
+        }
+    }
+    if(message == WM_WINDOWPOSCHANGED && !sims_changing_window_state &&
+       !IsZoomed(window) && !IsIconic(window)) {
+        GetWindowRect(window,&sims_restore_rect);
+    }
     if(message == WM_NCLBUTTONDOWN && wparam>=HTLEFT && wparam<=HTBOTTOMRIGHT)
         return DefWindowProcW(window,message,wparam,lparam);
     if(message == WM_NCHITTEST && !IsZoomed(window) && sims_native_platform) {
@@ -26,17 +52,20 @@ static LRESULT CALLBACK sims_aero_window_proc(HWND window, UINT message, WPARAM 
         }
     }
     if(message == WM_GETMINMAXINFO) {
-        const LRESULT result=CallWindowProcW(sims_original_window_proc,window,message,wparam,lparam);
+        // This frame has no non-client caption/margins. SDL's borderless
+        // calculations must not turn its current size into a tracking minimum.
+        const LRESULT result=DefWindowProcW(window,message,wparam,lparam);
+        auto* limits=reinterpret_cast<MINMAXINFO*>(lparam);
+        const float scale=sims_native_platform ? sims_native_platform->input_scale : 1;
+        limits->ptMinTrackSize.x=int(760*scale);
+        limits->ptMinTrackSize.y=int(500*scale);
         MONITORINFO monitor{};
         monitor.cbSize=sizeof(monitor);
         if(GetMonitorInfoW(MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST),&monitor)) {
-            auto* limits=reinterpret_cast<MINMAXINFO*>(lparam);
             limits->ptMaxPosition.x=monitor.rcWork.left-monitor.rcMonitor.left;
             limits->ptMaxPosition.y=monitor.rcWork.top-monitor.rcMonitor.top;
             limits->ptMaxSize.x=monitor.rcWork.right-monitor.rcWork.left;
             limits->ptMaxSize.y=monitor.rcWork.bottom-monitor.rcWork.top;
-            // SDL's borderless handler can retain a window-sized tracking
-            // limit. A maximized client must be allowed to fill the work area.
             limits->ptMaxTrackSize=limits->ptMaxSize;
             return result;
         }
@@ -79,6 +108,8 @@ static void title_launcher_open(LauncherPlatform* p) {
         throw std::runtime_error("Cannot obtain launcher window for native Aero chrome");
     sims_native_window=info.info.win.window;
     sims_native_platform=p;
+    sims_restore_rect={};
+    sims_changing_window_state=false;
     SetLastError(0);
     sims_original_window_proc=reinterpret_cast<WNDPROC>(SetWindowLongPtrW(sims_native_window,
         GWLP_WNDPROC,reinterpret_cast<LONG_PTR>(sims_aero_window_proc)));
@@ -86,7 +117,7 @@ static void title_launcher_open(LauncherPlatform* p) {
     const LONG_PTR style=GetWindowLongPtrW(sims_native_window,GWL_STYLE);
     SetLastError(0);
     if(!SetWindowLongPtrW(sims_native_window,GWL_STYLE,
-        (style | WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX) & ~WS_CAPTION) && GetLastError())
+        (style | WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_SYSMENU) & ~WS_CAPTION) && GetLastError())
         throw std::runtime_error("Cannot configure native Aero window controls");
     if(!SetWindowPos(sims_native_window,nullptr,0,0,0,0,
         SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED))
@@ -181,19 +212,8 @@ static void sims_titlebar(LauncherPlatform* platform, ImVec2 origin, ImVec2 size
 #if defined(_WIN32)
             if(button==0) ShowWindow(sims_native_window,SW_MINIMIZE);
             else if(button==1) {
-                if(IsZoomed(sims_native_window)) {
-                    ShowWindow(sims_native_window,SW_RESTORE);
-                    // SDL's borderless restore may retain the maximized size.
-                    if(sims_restore_rect.right>sims_restore_rect.left) {
-                        SDL_SetWindowSize(platform->window,sims_restore_rect.right-sims_restore_rect.left,
-                                          sims_restore_rect.bottom-sims_restore_rect.top);
-                        SDL_SetWindowPosition(platform->window,sims_restore_rect.left,sims_restore_rect.top);
-                    }
-                } else {
-                    if(!GetWindowRect(sims_native_window,&sims_restore_rect))
-                        throw std::runtime_error("Cannot preserve launcher restore bounds");
-                    ShowWindow(sims_native_window,SW_MAXIMIZE);
-                }
+                SendMessageW(sims_native_window,WM_SYSCOMMAND,
+                             IsZoomed(sims_native_window) ? SC_RESTORE : SC_MAXIMIZE,0);
             }
             else platform->should_quit=true;
 #else
@@ -208,7 +228,11 @@ static void sims_titlebar(LauncherPlatform* platform, ImVec2 origin, ImVec2 size
         const ImVec2 center(pos.x+px(20),pos.y+px(17));
         if(button==0) dl->AddLine(ImVec2(center.x-px(6),center.y+px(3)),ImVec2(center.x+px(6),center.y+px(3)),ink,px(2));
         else if(button==1) {
+#if defined(_WIN32)
+            if(IsZoomed(sims_native_window))
+#else
             if(SDL_GetWindowFlags(platform->window)&SDL_WINDOW_MAXIMIZED)
+#endif
                 dl->AddRect(ImVec2(center.x-px(3),center.y-px(7)),ImVec2(center.x+px(7),center.y+px(3)),ink);
             dl->AddRect(ImVec2(center.x-px(6),center.y-px(4)),ImVec2(center.x+px(4),center.y+px(6)),ink,0,0,px(2));
         } else {
