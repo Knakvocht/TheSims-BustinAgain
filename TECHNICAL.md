@@ -1,5 +1,18 @@
 # Technical notes
 
+## Normal-game doorway evidence (2026-12-08)
+
+Owner's two passive captures contain three round trips between scene 1 and 20.
+`scripts/analyze-transitions.py` matches ordered bidirectional scene changes,
+requires complete contiguous non-overlapping windows and rejects resets and
+invalid frame intervals. Default analysis is ±30 frames, >25 ms threshold.
+The reference has 46 above-threshold intervals among 366 doorway-window samples;
+decoder has zero. Worst frame gap is 37.0867 vs 20.3422 ms. Separate manual
+sessions and a single location pair limit extrapolation. CSV callbacks include
+normal rendering, pacing and replay recording: the result qualifies frame
+consistency near this doorway, not exact loading/fade start and end times.
+Recorded startup and shutdown gaps are not included in the doorway windows.
+
 ## Runtime compile policy and frame timings (2026-12-08)
 
 `SIMS_RUNTIME_RECOMPILATION` defaults OFF and controls the upstream

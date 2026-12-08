@@ -1,5 +1,38 @@
 # Testing
 
+## Owner's normal-game Biker Bar captures (2026-12-08)
+
+- Both new recordings replayed without clock-target overrides against their
+  respective exact executables: reference all 2,005 frames matched; decoder all
+  1,926 matched, both exit 0. Logs: `out/doorway-replay-reference-20261208/replay.log`
+  and `out/doorway-replay-decoder-20261208/replay.log`. This validates reproduction
+  of these normal-play sessions; it is not an independent hardware oracle.
+- Confirmed build identity from adjacent stderr logs: reference uses 895 RAM
+  templates; decoder uses 905. Both Release/HLE, development rings off, same
+  720x480 output, OpenGL/AMD renderer and 48 kHz audio; runtime compilation off.
+- Reference: `out/frame-timings/20261208-215835-258.csv`. Candidate:
+  `out/frame-timings/20261208-215935-167.csv`. Matching route order in each:
+  1→20→1 repeated three times. These are separate manual sessions, not identical
+  input recordings or a statistically broad hardware benchmark.
+- Measured host frame intervals in complete ±30-frame windows at each raw
+  scene change (61 samples; six windows; 366 samples/build). No overlap, reset
+  or missing-frame windows accepted. Threshold fixed at >25 ms.
+- Reference transition frames: 1226,1331,1456,1615,1726,1868. Worst intervals:
+  27.4815,33.0589,26.7651,34.2560,28.0209,37.0867 ms. Total above threshold: 46.
+- Decoder transition frames: 1242,1338,1423,1545,1630,1769. Worst intervals:
+  20.3422,18.6087,19.3336,18.6798,19.8061,18.6000 ms. Above threshold: zero.
+- Cross-checked an independent PowerShell calculation with the Python analyzer.
+  ±15-frame windows: reference 38 intervals >25 ms, decoder zero. A 45-frame
+  radius correctly rejects overlap in this route; absent route 1↔49 rejects.
+- Summary: `out/frame-timings/comparison-20261208.json`. Reproduce with
+  `scripts/analyze-transitions.py --baseline <reference.csv> --candidate
+  <decoder.csv> --outside 1 --inside 20 --radius 30 --output <summary.json>`.
+- Reference 604 ms runtime hitch occurs at startup around frame 85/86, before
+  gameplay route. CSV includes initial/exit intervals; excluded from doorway
+  windows. Do not present full-session maxima as location-loading latency.
+- The tested doorway's frame consistency improved. Exact map-load/fade duration,
+  all locations, full progression and remaining interpreter coverage remain open.
+
 ## Replay performance and passive frame measurement (2026-12-08)
 
 - Final reference and decoder player builds succeeded with upstream runtime

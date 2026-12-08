@@ -2,10 +2,12 @@
 
 ## Current transition work
 
-- Headless replay benchmark completed; measure actual doorway/frame gaps using
-  scripts/measure-transitions.ps1 with the same route/save in each player.
-- Qualify ordinary-play input/frame phase for the opt-in decoder build; exact
-  clock-aligned replay of the captured 2,200 frames now passes.
+- Normal-game Biker Bar doorway measurements completed and improved. Follow
+  remaining RAM coverage work with other location pairs when available.
+- Headless benchmark and normal-game Biker Bar frame-gap measurements completed;
+  use scripts/measure-transitions.ps1 for additional doorways when available.
+- Extend ordinary-play qualification beyond the Biker Bar route; its new native
+  recording now reproduces all 1,926 frames without clock-target overrides.
 - Investigate 14 remaining RAM dispatch misses from aligned replay.
 - Keep full static acceptance separate from discovery runs with interpreter
   fallback; preserve the real-BIOS LLE reference and original recordings.

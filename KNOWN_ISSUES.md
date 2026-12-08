@@ -1,7 +1,12 @@
 # Known issues
 
-- Headless replay benchmark demonstrates lower decoder processing time, but
-  actual normal-game doorway timing and GPU/frame pacing remain unmeasured.
+- Normal-game evidence now supports smoother scene 1↔20 transitions: three
+  round trips/build, worst local frame gap 37.09→20.34 ms. Exact loading/fade
+  duration and other location pairs remain unqualified; do not generalize the
+  startup 604 ms hitch to these doorway transitions.
+
+- Headless replay throughput and normal-game scene 1↔20 frame gaps are measured.
+  Exact loading duration, other routes and broader GPU/frame pacing remain open.
 - Starting clock-target replay directly at segment 3 rejected frame 1202;
   start the validated full chain at segment 1 for this test mode.
 - Default runtime compilation is disabled, but missing RAM coverage still

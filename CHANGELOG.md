@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-08
 
+- Analyzed owner's six doorway transitions per build and confirmed lower
+  frame gaps for scene 1↔20. Added repeatable CSV analysis with overlap/reset
+  rejection and kept startup/shutdown gaps separate from gameplay results.
 - Added repeatable headless replay benchmark with warmups, alternating trial
   order, executable identities and mandatory replay verification.
 - Disabled runtime compiler spawning by default; retained explicit development

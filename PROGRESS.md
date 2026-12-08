@@ -2,6 +2,20 @@
 
 ## 2026-12-08
 
+- The owner's two new normal-play recordings also replayed exactly without
+  reference clock-target overrides: 2,005 reference frames and 1,926 decoder
+  frames matched. Biker Bar doorway work has a measured normal-play result;
+  other locations and remaining RAM coverage are still outstanding.
+- Owner completed both normal-game measurement runs. Logs identify reference
+  CSV `20261208-215835-258` and decoder CSV `20261208-215935-167`. Both contain
+  three 1→20→1 cycles (outside Biker Bar / Biker Bar).
+- Analyzed six non-overlapping ±30-frame windows per run (366 samples each):
+  reference 46 intervals >25 ms, decoder zero; worst 37.0867 vs 20.3422 ms.
+  ±15-frame sensitivity check likewise shows 38 vs zero intervals >25 ms.
+  This supports improved frame consistency at this doorway; it does not
+  measure exact map-loading/fade duration or qualify every location.
+- Added reproducible CSV analysis with route/window checks. Next: investigate
+  remaining RAM code coverage and later validate additional location pairs.
 - Both new HLE players built successfully with runtime compilation disabled by
   default and passed full clock-aligned replay again. Actual runtime frame CSV
   callback tested with a matching 20-frame replay; manual doorway timing pending.

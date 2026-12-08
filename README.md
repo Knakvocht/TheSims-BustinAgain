@@ -88,6 +88,12 @@ player uses the experimental decoder config. CSV/logs go to `out/frame-timings`.
 These are frame gaps around raw scene changes, not exact loading-duration
 markers. Normal launch without the script does not record frame timings.
 
+Analyze a matching doorway pair with `scripts/analyze-transitions.py --baseline
+<reference.csv> --candidate <decoder.csv> --outside 1 --inside 20`. IDs 1/20 are
+outside/inside the Biker Bar. The analyzer compares complete windows around raw
+scene changes and rejects overlaps or missing/reset frames; results describe
+frame consistency, not exact loading-screen duration.
+
 `scripts/benchmark-replay.py --help` describes the separate verified headless
 benchmark. Use a new work folder under `out/`; it makes private save copies,
 excludes staging time, and refuses runs that do not match the replay.
