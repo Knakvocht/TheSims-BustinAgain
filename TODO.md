@@ -2,6 +2,10 @@
 
 ## ROM-driven preparation
 
+- Investigate reusable ROM-independent runtime objects and a smaller tool pack
+  after release/provenance checks; avoid unnecessary cache invalidation for
+  changes that cannot affect the prepared player. Preserve strict replay checks.
+
 - Expand gameplay paths beyond the existing doorway replay after this local
   pipeline milestone. Cold preparation, cached Play and settings handoff pass.
 - Check a clean Windows machine without developer tools; audit all bundled

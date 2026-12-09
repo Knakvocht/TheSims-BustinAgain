@@ -62,7 +62,32 @@ the actual framework worker and progress/error state remain in use. The
 portable recipe also overrides the engine's MinGW runtime-DLL staging path;
 the developer machine's default `C:/msys64` must not supply package inputs.
 
-## Checks
+## Preparation performance (2026-12-09)
+
+The local helper requests 32 translated-code partitions instead of eight.
+Ninja uses up to eight compiler tasks, leaving one logical CPU and budgeting
+2 GiB of available memory plus 1 GiB per task. This is a conservative scheduling
+estimate, not a hard memory cap; unknown available memory limits concurrency
+to two. Windows memory availability is queried without administrator access.
+Release optimization remains unchanged for both cartridge code and runtime.
+
+The first cold comparison on this 12-thread machine improved from 4m19s
+to 3m08s (27%). It excludes tool-package creation/downloads; no compiler cache
+or previously compiled objects supplied the new build. Each successful cold
+preparation records jobs, partitions and phase durations in
+`userdata/cache/<key>/preparation-timing.json`. Cache hits keep this record and
+the build log unchanged. A source/recipe update can still require preparation
+once more; later Play clicks reuse the validated EXE/DLL cache.
+The final repeated cold build completed in 182.820 s (3m03s, 29% below baseline).
+Its strict replay benchmark shows no measured headless throughput regression;
+cache reuse took 0.181 s. See TESTING.md for evidence and scope.
+
+An experimental lower-optimization variant built in 2m19s but took 7.2% longer
+in the existing headless replay benchmark. It was rejected; the shipped local
+recipe keeps the original optimization. This work concerns preparation time,
+not the previously reported in-game location-transition lag.
+
+## Validation
 
 Run `powershell -ExecutionPolicy Bypass -File scripts/test-local-preparation.ps1`
 for the synthetic preparation/staging/icon cases and the native GBA settings

@@ -1,0 +1,56 @@
+diff --git a/cmake/GbaGame.cmake b/cmake/GbaGame.cmake
+index badf0a0..78d8397 100644
+--- a/cmake/GbaGame.cmake
++++ b/cmake/GbaGame.cmake
+@@ -11,6 +11,7 @@ set(GBARECOMP_ROM "" CACHE FILEPATH "Original cartridge image, read-only input")
+ set(GBARECOMP_BIOS "" CACHE FILEPATH "Optional original BIOS; required for LLE/online")
+ set(GBARECOMP_RECOMPILER "" CACHE FILEPATH "Runnable host gba_recompile; bootstrapped if empty")
+ set(GBARECOMP_BUILD_JOBS 2 CACHE STRING "Maximum build parallelism")
++set(GBARECOMP_CODEGEN_SHARDS 0 CACHE STRING "Cartridge source partitions; 0 uses the producer default")
+ set(GBARECOMP_HOST_BUILD_DIR "${CMAKE_BINARY_DIR}/host-tools" CACHE PATH "Reusable native tool build")
+ set(GBARECOMP_ENABLE_MODS ON CACHE BOOL "Shared game launcher includes Mods" FORCE)
+ include("${RECOMP_UI_ROOT}/recomp_ui.cmake")
+@@ -50,6 +51,9 @@ function(gbarecomp_add_game target)
+     set(_generated "${CMAKE_CURRENT_BINARY_DIR}/generated/${target}")
+     set(_generate "${Python3_EXECUTABLE}" -I "${GBARECOMP_ROOT}/tools/generate_game.py"
+         --rom "${GBARECOMP_ROM}" --config "${_config}" --producer "${GBARECOMP_RECOMPILER}" --out "${_generated}")
++    if(GBARECOMP_CODEGEN_SHARDS)
++        list(APPEND _generate --codegen-shards "${GBARECOMP_CODEGEN_SHARDS}")
++    endif()
+     foreach(_overlay IN LISTS GAME_CONFIG_OVERLAYS)
+         list(APPEND _generate --config "${CMAKE_CURRENT_SOURCE_DIR}/${_overlay}")
+     endforeach()
+diff --git a/tools/generate_game.py b/tools/generate_game.py
+index c5398e2..afed1fd 100644
+--- a/tools/generate_game.py
++++ b/tools/generate_game.py
+@@ -17,8 +17,11 @@ def main():
+     p.add_argument('--symbols', type=Path)
+     p.add_argument('--data-symbols', type=Path)
+     p.add_argument('--max-functions', type=int, default=65536)
++    p.add_argument('--codegen-shards', type=int, default=0)
+     p.add_argument('--bios', action='store_true')
+     a = p.parse_args()
++    if a.codegen_shards != 0 and not 2 <= a.codegen_shards <= 256:
++        p.error('--codegen-shards must be 0 (auto) or 2..256')
+     image = a.rom.resolve(strict=True)
+     configs = [c.resolve(strict=True) for c in a.config]
+     producer = a.producer.resolve(strict=True)
+@@ -52,6 +55,8 @@ def main():
+         references(tomllib.loads(config.read_text(encoding='utf-8')), config.parent)
+     identity = dict(image=actual, bios=a.bios, max_functions=a.max_functions,
+                     inputs=[(str(f), hashlib.sha256(f.read_bytes()).hexdigest()) for f in inputs])
++    if a.codegen_shards:
++        identity['codegen_shards'] = a.codegen_shards
+     stamp = out / 'generation.json'
+     dispatch = out / ('bios_dispatch_table.cpp' if a.bios else 'dispatch_table.cpp')
+     if stamp.is_file() and dispatch.is_file() and json.loads(stamp.read_text()) == identity:
+@@ -65,6 +70,8 @@ def main():
+         if value:
+             command += [flag, str(value.resolve(strict=True))]
+     command += ['--out', str(out), '--max-functions', str(a.max_functions)]
++    if a.codegen_shards:
++        command += ['--codegen-shards', str(a.codegen_shards)]
+     subprocess.run(command, cwd=configs[0].parent, check=True)
+     stamp.write_text(json.dumps(identity, indent=2) + '\n', encoding='utf-8')
+ 

@@ -1,5 +1,24 @@
 # Progress
 
+## 2026-12-09 — Faster local preparation
+
+- Split translated code into 32 partitions and select up to eight compiler
+  tasks according to CPU/available RAM; preserve original Release optimization.
+- First cold build: 4m19s baseline -> 3m08s (27% less waiting). Its generated
+  dispatch table is byte-identical to baseline and its BIOS-free strict replay
+  matches all 1,326 frames, with zero fallback.
+- Rejected a 2m19s lower-optimization experiment: exact replay passed, but the
+  median headless game-process duration increased 7.2% (3.006 -> 3.222 s).
+  No lower-optimization policy remains in project build scripts.
+- Added per-build timing records and a strict alternating replay benchmark.
+  Eight preparation, three staging, two icon and native settings tests pass.
+  This does not resolve in-game transition lag or establish full gameplay parity.
+- Final bundle cold build: 182.820 s (3m03s, 29% below the earlier 4m19s).
+- Final strict alternating benchmark: all eight runs match 1,326 frames with
+  zero fallback; median process duration 2.926 s reference vs 2.914 s candidate
+  (no measured throughput regression). Cache reuse: 0.181 s, build log and
+  timing record unchanged. Bundle remains at `out/local-recomp-dev`.
+
 ## 2026-12-09 — ROM-driven preparation
 
 - Built a separate `SIMS_BOOTSTRAP_ONLY` frontend without generated game/runtime

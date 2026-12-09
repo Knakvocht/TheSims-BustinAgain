@@ -14,6 +14,10 @@ game assets or firmware are distributed here.
 A separate ROM-free launcher and local preparation pipeline are under active
 validation. See [LOCAL_RECOMPILATION.md](LOCAL_RECOMPILATION.md) for the developer
 build and storage contract. The original integrated player remains available.
+Local preparation now splits translated code into 32 files and sizes parallel
+compilation to CPU/available memory (up to eight tasks). The final measured
+cold build fell from 4m19s to 3m03s; compiler optimization remains unchanged.
+Completed builds are reused on subsequent Play clicks.
 
 The initial host build is complete. The supplied ROM is identified as the
 multilingual USA/Europe `rev0` release and matches the reference SHA-1

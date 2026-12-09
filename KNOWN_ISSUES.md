@@ -1,5 +1,11 @@
 # Known issues
 
+- First local preparation still compiles the runtime and translated cartridge
+  code. More source partitions/parallel tasks reduced the final measured cold
+  build to 3m03s; duration depends on hardware and free memory. Recipe/source
+  changes or moving the bundle can require another preparation. This change
+  does not address in-game location-transition performance.
+
 - Local recompilation has a separate ignored development candidate. Its CLI
   and UI cold builds/replays pass, including handoff to the language menu. The
   tool pack is not size-optimized or clean-machine/release-license qualified.

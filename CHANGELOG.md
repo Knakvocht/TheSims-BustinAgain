@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-12-09
 
+- Reduced local preparation time using smaller generated source partitions
+  and CPU/memory-aware compilation, retaining Release optimization. Added
+  build timing records, scheduling checks and strict replay benchmarking.
+
 - Added a ROM-free frontend and offline local static recompilation pipeline,
   including verified selected-ROM staging, real build progress, versioned
   caches, completion hashes, concurrent-build lock and separate player data.

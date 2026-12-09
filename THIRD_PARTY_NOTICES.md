@@ -1,5 +1,10 @@
 # Third-party notices
 
+- Local modifications dated 2026-12-09 in
+  `patches/gbarecomp-local-codegen-shards.patch` expose the existing producer's
+  source-partition option through GBARecomp's CMake/Python wrapper and cache
+  identity. Original framework terms and notices continue to apply.
+
 - The local preparation candidate copies existing MSYS2 GCC/binutils, CMake,
   Ninja, Python and runtime DLLs from the developer's installation, retaining
   their installed notices under `tools/share/licenses`. GCC's GPLv3 and Runtime

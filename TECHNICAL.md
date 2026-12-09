@@ -18,6 +18,21 @@ and --no-launcher. A title adapter persists GBA settings using the native host's
 INI keys and shared surgical writer; the generic C ABI only persists SNES/Wii.
 See LOCAL_RECOMPILATION.md and TESTING.md for exact commands and qualified scope.
 
+## Local compiler scheduling (2026-12-09)
+
+`gbarecomp-local-codegen-shards.patch` forwards an explicit cartridge partition
+count through GbaGame and generate_game.py to the existing producer feature.
+Nondefault counts participate in the generation identity; zero preserves the
+old identity and automatic producer partition policy. Counts outside 2..256
+(except automatic zero) fail before touching inputs/output. The local helper
+uses 32 partitions and up to eight Ninja jobs, bounded by CPU and available RAM.
+No CPU/runtime behavior or compiler optimization flags change.
+
+`benchmark-prepared-replay.py` stages only the EXE/runtime DLLs, alternates
+reference/candidate runs after a warmup, and requires exact BIOS-free qa-stop
+replay with no fallback before reporting process-duration medians. It measures
+headless throughput, not frame pacing, audio quality or full-game progression.
+
 ## Title launcher shell (2026-12-08)
 
 `RECOMP_UI_CUSTOM_SHELL_HEADER` is a title-target-only compile definition. The

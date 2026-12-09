@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import sys
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +16,24 @@ spec.loader.exec_module(prep)
 
 
 class PreparationTests(unittest.TestCase):
+    def test_build_jobs_respect_cpu_memory_and_fallback(self):
+        self.assertEqual(prep.build_jobs(12, 43 * 2**30), 8)
+        self.assertEqual(prep.build_jobs(12, 5 * 2**30), 3)
+        self.assertEqual(prep.build_jobs(2, 20 * 2**30), 1)
+        self.assertEqual(prep.build_jobs(None, None), 1)
+        self.assertEqual(prep.build_jobs(12, None), 2)
+        self.assertEqual(prep.build_jobs(12, 1 * 2**30), 1)
+
+    def test_generator_rejects_invalid_partition_count_before_output(self):
+        output = self.root / "generated"
+        command = [sys.executable, str(ROOT / "external/gbarecomp/tools/generate_game.py"),
+                   "--rom", "missing.gba", "--config", "missing.toml", "--producer", "missing.exe",
+                   "--out", str(output), "--codegen-shards", "1"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--codegen-shards must be", result.stderr)
+        self.assertFalse(output.exists())
+
     def setUp(self):
         output = ROOT / "out"
         output.mkdir(exist_ok=True)

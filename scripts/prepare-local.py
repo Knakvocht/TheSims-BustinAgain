@@ -13,9 +13,32 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 ROM_SHA1 = "fb5662172fadebf4577f6f6f163741fc041c11e6"
 ARTIFACTS = ("TheSimsBustinAgain.exe", "SDL2.dll", "libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
+CODEGEN_SHARDS = 32
+
+
+def build_jobs(cpus, available_bytes):
+    """Keep one logical CPU and 2 GiB free; budget 1 GiB per compiler task."""
+    cpu_budget = max(1, (cpus or 1) - 1)
+    memory_budget = 2 if available_bytes is None else max(1, int(available_bytes / 2**30) - 2)
+    return min(8, cpu_budget, memory_budget)
+
+
+def available_memory():
+    import ctypes
+    from ctypes import wintypes
+    class MemoryStatus(ctypes.Structure):
+        _fields_ = [("length", wintypes.DWORD), ("load", wintypes.DWORD)] + [
+            (name, ctypes.c_ulonglong) for name in ("total", "available", "page_total", "page_available",
+                                                   "virtual_total", "virtual_available", "extended")]
+    status = MemoryStatus()
+    status.length = ctypes.sizeof(status)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return None
+    return status.available
 
 
 def digest(path):
@@ -112,6 +135,7 @@ def write_runtime_config(build, rom, data):
 
 
 def prepare(bundle, rom, data):
+    started = time.monotonic()
     progress(0, "Checking your ROM")
     verify_rom(rom)
     recipe = json.loads((bundle / "recipe.json").read_text(encoding="utf-8"))
@@ -140,6 +164,8 @@ def prepare(bundle, rom, data):
         environment.pop("PYTHONPATH", None)
         source = bundle / "payload/project"
         build = folder / "build"
+        memory = available_memory()
+        jobs = build_jobs(os.cpu_count(), memory)
         command = [tools / "cmake.exe", "-S", source, "-B", build, "-G", "Ninja",
                    "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={tools / 'gcc.exe'}",
                    f"-DCMAKE_SYSROOT={bundle / 'tools'}",
@@ -151,15 +177,21 @@ def prepare(bundle, rom, data):
                    f"-DGBARECOMP_MINGW_RUNTIME_BIN={tools}",
                    f"-DGBARECOMP_MINGW_PREFIX_UNIX={bundle / 'tools'}",
                    "-DGBARECOMP_BUILD_PROFILE=release", "-DGBARECOMP_EXECUTION_PROFILE=qa-stop",
+                   f"-DGBARECOMP_CODEGEN_SHARDS={CODEGEN_SHARDS}",
                    "-DGBARECOMP_COMPILER_CACHE=OFF", "-DSIMS_RUNTIME_RECOMPILATION=OFF",
                    "-DSIMS_RECOMP_CONFIG=" + str(source / "config/sims_rev0_decoders_experimental.toml"),
                    "-DSIMS_RECOMP_OVERLAYS=config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml"]
         with (folder / "build.log").open("w", encoding="utf-8") as log:
+            log.write(f"Compiler tasks: {jobs}; source partitions: {CODEGEN_SHARDS}; available memory: {memory}\n")
             progress(-1, "Recompiling your ROM into native source")
+            phase_started = time.monotonic()
             run(command, environment, log)
+            configure_seconds = time.monotonic() - phase_started
             progress(.30, "Compiling your native game")
-            run([tools / "cmake.exe", "--build", build, "--target", "TheSimsBustinAgain", "--parallel", "4"],
+            phase_started = time.monotonic()
+            run([tools / "cmake.exe", "--build", build, "--target", "TheSimsBustinAgain", "--parallel", str(jobs)],
                 environment, log, building=True)
+            build_seconds = time.monotonic() - phase_started
         # Re-read identity after the long build; never mark changed input ready.
         verify_rom(rom)
         exe = build / "TheSimsBustinAgain.exe"
@@ -167,6 +199,9 @@ def prepare(bundle, rom, data):
             raise RuntimeError("Build ended without a native executable")
         write_runtime_config(build, rom, data)
         artifacts = {name: digest(build / name) for name in ARTIFACTS}
+        atomic_json(folder / "preparation-timing.json", dict(jobs=jobs, shards=CODEGEN_SHARDS,
+            configure_seconds=configure_seconds, build_seconds=build_seconds,
+            total_seconds=time.monotonic() - started))
         atomic_json(folder / "ready.json", {"key": key, "artifacts": artifacts})
         progress(1, "Native game ready")
         return exe

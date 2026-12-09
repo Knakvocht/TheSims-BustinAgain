@@ -1,5 +1,37 @@
 # Testing
 
+## Local preparation performance (2026-12-09)
+
+- Baseline cold UI preparation: 4m19s, eight cartridge partitions/four jobs.
+  First cold 32-partition/eight-job build: 188.002 s total, including 8.679 s
+  configuration/generation and 178.936 s native compilation. Compiler cache
+  off, original Release optimization retained. Timings are local single-run
+  observations; the baseline comes from the earlier UI build.
+- Final cold bundle build repeats the improvement: 182.820 s total, including
+  8.544 s configuration/generation and 173.929 s native compilation.
+  Evidence: `out/fast-preparation-final-build.log` and
+  `out/local-recomp-dev/userdata/cache/6a6524e043861a849ca4ba16/preparation-timing.json`.
+- Generated dispatch table is byte-identical to baseline. Strict BIOS-free
+  qa-stop replay matches all 1,326 frames with zero misses/interpreted/healed
+  instructions: `out/fast-preparation-o3-replay/replay.log`.
+- Rejected cartridge-only lower-optimization experiment: 139.027 s cold build,
+  eight exact replays passed, but three alternating timed pairs after a warmup
+  gave reference median 3.006 s vs candidate 3.222 s (+7.2% process duration).
+  Evidence: `out/preparation-throughput-o1/summary.json`. This headless benchmark
+  does not measure rendered frame pacing or every gameplay path.
+- `scripts/test-local-preparation.ps1` passes: eight preparation tests, three
+  staging tests, two icon tests and the native INI/settings contract. Invalid
+  partition count fails before output; CPU/RAM limits include unknown/low RAM.
+  All reviewed runtime patches reapply idempotently.
+- Final candidate vs original baseline: eight BIOS-free qa-stop replay runs
+  each match all 1,326 frames with zero fallback. Three alternating timed pairs
+  after a warmup yield median 2.926 s reference vs 2.914 s candidate (ratio
+  0.9959); no measured headless throughput regression. Evidence:
+  `out/preparation-throughput-final/summary.json` and its per-run replay logs.
+- Final cache hit: 0.181 s, exit 0, unchanged build.log and timing timestamps:
+  `out/fast-preparation-final-cache-hit.log`. The launcher UI was not repeated
+  in this performance session; its worker/protocol/frontend are unchanged.
+
 ## Local preparation (2026-12-09)
 
 - `SIMS_BOOTSTRAP_ONLY=ON` configured/built a separate 3 MB frontend without
