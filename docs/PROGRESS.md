@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-12-09 — Local storage cleanup
+
+- Measured 12.03 GB (11.205 GiB), mostly repeated test executables and old
+  generated/build output. Removed 3,269 regenerable files (8.124 GiB).
+  Verification measured 3.319 GB remaining before the final replay check.
+  Final size including retained test evidence: 3.321 GB (3.093 GiB), a net
+  reduction of 8.710 GB after backup/manifests and post-cleanup testing.
+- All 30,546 retained files verified byte-identical by SHA-256, including ROM,
+  BIOS, saves, recordings, artwork, source, current tools and current players.
+  Current save/settings copied to ignored out/cleanup-backup-20261209 as well.
+- Retained the complete active bundle/cache 6a6524e043861a849ca4ba16, developer
+  launcher build, BIOS-free reference build, external sources/tools and every
+  root build's native player/DLLs/data. Other older builds need configuration
+  again to regenerate removed C++/objects before rebuilding (build-native.ps1
+  already does this). Old test app binaries are gone; logs/reports remain.
+- Cached preparation still succeeds in 0.190 s. A post-cleanup BIOS-free
+  qa-stop replay matches all 1,326 frames with zero fallback. Temporary native
+  copies from this final check were removed again; replay logs were retained.
+  Manifests/results: out/cleanup-plan.json, cleanup-result.json and
+  cleanup-verification.json. No ROM-derived files are Git publication inputs.
+
 ## 2026-12-09 — Documentation layout
 
 - Owner chose to keep only README.md at the repository root. Moved all other

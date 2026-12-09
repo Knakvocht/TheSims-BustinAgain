@@ -2,6 +2,11 @@
 
 ## Unreleased — 2026-12-09
 
+- Reclaimed 8.124 GiB of local duplicate test binaries and regenerable build
+  output, retaining current tools/players, all private inputs and recorded
+  diagnostics. Verified preserved-file hashes, cached Play preparation and
+  a strict post-cleanup gameplay replay.
+
 - Moved project documentation into docs/ at the owner's request, leaving only
   the player-facing README at the repository root. Updated document links.
 

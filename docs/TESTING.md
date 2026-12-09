@@ -1,5 +1,22 @@
 # Testing
 
+## Local cleanup (2026-12-09)
+
+- Planned deletions exclude tracked files and all saves/state/replays, ROM,
+  BIOS, source and current bundle/tool/player paths. PowerShell checked all
+  3,269 absolute target paths, directory reparse points, sizes and timestamps
+  before deleting individual files. No running game/compiler was detected.
+- Rehashed 30,546 retained files: zero missing/changed files. Current cartridge
+  save matches its extra backup. All deletion targets are absent. Inventory
+  completed without filesystem errors; see out/cleanup-verification.json.
+- Real cached preparation: 0.190 s, successful reuse without recompilation.
+  Strict BIOS-free qa-stop replay after cleanup: 1,326 exact frames, zero
+  dispatch misses/interpreted/healed instructions, exit 0. Evidence:
+  out/cleanup-check-replay/replay.log. Native test copies were removed after
+  acceptance; logs, replay state and original recording remain available.
+- No fresh compile was run: this would recreate the removed intermediates.
+  Physical controller/Discord/manual gameplay were not repeated this session.
+
 ## Documentation layout (2026-12-09)
 
 - All 18 project Markdown documents checked: 13 relative document/image links

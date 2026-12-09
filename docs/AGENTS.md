@@ -5,6 +5,13 @@ root. All project documentation, including these instructions, lives in docs/.
 Start future work by reading docs/AGENTS.md and docs/PROGRESS.md; maintain the
 status, testing and technical documents here. Keep README player-facing.
 
+Local cleanup on 2026-12-09 removed disposable out/ test binaries and older
+generated C++/objects. Logs and original recordings remain; current bundle and
+its cache, developer launcher and BIOS-free reference build stay intact. Older
+build directories need reconfiguration before rebuilding; build-native.ps1 does
+this. Never delete saves/recordings, the active preparation cache or local
+toolchain to reclaim space. See docs/PROGRESS.md for the retained paths.
+
 This repository is an unofficial native Windows x64 recompilation project for
 the Game Boy Advance version of *The Sims: Bustin' Out*. The goal is static
 recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
