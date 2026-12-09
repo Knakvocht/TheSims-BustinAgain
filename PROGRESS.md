@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-09 — Player-facing README
+
+- Rewrote README in plain English around the project, observed early gameplay,
+  local preparation flow, release availability and next steps. Kept the cover,
+  credits, supported-ROM scope and clear unverified-gameplay limitations.
+- Preserved previous build/diagnostic commands in DEVELOPMENT_NOTES.md and
+  linked the current SOURCE_SETUP.md. Eleven local document/image links resolve.
+  Documentation only; no native build or additional gameplay test was needed.
+
 ## 2026-12-09 — README cover
 
 - Owner explicitly requested the supplied recomp logo/cover in the README.

@@ -1,5 +1,12 @@
 # Testing
 
+## README readability (2026-12-09)
+
+- Checked all eleven local document/image links in README and the preserved
+  developer notes; all resolve. Build commands remain in DEVELOPMENT_NOTES.md.
+  Reviewed public feature/release wording against recorded project status.
+- Documentation only: no native build or additional gameplay validation.
+
 ## README cover (2026-12-09)
 
 - Supplied PNG decodes with System.Drawing (1254x1254), copied without byte changes;

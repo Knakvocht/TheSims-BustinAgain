@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Rewrote the README for players in plain English, with clear development and
+  download status. Moved detailed build/diagnostic instructions to developer notes.
+
 - Added the owner-supplied project cover to the README at the owner's explicit
   request, with a path/hash-specific publication exception and artwork notice.
 
