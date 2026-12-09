@@ -10,6 +10,16 @@ presentation mode is resizable. The game's existing runtime menu opens and
 closes with Esc; it offers the in-game way to leave play. Alt+F4 remains the
 Windows close shortcut. The SDL game client still renders unchanged.
 
+## Exit action in the Esc menu (2026-12-09)
+
+The engine already owns `system.quit`: its callback requires a second activation
+within three seconds, then sets `pending_quit`; the main loop handles the request
+at the normal dispatch boundary and runs the existing save flush on exit. The
+item was only added to the menu on Android. The title-scoped patch
+`patches/gbarecomp-sims-exit-menu.patch` also installs that item for this
+Windows title, labeled **Exit Game**. No direct process termination or new save
+path is introduced.
+
 ## ROM-free frontend and local preparation (2026-12-09)
 
 `SIMS_BOOTSTRAP_ONLY` returns before GbaGame integration. Its executable links

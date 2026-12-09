@@ -1,5 +1,18 @@
 # Testing
 
+## Esc menu Exit Game (2026-12-09)
+
+- Reviewed runtime quit callback and normal exit/save flush path. Previously,
+  the menu row was Android-only; the Windows title now registers the same action
+  as **Exit Game**. Developer game build passes. Automated physical Esc/menu
+  interaction remains unverified because the prior native key-injection smoke
+  did not deliver inputs reliably; owner should check the live menu.
+- Portable player built successfully in fresh cache
+  `out/local-recomp-dev/userdata/cache/19f9688dd80893b25e61f440`.
+  Strict BIOS-free qa-stop replay matched all 1,326 frames with zero fallback:
+  `out/exit-menu-replay/replay.log`. Cached preparation reused this build in
+  0.184 s without compilation. This recording does not exercise the menu row.
+
 ## Borderless game window (2026-12-09)
 
 - Replaced the previous caption-color patch with a title-scoped SDL borderless

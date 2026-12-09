@@ -1,0 +1,20 @@
+diff --git a/src/runtime/runtime.cpp b/src/runtime/runtime.cpp
+index a483f10..02d5c9c 100644
+--- a/src/runtime/runtime.cpp
++++ b/src/runtime/runtime.cpp
+@@ -3887,12 +3887,12 @@ int run_game(int argc, char** argv, const RunOptions& opts) {
+             }
+         }
+ 
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) || defined(SIMS_GAME_WINDOW_STYLE)
+         RecompRuntimeUiItem quit_item{};
+         quit_item.key = GBARECOMP_UI_KEY_QUIT;
+         quit_item.section = "System";
+-        quit_item.label = "Quit game";
+-        quit_item.description = "Select twice within 3 seconds to quit.";
++        quit_item.label = "Exit Game";
++        quit_item.description = "Select twice within 3 seconds to exit.";
+         quit_item.type = RECOMP_RUNTIME_UI_ACTION;
+         runtime_ui_extras.push_back(quit_item);
+ #endif

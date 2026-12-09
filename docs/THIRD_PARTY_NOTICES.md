@@ -1,5 +1,9 @@
 # Third-party notices
 
+- `patches/gbarecomp-sims-exit-menu.patch` records a 2026-12-09 local change
+  to display the existing GBARecomp quit action on this Windows title's runtime
+  menu. Original GBARecomp terms and notices still apply.
+
 - `patches/gbarecomp-sims-borderless-window.patch` records a 2026-12-09 local
   title-scoped borderless Windows window change to GBARecomp host_window.cpp.
   Original framework terms and notices still apply.

@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-09 — Esc menu Exit Game
+
+- The runtime already had a confirmed quit action, but registered its menu row
+  only on Android. Enabled the same action for this Windows title and labeled
+  it Exit Game. Two selections within three seconds send a normal quit request;
+  the existing save flush runs at exit. Developer and portable builds compile.
+  Strict 1,326-frame replay passes; cached preparation takes 0.184 s.
+  Physical Esc/menu selection remains for owner testing; see TESTING.md.
+
 ## 2026-12-09 — Game window frame
 
 - Owner reported that the colored Windows caption and generic icon remained.

@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Added **Exit Game** to this title's Esc menu on Windows, using the existing
+  two-select quit action and normal save/exit path.
+
 - Removed the native game's Windows caption. The game's existing Esc menu
   remains available, and the borderless window keeps drag/resize hit tests.
 
