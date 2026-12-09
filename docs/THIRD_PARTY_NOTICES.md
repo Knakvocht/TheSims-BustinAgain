@@ -1,7 +1,7 @@
 # Third-party notices
 
-- `patches/gbarecomp-sims-window-caption.patch` records a 2026-12-09 local
-  title-scoped Windows caption color change to GBARecomp host_window.cpp.
+- `patches/gbarecomp-sims-borderless-window.patch` records a 2026-12-09 local
+  title-scoped borderless Windows window change to GBARecomp host_window.cpp.
   Original framework terms and notices still apply.
 
 - Local modifications dated 2026-12-09 in

@@ -2,9 +2,8 @@
 
 ## Unreleased — 2026-12-09
 
-- Styled the native game window's Windows caption, text and border in launcher
-  colors while retaining ordinary window controls. Added a title-scoped,
-  reproducible framework patch.
+- Removed the native game's Windows caption. The game's existing Esc menu
+  remains available, and the borderless window keeps drag/resize hit tests.
 
 - Reclaimed 8.124 GiB of local duplicate test binaries and regenerable build
   output, retaining current tools/players, all private inputs and recorded

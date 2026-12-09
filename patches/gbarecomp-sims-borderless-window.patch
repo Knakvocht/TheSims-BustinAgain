@@ -1,0 +1,39 @@
+diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
+index c68f7ab..2b0ce83 100644
+--- a/src/runtime/host_window.cpp
++++ b/src/runtime/host_window.cpp
+@@ -1938,6 +1938,9 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+         ((b->expanded_view || b->resize_driven_view ||
+           b->freely_resizable_window)
+              ? static_cast<Uint32>(SDL_WINDOW_RESIZABLE) : Uint32{0});
++#if defined(_WIN32) && defined(SIMS_GAME_WINDOW_STYLE)
++    window_flags |= SDL_WINDOW_BORDERLESS;
++#endif
+ #if defined(__ANDROID__)
+     // SDLActivity maps this hint (plus RESIZABLE) onto the Activity's
+     // requested orientation; "any" becomes a full-sensor, live-rotating app.
+@@ -1975,6 +1978,24 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+         delete b;
+         return false;
+     }
++#if defined(_WIN32) && defined(SIMS_GAME_WINDOW_STYLE)
++    // Borderless play has no caption. Allow moving the window by its upper
++    // eight pixels, and keep edge resize on resizable presentation modes.
++    SDL_SetWindowHitTest(b->window, [](SDL_Window* window, const SDL_Point* p, void*) {
++        int width = 0, height = 0;
++        SDL_GetWindowSize(window, &width, &height);
++        const bool resizable = (SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE) != 0;
++        const bool left = p->x < 6, right = p->x >= width - 6;
++        const bool top = p->y < 6, bottom = p->y >= height - 6;
++        if (resizable) {
++            if (top) return left ? SDL_HITTEST_RESIZE_TOPLEFT : right ? SDL_HITTEST_RESIZE_TOPRIGHT : SDL_HITTEST_RESIZE_TOP;
++            if (bottom) return left ? SDL_HITTEST_RESIZE_BOTTOMLEFT : right ? SDL_HITTEST_RESIZE_BOTTOMRIGHT : SDL_HITTEST_RESIZE_BOTTOM;
++            if (left) return SDL_HITTEST_RESIZE_LEFT;
++            if (right) return SDL_HITTEST_RESIZE_RIGHT;
++        }
++        return p->y < 8 ? SDL_HITTEST_DRAGGABLE : SDL_HITTEST_NORMAL;
++    }, nullptr);
++#endif
+ #if defined(__ANDROID__)
+     b->fullscreen = 1;
+ #endif

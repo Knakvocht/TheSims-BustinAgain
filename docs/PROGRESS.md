@@ -1,13 +1,13 @@
 # Progress
 
-## 2026-12-09 — Game window title bar
+## 2026-12-09 — Game window frame
 
-- Owner reported the in-game white Windows title bar clashed with the launcher.
-  Added a title-scoped DWM color treatment at SDL window creation. The native
-  developer build compiles and links successfully. Portable prepared player
-  recompilation also succeeded. Windows accepted all three DWM color setters
-  on the actual native game HWND; strict 1,326-frame replay passes. Visual
-  acceptance by the owner remains pending; details are in TESTING.md.
+- Owner reported that the colored Windows caption and generic icon remained.
+  Replaced the caption-color patch with a borderless SDL game window scoped to
+  this title. Esc already opens/closes the game's runtime menu. Top drag and
+  resizable-edge hit tests retain window handling. Portable player rebuilt;
+  strict 1,326-frame replay passes. A live screenshot showed no title bar.
+  Esc/resize need physical owner testing; see TESTING.md.
 
 ## 2026-12-09 — Local storage cleanup
 

@@ -1,5 +1,22 @@
 # Testing
 
+## Borderless game window (2026-12-09)
+
+- Replaced the previous caption-color patch with a title-scoped SDL borderless
+  window; the developer player rebuilds and links. On the actual Windows HWND,
+  WS_CAPTION is absent and WM_NCHITTEST reports HTCAPTION for the top drag strip.
+  A live screenshot showed the game image from the top edge with no caption or
+  top-left default icon.
+- The existing runtime UI code routes Esc to open its menu when closed and to
+  Back/close when open. Automated key injection did not visibly advance the
+  temporary test game, so physical Esc/menu behavior is still unverified.
+  Alt+F4 closed the temporary test window. Resize/fullscreen need owner testing.
+- Portable player preparation succeeded in a fresh cache at
+  `out/local-recomp-dev/userdata/cache/4f4f6d9f0ab292800e28c442`.
+  Strict BIOS-free qa-stop replay matches all 1,326 recorded frames with zero
+  fallback: `out/borderless-replay/replay.log`. This validates the game path
+  covered by the recording, not Esc or every mission.
+
 ## Native game window caption (2026-12-09)
 
 - Scoped Windows DWM color calls compile and link in the developer game build.

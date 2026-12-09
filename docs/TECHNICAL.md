@@ -1,14 +1,14 @@
 # Technical notes
 
-## Native game window caption (2026-12-09)
+## Native game window frame (2026-12-09)
 
-The engine's SDL game window now receives a title-specific Windows DWM caption,
-text and border color immediately after SDL_CreateWindow. The reviewed engine
-patch `patches/gbarecomp-sims-window-caption.patch` is gated by
-`SIMS_GAME_WINDOW_STYLE`, which the title enables only for its runtime target.
-It uses SDL's actual HWND and dynamically resolves DwmSetWindowAttribute;
-unsupported Windows versions retain the default caption. Window buttons,
-resizing, dragging, fullscreen and client rendering remain native SDL/Windows.
+The engine's SDL game window is borderless on Windows for this title, gated by
+`SIMS_GAME_WINDOW_STYLE` and the reviewed
+`patches/gbarecomp-sims-borderless-window.patch`. An SDL hit test keeps an
+eight-pixel drag strip at the top and edge/corner resizing when the selected
+presentation mode is resizable. The game's existing runtime menu opens and
+closes with Esc; it offers the in-game way to leave play. Alt+F4 remains the
+Windows close shortcut. The SDL game client still renders unchanged.
 
 ## ROM-free frontend and local preparation (2026-12-09)
 

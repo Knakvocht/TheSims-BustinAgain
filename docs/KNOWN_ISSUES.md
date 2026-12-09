@@ -1,5 +1,10 @@
 # Known issues
 
+- The game window now uses a borderless presentation and a narrow top drag
+  strip. Its runtime Esc menu is wired in existing code, but a physical-key
+  test and owner visual acceptance are pending. Resize/fullscreen with the
+  new frame should also be checked in normal play.
+
 - First local preparation still compiles the runtime and translated cartridge
   code. More source partitions/parallel tasks reduced the final measured cold
   build to 3m03s; duration depends on hardware and free memory. Recipe/source
