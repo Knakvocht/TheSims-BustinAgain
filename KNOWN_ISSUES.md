@@ -18,8 +18,8 @@
   monitor arrangements still need testing; see TESTING.md for exact scope.
 
 - New Aero launcher follows the owner's wireframe; final visual acceptance and
-  physical Xbox navigation remain pending. The GitHub control is intentionally
-  inactive until the owner creates a repository. No external URL is guessed.
+  physical Xbox navigation remain pending. The GitHub control remains inactive;
+  the owner has now provided its repository URL, but it is not wired yet.
 - Optional cover artwork is a local input; clean checkouts contain its theme
   and layout but no copyrighted image. Narrow-window/DPI variants need tests.
 

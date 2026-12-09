@@ -4,6 +4,35 @@ ROM/*.sav
 bios/*.bin
 rom.cfg
 
+# Private inputs, binaries and credentials, regardless of their location
+*.gba
+*.agb
+*.bin
+*.sav
+*.srm
+*.state
+*.replay
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tga
+*.ico
+*.zip
+*.7z
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # Generated analysis and build output
 build/
 build-*/

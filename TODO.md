@@ -17,12 +17,16 @@
 
 ## Launcher
 
+- Connect the GitHub icon to the now owner-provided repository URL:
+  https://github.com/Knakvocht/TheSims-BustinAgain. Validate actual browser open
+  when implementing it; source publication does not change the current button.
+
 - Owner review of the Frutiger Aero implementation and real Xbox navigation.
 - Check narrow windows and alternate Windows DPI scales; refine to feedback.
 - Owner confirmation of the edge/restore repair; test alternate DPI/monitors.
-- Prepare source-only GitHub publication as outlined in PUBLICATION.md. Resolve
-  game-code redistribution separately before offering the current EXE.
-- Connect the GitHub control only after the owner creates/provides a repository.
+- Complete fresh-machine validation and select an original-project license
+  after source publication. Resolve game-code/tool-pack release obligations
+  separately before offering any binary download.
 - Keep logo/cover local; do not commit or publish game artwork.
 
 ## BIOS-free play

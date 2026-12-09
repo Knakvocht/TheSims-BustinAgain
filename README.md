@@ -11,6 +11,11 @@ game assets or firmware are distributed here.
 
 ## Current status
 
+**Experimental source snapshot.** There is no downloadable game release yet.
+See [SOURCE_SETUP.md](SOURCE_SETUP.md) for pinned dependencies, Windows source
+setup and the distinction between the ROM-free launcher and local game builds.
+Complete progression and fresh-machine installation remain unverified.
+
 A separate ROM-free launcher and local preparation pipeline are under active
 validation. See [LOCAL_RECOMPILATION.md](LOCAL_RECOMPILATION.md) for the developer
 build and storage contract. The original integrated player remains available.
@@ -56,6 +61,11 @@ The first conservative ROM configuration is
 `config/sims_rev0.toml`; generated code remains ignored under `out/`.
 
 ## References
+
+Licensing: no general license has been selected for the project's own original
+code; publication does not grant an additional reuse license. Third-party code,
+patches and icons retain their respective terms in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`.
 
 Current BIOS-free strict test build (keeps existing players intact):
 

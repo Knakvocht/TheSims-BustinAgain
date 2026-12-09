@@ -59,6 +59,10 @@
 - GBARecomp is licensed under PolyForm Noncommercial 1.0.0 with additional
   permissions published in its repository. Those terms do not grant rights to
   the original game, ROM, BIOS, assets or trademarks.
+  Copies of both texts are retained in
+  `licenses/gbarecomp-PolyForm-Noncommercial-1.0.0.md` and
+  `licenses/gbarecomp-PERMISSIONS.md`; they apply to the framework patches,
+  not as a blanket license for original project code.
 - `DaBrown95/tsbodp` publishes its own source/tools under MIT, but its README
   explicitly excludes original game code, assets and trademarks from that
   license.

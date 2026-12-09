@@ -18,8 +18,10 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 - Launcher cover/logo images are owner-supplied local inputs, staged under
   ignored output. Commit only the layout/theme/staging code, never the artwork.
 - The owner's wireframe is the launcher reference: cover, narrow left rail,
-  bottom-left Play/Load ROM, bottom-right settings gear. GitHub is deferred
-  until the owner creates a repository; never publish or invent its URL.
+  bottom-left Play/Load ROM, bottom-right settings gear. The owner authorized
+  source publication at https://github.com/Knakvocht/TheSims-BustinAgain.
+  This does not authorize publishing private tool packs or generated players.
+  The launcher GitHub button is not connected yet.
 - Keep the requested Frutiger Aero styling, including the custom titlebar.
   The committed MIT Bootstrap GitHub SVG is separate from private game artwork;
   retain its license. Test native window controls when changing the chrome.

@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-12-09
 
+- Prepared the owner-authorized source publication: history audit and rejection
+  tests, stronger private-file ignores, pinned checkout instructions and full
+  framework license/permissions notices. No game/tool-pack release is included.
+
 - Reduced local preparation time using smaller generated source partitions
   and CPU/memory-aware compilation, retaining Release optimization. Added
   build timing records, scheduling checks and strict replay benchmarking.

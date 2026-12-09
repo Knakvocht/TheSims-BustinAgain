@@ -1,9 +1,12 @@
-# GitHub publication readiness — 2026-12-09
+# Source publication — 2026-12-09
 
 The source repository can be prepared as an explicitly experimental development
 project before full gameplay parity. A source publication and a downloadable
-native player are different deliverables. Nothing has been pushed or published;
-there is currently no Git remote. Owner permission is required for publication.
+native player are different deliverables. The owner explicitly authorized
+publishing the current source at
+[Knakvocht/TheSims-BustinAgain](https://github.com/Knakvocht/TheSims-BustinAgain).
+The existing remote main contained only an initial README commit; retain that
+history when joining it to the local project. No binary release is included.
 
 ## Source repository
 
@@ -15,13 +18,20 @@ there is currently no Git remote. Owner permission is required for publication.
   recordings and private saves stay local. Keep third-party license notices
   and reproducible patches. The Discord application ID is public metadata,
   not a client secret; do not add Discord credentials.
-- Before public handoff: choose a license for the project's own original code,
-  finish content/history review, and verify/document a clean source checkout
-  build with owner-provided inputs. No root project LICENSE is present yet.
-  Third-party patches retain their upstream terms regardless of that choice.
+- Source snapshot checks: all 36 initially reachable commits, including the
+  fetched remote README, passed the path/binary/common-credential audit (293
+  unique blobs). Re-run `scripts/audit-publication.py` after the final commits
+  and before pushing; synthetic rejection tests are in
+  `scripts/test-publication-audit.py`. This does not establish rights or detect
+  every secret. No ROM/BIOS/game artwork/builds are publication inputs.
+- No general license has been selected for the project's own original code;
+  do not invent one on the owner's behalf. README states that no additional
+  reuse license is granted. Third-party patches retain upstream terms, with
+  full GBARecomp license/permissions texts retained under licenses/.
 - Current build scripts assume a local MSYS2 toolchain, built recompiler,
   imported symbols and external checkouts. A fresh-machine/clean-checkout build
-  has not been validated. Document this explicitly if sharing a WIP earlier.
+  has not been validated. SOURCE_SETUP.md records pinned checkouts, commands
+  and this limitation explicitly; fresh-machine validation remains outstanding.
 
 Local reference versions (plus the committed patches):
 

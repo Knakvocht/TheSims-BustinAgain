@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-09 — Source publication preparation
+
+- Owner authorized source upload to Knakvocht/TheSims-BustinAgain. Its initial
+  main branch contains only a README; preserve that commit when joining history.
+- Added all-history path/binary/common-credential audit and four synthetic
+  rejection tests. Initial check: 36 commits / 293 unique blobs, no findings.
+- Broadened ignores for private game inputs, outputs, artwork and credentials.
+  Retained full framework license/permissions texts and documented pinned source
+  checkout/build steps. No original-project license was chosen on behalf of
+  the owner; README states that reuse permission is not additionally granted.
+- Publication is source only. Private offline tool pack, ROM-derived players,
+  original game inputs, cover, saves and replay files remain local. Fresh-machine
+  setup and the complete checkout build sequence remain unverified.
+
 ## 2026-12-09 — Faster local preparation
 
 - Split translated code into 32 partitions and select up to eight compiler

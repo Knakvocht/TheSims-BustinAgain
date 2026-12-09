@@ -1,5 +1,16 @@
 # Testing
 
+## Source publication (2026-12-09)
+
+- Initial history audit including fetched GitHub README: 36 commits, 293 unique
+  source blobs, no forbidden paths/binary/common-credential findings. This is
+  not a complete rights or secret audit. Re-run after the final merge/commit.
+- Four synthetic publication-rule tests pass: private paths/generated outputs,
+  permitted sources/licenses, binary/private-key rejection and token detection.
+- Existing preparation/staging/icon suites (8 + 3 + 2) and native settings
+  contract pass. Publication changes do not modify native gameplay/UI code.
+  No new native build or gameplay claim accompanies this source upload.
+
 ## Local preparation performance (2026-12-09)
 
 - Baseline cold UI preparation: 4m19s, eight cartridge partitions/four jobs.
