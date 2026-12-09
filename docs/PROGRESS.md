@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-09 — Launcher corners
+
+- Applied the Windows 11 DWM round-corner preference to the custom launcher
+  frame. Built and replaced the local launcher executable only. A live GUI
+  check showed rounded corners; maximize and restore both worked. The game
+  build and private assets were not changed.
+
 ## 2026-12-09 — Launcher GitHub link
 
 - Connected the rail icon to the owner-provided repository URL via SDL_OpenURL.

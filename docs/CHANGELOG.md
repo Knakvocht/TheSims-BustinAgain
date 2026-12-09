@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Rounded the custom Windows launcher's outer corners to match its glass
+  buttons; Windows keeps maximized corners square.
+
 - Connected the launcher's GitHub icon to the owner's repository and verified
   the page opens in the default browser.
 

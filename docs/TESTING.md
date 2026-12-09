@@ -1,5 +1,13 @@
 # Testing
 
+## Launcher window corners (2026-12-09)
+
+- ROM-free launcher compiled and linked. Replaced only the executable in the
+  existing local bundle, preserving the prepared game cache.
+- Live Windows 11 check: all four outer corners visibly rounded; maximizing
+  fills the screen and restoring returns to the previous 1100×880 window.
+  Other Windows versions and DPI settings were not tested.
+
 ## Launcher GitHub link (2026-12-09)
 
 - ROM-free frontend compiled and linked. Updated bundle executable matches the

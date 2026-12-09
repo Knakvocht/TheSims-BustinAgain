@@ -122,6 +122,23 @@ static void title_launcher_open(LauncherPlatform* p) {
     if(!SetWindowPos(sims_native_window,nullptr,0,0,0,0,
         SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED))
         throw std::runtime_error("Cannot refresh native Aero window frame");
+    // Let Windows clip the custom chrome with the same soft corners as the
+    // launcher buttons. DWM automatically removes the rounding when maximized.
+    if(const HMODULE dwm=LoadLibraryW(L"dwmapi.dll")) {
+        using DwmSetWindowAttributeFn=HRESULT (WINAPI*)(HWND,DWORD,LPCVOID,DWORD);
+        const auto set_attribute=reinterpret_cast<DwmSetWindowAttributeFn>(
+            GetProcAddress(dwm,"DwmSetWindowAttribute"));
+        if(set_attribute) {
+            constexpr DWORD corner_preference=33; // DWMWA_WINDOW_CORNER_PREFERENCE
+            constexpr DWORD round_corners=2;     // DWMWCP_ROUND
+            const HRESULT result=set_attribute(sims_native_window,corner_preference,
+                &round_corners,sizeof(round_corners));
+            if(FAILED(result))
+                std::fprintf(stderr,"Sims launcher: DWM corner preference unavailable (0x%08lx)\n",
+                    static_cast<unsigned long>(result));
+        }
+        FreeLibrary(dwm);
+    }
 #endif
 }
 
