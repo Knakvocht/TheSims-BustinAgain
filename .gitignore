@@ -20,6 +20,7 @@ rom.cfg
 *.lib
 *.pdb
 *.png
+!assets/branding/bustin-again.png
 *.jpg
 *.jpeg
 *.bmp

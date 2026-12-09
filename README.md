@@ -1,13 +1,18 @@
 # The Sims: Bustin' Again
 
+<p align="center">
+  <img src="assets/branding/bustin-again.png" alt="The Sims: Bustin' Again project cover" width="420">
+</p>
+
 Unofficial native Windows x64 recompilation research project for the Game Boy
 Advance version of *The Sims: Bustin' Out*.
 
 The project targets static recompilation through
 [GBARecomp](https://github.com/mstan/gbarecomp). The original ROM is a required
 local input. Native builds can run without a BIOS image; an original BIOS is
-optional for reference builds. Both inputs are excluded from Git. No copyrighted
-game assets or firmware are distributed here.
+optional for reference builds. Both inputs are excluded from Git. No ROM,
+firmware or extracted gameplay assets are distributed here. The project cover
+above was supplied by the owner for the README; see THIRD_PARTY_NOTICES.md.
 
 ## Current status
 

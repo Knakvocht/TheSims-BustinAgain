@@ -9,6 +9,15 @@ spec.loader.exec_module(audit)
 
 
 class PublicationTests(unittest.TestCase):
+    def test_only_exact_authorized_cover_is_permitted(self):
+        name = 'assets/branding/bustin-again.png'
+        content = (audit.ROOT / name).read_bytes()
+        self.assertIsNone(audit.path_issue(name))
+        self.assertEqual(audit.content_issues(content, name), [])
+        self.assertIn('unapproved artwork bytes', audit.content_issues(content + b'x', name))
+        self.assertIsNotNone(audit.path_issue('assets/branding/other.png'))
+        self.assertIn('NUL/binary content', audit.content_issues(content, 'assets/branding/other.png'))
+
     def test_private_inputs_and_generated_paths(self):
         for path in ('ROM/game.gba', 'BIOS/firmware.BIN', 'out/source.cpp',
                      'userdata/config.ini', 'build-private/source.cpp',

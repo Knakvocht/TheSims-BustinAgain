@@ -70,5 +70,11 @@
   Its repository contains only a WIP README at the time of this assessment.
 - Any future bundled dependency must retain its upstream license and notices.
 
+The owner supplied and explicitly requested publication of the README cover
+`assets/branding/bustin-again.png` on 2026-12-09. It is included unchanged as
+project presentation artwork. No ownership of the depicted game characters,
+branding or trademarks is claimed; no reuse license for this image is granted
+by the project's code/dependency notices.
+
 This repository does not redistribute the supplied ROM, a GBA BIOS, extracted
-assets, generated ROM-derived source, or original trademarks.
+gameplay assets or generated ROM-derived source.

@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Added the owner-supplied project cover to the README at the owner's explicit
+  request, with a path/hash-specific publication exception and artwork notice.
+
 - Prepared the owner-authorized source publication: history audit and rejection
   tests, stronger private-file ignores, pinned checkout instructions and full
   framework license/permissions notices. No game/tool-pack release is included.

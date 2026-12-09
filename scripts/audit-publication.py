@@ -5,6 +5,7 @@ credential signatures; it does not establish ownership or detect every secret.
 Only finding paths/rule names are printed, never matching credential values.
 """
 import argparse
+import hashlib
 from collections import defaultdict
 from pathlib import Path
 import re
@@ -12,6 +13,11 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+# Owner explicitly requested publishing this supplied README cover (2026-12-09).
+# Match both path and exact bytes; no general artwork/binary exemption.
+PUBLIC_ARTWORK = {
+    'assets/branding/bustin-again.png': 'd1d07b5db05224cde61e2b34c454b812e9fb7a717d0c00c1e8d92377a73fffb8',
+}
 FORBIDDEN = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay',
              '.exe', '.dll', '.obj', '.o', '.a', '.lib', '.pdb', '.png', '.jpg',
              '.jpeg', '.bmp', '.tga', '.ico', '.zip', '.7z', '.pem', '.key', '.pyc'}
@@ -25,6 +31,8 @@ SECRET_RULES = {
 
 
 def path_issue(name):
+    if name in PUBLIC_ARTWORK:
+        return None
     path = Path(name)
     root = path.parts[0].lower()
     if path.suffix.lower() in FORBIDDEN:
@@ -38,7 +46,9 @@ def path_issue(name):
     return None
 
 
-def content_issues(content):
+def content_issues(content, name=None):
+    if name in PUBLIC_ARTWORK:
+        return [] if hashlib.sha256(content).hexdigest() == PUBLIC_ARTWORK[name] else ['unapproved artwork bytes']
     findings = []
     if len(content) > 2 * 1024 * 1024:
         findings.append('unexpectedly large source blob')
@@ -92,8 +102,8 @@ def main():
         size = int(header[2])
         content = result.stdout[end + 1:end + 1 + size]
         cursor = end + 2 + size
-        for issue in content_issues(content):
-            for name in names:
+        for name in names:
+            for issue in content_issues(content, name):
                 findings.add((name, issue))
     for name, issue in sorted(findings):
         print(f'REJECT: {name}: {issue}')

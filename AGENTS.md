@@ -17,6 +17,9 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 - Keep generated sources outside version control.
 - Launcher cover/logo images are owner-supplied local inputs, staged under
   ignored output. Commit only the layout/theme/staging code, never the artwork.
+  Exception explicitly requested by the owner on 2026-12-09: publish the supplied
+  project cover at `assets/branding/bustin-again.png` for the README. This single
+  documented exception does not authorize publishing any other game assets.
 - The owner's wireframe is the launcher reference: cover, narrow left rail,
   bottom-left Play/Load ROM, bottom-right settings gear. The owner authorized
   source publication at https://github.com/Knakvocht/TheSims-BustinAgain.

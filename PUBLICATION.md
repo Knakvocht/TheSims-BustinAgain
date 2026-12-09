@@ -9,6 +9,9 @@ The existing remote main contained only an initial README commit; retain that
 history when joining it to the local project. No binary release is included.
 The first source push succeeded at `fdf5e50`; `main` tracks `origin/main`.
 No force-push was used. No GitHub Release or binary asset was uploaded.
+Subsequent owner request: the supplied README cover is published at
+`assets/branding/bustin-again.png`. The publication audit allows only this
+explicitly authorized path and SHA-256; other artwork remains private.
 
 ## Source repository
 

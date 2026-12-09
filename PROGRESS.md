@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-09 — README cover
+
+- Owner explicitly requested the supplied recomp logo/cover in the README.
+  Added the unchanged PNG at assets/branding/bustin-again.png, centered at
+  420 px display width. This is a documented exception to the private-art rule.
+- Publication audit permits only that exact path/hash; all other private
+  images, ROMs, BIOS files and generated players remain rejected/ignored.
+
 ## 2026-12-09 — Source publication
 
 - First source push succeeded to `origin/main` at `fdf5e50`, retaining both

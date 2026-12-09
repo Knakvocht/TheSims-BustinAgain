@@ -1,5 +1,14 @@
 # Testing
 
+## README cover (2026-12-09)
+
+- Supplied PNG decodes with System.Drawing (1254x1254), copied without byte changes;
+  SHA-256 d1d07b5db05224cde61e2b34c454b812e9fb7a717d0c00c1e8d92377a73fffb8.
+  README uses its relative path at 420 px display width.
+- Five publication-rule tests pass, including rejection of modified cover
+  bytes and other PNG paths. The owner-authorized exception matches path/hash.
+  No game/UI code changed; native compilation and gameplay were not repeated.
+
 ## Source publication (2026-12-09)
 
 - Initial history audit including fetched GitHub README: 36 commits, 293 unique
