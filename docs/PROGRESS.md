@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-09 — Launcher GitHub link
+
+- Connected the rail icon to the owner-provided repository URL via SDL_OpenURL.
+  Built the ROM-free frontend and replaced only its executable in the local
+  bundle. The existing verified player/cache remains reusable without another
+  static recompilation. An actual click opened the correct repository in Opera.
+
 ## 2026-12-09 — Esc menu Exit Game
 
 - The runtime already had a confirmed quit action, but registered its menu row

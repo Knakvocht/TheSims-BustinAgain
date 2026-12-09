@@ -36,7 +36,7 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
   bottom-left Play/Load ROM, bottom-right settings gear. The owner authorized
   source publication at https://github.com/Knakvocht/TheSims-BustinAgain.
   This does not authorize publishing private tool packs or generated players.
-  The launcher GitHub button is not connected yet.
+  The launcher GitHub button opens that URL; the owner explicitly requested it.
 - Keep the requested Frutiger Aero styling, including the custom titlebar.
   The committed MIT Bootstrap GitHub SVG is separate from private game artwork;
   retain its license. Test native window controls when changing the chrome.

@@ -13,8 +13,8 @@ left rail, Play and Load ROM at bottom left, and Settings at bottom right.
 The full square cover is fitted without stretching/cropping; unused space
 keeps a sky-blue gradient with glass bubbles. Glossy buttons and a title-owned
 caption bring the Frutiger Aero style to the whole window. There is no divider
-stroke above the bottom bar. The licensed GitHub icon is unavailable until the owner
-creates a repository. No URL is invented and no repository is published.
+stroke above the bottom bar. The licensed GitHub icon in the upper-left rail
+opens https://github.com/Knakvocht/TheSims-BustinAgain through SDL_OpenURL.
 
 Without a selected/present ROM, the footer says **Load a ROM to play**.
 A verified ROM shows **Ready to play**; a present but invalid input shows

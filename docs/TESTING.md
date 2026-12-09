@@ -1,5 +1,14 @@
 # Testing
 
+## Launcher GitHub link (2026-12-09)
+
+- ROM-free frontend compiled and linked. Updated bundle executable matches the
+  build hash; the bundle recipe hash stayed unchanged. Cached preparation reused
+  the existing game build without compilation.
+- GUI check: clicked the GitHub icon in the actual launcher; the default Opera
+  window opened `Knakvocht/TheSims-BustinAgain`. The launcher was closed after
+  the test. This checks desktop URL opening, not other browsers/OS versions.
+
 ## Esc menu Exit Game (2026-12-09)
 
 - Reviewed runtime quit callback and normal exit/save flush path. Previously,

@@ -58,14 +58,14 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
         ImGui::TextUnformatted("The Sims Bustin' Again");
     }
 
-    // The repository is deferred, but the actual licensed GitHub mark is shown.
+    constexpr const char* github_url = "https://github.com/Knakvocht/TheSims-BustinAgain";
     const ImVec2 github_pos(origin.x+px(6),origin.y+title_h+px(10));
     ImGui::SetCursorScreenPos(github_pos);
-    sims_glass_button("##github",ImVec2(rail-px(12),button_h),false);
+    if (sims_glass_button("##github",ImVec2(rail-px(12),button_h)) && SDL_OpenURL(github_url) != 0)
+        std::fprintf(stderr,"Could not open project page: %s\n",SDL_GetError());
     if(sims_github.id) dl->AddImage(tid(sims_github),ImVec2(github_pos.x+px(6),github_pos.y+px(4)),
                                    ImVec2(github_pos.x+px(38),github_pos.y+px(36)));
-    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-        ImGui::SetTooltip("Project page coming later");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Open project on GitHub");
 
     if (!home) {
         ImGui::SetCursorScreenPos(ImVec2(image_min.x + pad, image_min.y + pad));

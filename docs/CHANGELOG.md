@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Connected the launcher's GitHub icon to the owner's repository and verified
+  the page opens in the default browser.
+
 - Added **Exit Game** to this title's Esc menu on Windows, using the existing
   two-select quit action and normal save/exit path.
 

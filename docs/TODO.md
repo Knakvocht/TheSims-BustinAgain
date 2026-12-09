@@ -17,10 +17,6 @@
 
 ## Launcher
 
-- Connect the GitHub icon to the now owner-provided repository URL:
-  https://github.com/Knakvocht/TheSims-BustinAgain. Validate actual browser open
-  when implementing it; source publication does not change the current button.
-
 - Owner review of the Frutiger Aero implementation and real Xbox navigation.
 - Check narrow windows and alternate Windows DPI scales; refine to feedback.
 - Owner confirmation of the edge/restore repair; test alternate DPI/monitors.
