@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-09
 
+- Moved project documentation into docs/ at the owner's request, leaving only
+  the player-facing README at the repository root. Updated document links.
+
 - Rewrote the README for players in plain English, with clear development and
   download status. Moved detailed build/diagnostic instructions to developer notes.
 

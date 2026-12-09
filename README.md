@@ -59,8 +59,8 @@ You will need your own game ROM. ROMs and BIOS files are not provided here.
 - Make the launcher and first-time setup ready for more players.
 - Work towards RecompLauncher support and optional achievements once the game is stable.
 
-Follow the [progress updates](PROGRESS.md) or see the [roadmap](ROADMAP.md)
-and [known issues](KNOWN_ISSUES.md) for more detail.
+Follow the [progress updates](docs/PROGRESS.md) or see the [roadmap](docs/ROADMAP.md)
+and [known issues](docs/KNOWN_ISSUES.md) for more detail.
 
 ## Credits and development
 
@@ -68,9 +68,10 @@ Built with [GBARecomp](https://github.com/mstan/gbarecomp), with research help
 from [tsbodp](https://github.com/DaBrown95/tsbodp) and
 [BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp).
 
-Want to explore the code? Start with the [Windows source setup](SOURCE_SETUP.md).
-[Developer notes](DEVELOPMENT_NOTES.md), [technical notes](TECHNICAL.md) and
-[test results](TESTING.md) cover the implementation and its current limits.
+Want to explore the code? Start with the [Windows source setup](docs/SOURCE_SETUP.md).
+[Developer notes](docs/DEVELOPMENT_NOTES.md), [technical notes](docs/TECHNICAL.md) and
+[test results](docs/TESTING.md) cover the implementation and its current limits.
+Development agents should also read the [agent instructions](docs/AGENTS.md).
 
 This is an unofficial fan project, unaffiliated with Electronic Arts, Maxis,
 Griptonite Games or Nintendo. Game characters, branding and trademarks belong
@@ -78,4 +79,4 @@ to their respective owners. The project cover was supplied by the owner.
 
 No general reuse license has been selected for the project's own code or cover.
 Third-party components retain their own licenses; see
-[third-party notices](THIRD_PARTY_NOTICES.md).
+[third-party notices](docs/THIRD_PARTY_NOTICES.md).

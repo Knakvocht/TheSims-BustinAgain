@@ -1,5 +1,10 @@
 # Agent instructions
 
+At the owner's request, README.md is the only Markdown document at the project
+root. All project documentation, including these instructions, lives in docs/.
+Start future work by reading docs/AGENTS.md and docs/PROGRESS.md; maintain the
+status, testing and technical documents here. Keep README player-facing.
+
 This repository is an unofficial native Windows x64 recompilation project for
 the Game Boy Advance version of *The Sims: Bustin' Out*. The goal is static
 recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
@@ -31,7 +36,7 @@ recompilation with GBARecomp, not packaging an emulator or rewriting gameplay.
 - Record tested, assumed, and unverified behaviour separately.
 - The owner chose ROM-driven local static preparation. The ROM-free frontend
   is built with SIMS_BOOTSTRAP_ONLY; never link generated cartridge code into
-  that distributable launcher. See LOCAL_RECOMPILATION.md. Generated players
+  that distributable launcher. See docs/LOCAL_RECOMPILATION.md. Generated players
   and caches remain private, including after a successful preparation test.
 - Static acceptance requires an `ExecutionProfile qa-stop` build, startup
   `stop_on_miss=1`, exact replay and zero fallback counters. An environment

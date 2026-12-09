@@ -1,5 +1,13 @@
 # Testing
 
+## Documentation layout (2026-12-09)
+
+- All 18 project Markdown documents checked: 13 relative document/image links
+  resolve, and README.md is the only Markdown file at the project root.
+  The other 17 documents retain their content under docs/. The config change
+  only updates a comment referring to test documentation; no runtime build
+  or gameplay test was repeated for this documentation change.
+
 ## README readability (2026-12-09)
 
 - Checked all eleven local document/image links in README and the preserved
