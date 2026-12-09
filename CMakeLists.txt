@@ -53,6 +53,7 @@ gbarecomp_add_game(TheSimsBustinAgain
     WINDOW_TITLE "The Sims: Bustin' Again"
 )
 target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SIMS_BIOS_FREE}>)
+target_compile_definitions(gbarecomp_runtime PRIVATE SIMS_GAME_WINDOW_STYLE=1)
 # Stage actual runtime settings, rebasing local inputs for Explorer launches.
 # The pinned engine initially copies analysis CONFIG into RUNTIME_CONFIG.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)

@@ -1,5 +1,20 @@
 # Testing
 
+## Native game window caption (2026-12-09)
+
+- Scoped Windows DWM color calls compile and link in the developer game build.
+  The locally prepared player was rebuilt in a new recipe cache at
+  `out/local-recomp-dev/userdata/cache/2c1322678aaf484892234413`.
+- A separate-data interactive smoke opened the actual native game window
+  `The Sims Bustin' Again`; Windows accepted DWM attributes 34 (border),
+  35 (caption) and 36 (text) with HRESULT 0 on that HWND. DwmGetWindowAttribute
+  returned E_INVALIDARG for those write-only values, so no readback color
+  assertion is claimed. User visual review remains useful.
+- Strict BIOS-free qa-stop replay matched all 1,326 recorded frames with zero
+  dispatch misses, interpreted instructions or healed code:
+  `out/window-caption-replay/replay.log`. Launcher/gameplay input and physical
+  window resize/fullscreen were not manually rechecked here.
+
 ## Local cleanup (2026-12-09)
 
 - Planned deletions exclude tracked files and all saves/state/replays, ROM,

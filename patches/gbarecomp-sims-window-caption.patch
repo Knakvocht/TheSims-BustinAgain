@@ -1,0 +1,41 @@
+diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
+index c68f7ab..41af9d5 100644
+--- a/src/runtime/host_window.cpp
++++ b/src/runtime/host_window.cpp
+@@ -103,6 +103,9 @@ Java_org_gbarecomp_GbaNative_setDisplayDpi(JNIEnv*, jclass, jfloat xdpi, jfloat
+ #endif
+ #include <windows.h>
+ #include <dwmapi.h>
++#if defined(SIMS_GAME_WINDOW_STYLE)
++#include <SDL_syswm.h>
++#endif
+ #endif
+ 
+ namespace gbarecomp {
+@@ -1975,6 +1978,26 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+         delete b;
+         return false;
+     }
++#if defined(_WIN32) && defined(SIMS_GAME_WINDOW_STYLE)
++    // Keep Windows' native caption/buttons and tint only its non-client area.
++    // Windows 10 and older can ignore unsupported attributes harmlessly.
++    SDL_SysWMinfo wm{};
++    SDL_VERSION(&wm.version);
++    if (SDL_GetWindowWMInfo(b->window, &wm) && wm.subsystem == SDL_SYSWM_WINDOWS) {
++        if (HMODULE dwm = LoadLibraryW(L"dwmapi.dll")) {
++            using SetAttribute = HRESULT(WINAPI*)(HWND, DWORD, LPCVOID, DWORD);
++            if (auto set = reinterpret_cast<SetAttribute>(GetProcAddress(dwm, "DwmSetWindowAttribute"))) {
++                const COLORREF caption = RGB(189, 229, 245);
++                const COLORREF text = RGB(23, 53, 78);
++                const COLORREF border = RGB(85, 154, 189);
++                set(wm.info.win.window, 35, &caption, sizeof(caption));
++                set(wm.info.win.window, 36, &text, sizeof(text));
++                set(wm.info.win.window, 34, &border, sizeof(border));
++            }
++            FreeLibrary(dwm);
++        }
++    }
++#endif
+ #if defined(__ANDROID__)
+     b->fullscreen = 1;
+ #endif

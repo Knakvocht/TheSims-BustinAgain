@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-09 — Game window title bar
+
+- Owner reported the in-game white Windows title bar clashed with the launcher.
+  Added a title-scoped DWM color treatment at SDL window creation. The native
+  developer build compiles and links successfully. Portable prepared player
+  recompilation also succeeded. Windows accepted all three DWM color setters
+  on the actual native game HWND; strict 1,326-frame replay passes. Visual
+  acceptance by the owner remains pending; details are in TESTING.md.
+
 ## 2026-12-09 — Local storage cleanup
 
 - Measured 12.03 GB (11.205 GiB), mostly repeated test executables and old

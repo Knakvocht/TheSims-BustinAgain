@@ -1,5 +1,9 @@
 # Third-party notices
 
+- `patches/gbarecomp-sims-window-caption.patch` records a 2026-12-09 local
+  title-scoped Windows caption color change to GBARecomp host_window.cpp.
+  Original framework terms and notices still apply.
+
 - Local modifications dated 2026-12-09 in
   `patches/gbarecomp-local-codegen-shards.patch` expose the existing producer's
   source-partition option through GBARecomp's CMake/Python wrapper and cache
