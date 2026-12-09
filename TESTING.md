@@ -10,6 +10,9 @@
 - Existing preparation/staging/icon suites (8 + 3 + 2) and native settings
   contract pass. Publication changes do not modify native gameplay/UI code.
   No new native build or gameplay claim accompanies this source upload.
+- Final pre-push audit: 38 commits / 308 unique blobs, no findings. The initial
+  remote README commit is an ancestor of the published main; push succeeded
+  at `fdf5e50` without force, with upstream tracking configured.
 
 ## Local preparation performance (2026-12-09)
 

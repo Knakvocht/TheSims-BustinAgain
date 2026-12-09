@@ -1,6 +1,11 @@
 # Progress
 
-## 2026-12-09 — Source publication preparation
+## 2026-12-09 — Source publication
+
+- First source push succeeded to `origin/main` at `fdf5e50`, retaining both
+  project history and the remote's original README commit. Local main tracks
+  origin/main. Final pre-push audit: 38 commits / 308 unique blobs, no findings.
+  No GitHub Release, game executable or private tool pack was uploaded.
 
 - Owner authorized source upload to Knakvocht/TheSims-BustinAgain. Its initial
   main branch contains only a README; preserve that commit when joining history.
