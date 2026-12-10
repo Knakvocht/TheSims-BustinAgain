@@ -13,11 +13,10 @@
   new title with the original translated prompt. A capture of the latest
   backdrop color adjustment did not complete, so that exact visual tweak and
   all six language variants still need a live check. See TESTING.md.
-- Owner's live screenshot then showed the wordmark remained over the title
-  menu. Runtime logs show the title scene sentinel persists there, but request
-  word at `0x03004360` changes on START. The overlay now also requires that word
-  to be zero, so it should leave as the menu opens; this correction is built
-  below and still needs the owner's visual confirmation.
+- Owner's screenshot confirmed that simply hiding the wordmark on START leaves
+  the old logo in the title menu. The overlay now detects menu state through
+  `0x03004360` and switches to a smaller version above the menu options. This
+  layout needs visual confirmation in the owner's live build.
 
 ## 2026-12-09 — Launcher corners
 

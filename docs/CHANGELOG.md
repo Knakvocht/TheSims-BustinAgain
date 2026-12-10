@@ -8,8 +8,8 @@
   title artwork is ignored by Git and is not part of a source publication.
 - Added the title runtime patch and staging support to both the game and local
   launcher build paths.
-- Hide the custom wordmark as soon as START opens the title menu, preserving
-  the menu's original artwork and choices.
+- Keep the custom wordmark visible after START, scaled into the title-menu
+  header so it remains clear of the menu options.
 
 ## Unreleased — 2026-12-09
 

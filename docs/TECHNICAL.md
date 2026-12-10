@@ -4,10 +4,10 @@
 
 `src/sims_title_overlay.h` draws a host-side SDL overlay after the game frame
 only while the original rev0 title scene is active (`0x03004334 == 50`,
-`0x03004350 == 5`, and `0x03004360 == 0`). The last request word changes to 1
-when START opens the title menu, which removes the custom overlay. This was
-added after live owner feedback showed the logo obscuring the menu. It does not
-patch ROM data or guest memory. Consequently
+`0x03004350 == 5`). When START opens the title menu, request word
+`0x03004360` changes to 1. The overlay then switches to a smaller wordmark and
+a shorter matching backdrop in the header above the menu. It does not patch
+ROM data or guest memory. Consequently
 the ROM's language selection and localized “Press START” prompt remain intact;
 the same English project wordmark is used in each language. The startup scene
 values were observed in the runtime and checked against the decomp symbols.
@@ -22,8 +22,8 @@ patch lives in `patches/gbarecomp-sims-title-overlay.patch` and is applied by
 The logo occupies the original title-logo area. A generated gradient fill
 covers the old lettering while feathered side edges blend with the game's
 background; the original prompt below it is not covered. The new native target
-build succeeds. Final visual review of the menu transition after the visibility
-fix remains pending.
+build succeeds. The menu-sized logo placement still needs visual review in the
+owner's live build.
 
 ## Native game window frame (2026-12-09)
 

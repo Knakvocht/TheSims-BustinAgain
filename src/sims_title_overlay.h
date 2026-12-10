@@ -29,14 +29,18 @@ struct State {
 
 static State state;
 
-static bool active() {
+static bool title_scene() {
     auto* bus = gbarecomp::active_bus();
-    // tsbodp rev0 title phase: scene sentinel 50 and request[0] == 5.
-    // request[4] changes from 0 to 1 when START opens the title menu; don't
-    // leave the custom wordmark over the menu artwork.
+    // tsbodp rev0 keeps the title scene and request[0] active behind its menu.
     return bus && bus->read32(0x03004334u) == 50u &&
-           bus->read32(0x03004350u) == 5u &&
-           bus->read32(0x03004360u) == 0u;
+           bus->read32(0x03004350u) == 5u;
+}
+
+static bool title_menu_open() {
+    auto* bus = gbarecomp::active_bus();
+    // This request word flips to 1 after START. Keep the new logo, but fit it
+    // into the short header above the menu options.
+    return bus && bus->read32(0x03004360u) != 0u;
 }
 
 static void close() {
@@ -135,7 +139,7 @@ static bool create_backdrop(SDL_Renderer* renderer) {
 
 static void draw(SDL_Renderer* renderer, const gbarecomp::PresentationLayout& layout,
                  int base_width, int base_height) {
-    const bool title = base_width == 240 && base_height == 160 && active() &&
+    const bool title = base_width == 240 && base_height == 160 && title_scene() &&
         layout.width >= 240 && layout.height >= 160;
     if (!title) {
         if (state.title_active && state.backdrop) {
@@ -163,18 +167,26 @@ static void draw(SDL_Renderer* renderer, const gbarecomp::PresentationLayout& la
     SDL_RenderSetLogicalSize(renderer, 0, 0);
     SDL_RenderSetViewport(renderer, nullptr);
 
+    const bool menu = title_menu_open();
     const SDL_Rect background{
         layout.x + 52 * layout.width / 240,
         layout.y + 8 * layout.height / 160,
         136 * layout.width / 240,
-        113 * layout.height / 160
+        (menu ? 73 : 113) * layout.height / 160
     };
-    SDL_RenderCopy(renderer, state.backdrop, nullptr, &background);
+    const SDL_Rect menu_backdrop_source{0, 0, 136, 73};
+    SDL_RenderCopy(renderer, state.backdrop,
+                   menu ? &menu_backdrop_source : nullptr, &background);
 
     const Uint32 elapsed = SDL_GetTicks() - state.title_started;
     SDL_SetTextureAlphaMod(state.logo, static_cast<Uint8>(
         std::min<Uint32>(255, elapsed * 255 / 350)));
-    const SDL_Rect wordmark{
+    const SDL_Rect wordmark = menu ? SDL_Rect{
+        layout.x + 82 * layout.width / 240,
+        layout.y + 4 * layout.height / 160,
+        76 * layout.width / 240,
+        76 * layout.height / 160
+    } : SDL_Rect{
         layout.x + 65 * layout.width / 240,
         layout.y + 10 * layout.height / 160,
         110 * layout.width / 240,
