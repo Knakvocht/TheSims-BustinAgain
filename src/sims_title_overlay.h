@@ -23,25 +23,79 @@ struct State {
     SDL_Texture* logo = nullptr;
     SDL_Texture* backdrop = nullptr;
     Uint32 title_started = 0;
+    Uint32 last_logo_probe = 0;
     bool title_active = false;
+    bool original_title_visible = false;
+    bool start_prompt_visible = false;
+    bool title_ui_visible = false;
     bool load_attempted = false;
 };
 
 static State state;
 
-static bool title_scene() {
-    auto* bus = gbarecomp::active_bus();
-    // The title and its nested menus share the non-playable scene sentinel.
-    // request[0] can change in submenus, so it must not gate branding.
-    return bus && bus->read32(0x03004334u) == 50u;
+static bool original_title_logo_visible(SDL_Renderer* renderer,
+                                        const gbarecomp::PresentationLayout& layout,
+                                        bool* start_prompt_visible) {
+    const SDL_Rect region{
+        layout.x + 70 * layout.width / 240,
+        layout.y + 5 * layout.height / 160,
+        100 * layout.width / 240,
+        145 * layout.height / 160
+    };
+    if (region.w <= 0 || region.h <= 0) return false;
+    std::vector<std::uint8_t> rgb(static_cast<std::size_t>(region.w) * region.h * 3);
+    if (SDL_RenderReadPixels(renderer, &region, SDL_PIXELFORMAT_RGB24, rgb.data(),
+                            region.w * 3) != 0) {
+        if (start_prompt_visible) *start_prompt_visible = false;
+        state.title_ui_visible = false;
+        static bool readback_error_reported = false;
+        if (!readback_error_reported) {
+            std::fprintf(stderr, "Sims title: framebuffer probe failed: %s\n", SDL_GetError());
+            readback_error_reported = true;
+        }
+        return false;
+    }
+    unsigned blue_pixels = 0;
+    unsigned orange_pixels = 0;
+    unsigned prompt_yellow_pixels = 0;
+    unsigned menu_yellow_pixels = 0;
+    for (std::size_t at = 0; at + 2 < rgb.size(); at += 3) {
+        const std::size_t pixel = at / 3;
+        const int px = region.x + static_cast<int>(pixel % region.w);
+        const int py = region.y + static_cast<int>(pixel / region.w);
+        const unsigned r = rgb[at];
+        const unsigned g = rgb[at + 1];
+        const unsigned b = rgb[at + 2];
+        const int logo_bottom = layout.y + 110 * layout.height / 160;
+        if (py < logo_bottom) {
+            if (b > r + 30 && b > g + 20 && b > 70) ++blue_pixels;
+            if (r > 130 && g > 45 && r > g * 1.2 && g > b * 1.2)
+                ++orange_pixels;
+        }
+        const int prompt_left = layout.x + 75 * layout.width / 240;
+        const int prompt_right = layout.x + 165 * layout.width / 240;
+        const int prompt_top = layout.y + 120 * layout.height / 160;
+        const int prompt_bottom = layout.y + 145 * layout.height / 160;
+        if (px >= prompt_left && px < prompt_right && py >= prompt_top &&
+            py < prompt_bottom && r > 165 && g > 155 && b < 125)
+            ++prompt_yellow_pixels;
+        const int menu_left = layout.x + 40 * layout.width / 240;
+        const int menu_right = layout.x + 200 * layout.width / 240;
+        const int menu_top = layout.y + 75 * layout.height / 160;
+        const int menu_bottom = layout.y + 150 * layout.height / 160;
+        if (px >= menu_left && px < menu_right && py >= menu_top &&
+            py < menu_bottom && r > 165 && g > 155 && b < 125)
+            ++menu_yellow_pixels;
+    }
+    if (start_prompt_visible)
+        *start_prompt_visible = prompt_yellow_pixels > 12;
+    state.title_ui_visible = prompt_yellow_pixels > 12 || menu_yellow_pixels > 12;
+    const bool visible = blue_pixels > 30 && orange_pixels > 20;
+    return visible;
 }
 
 static bool title_menu_open() {
-    auto* bus = gbarecomp::active_bus();
-    // START sets request[4], while deeper menu screens can also change
-    // request[0]. Treat either as a menu and keep the compact header layout.
-    return bus && (bus->read32(0x03004350u) != 5u ||
-                   bus->read32(0x03004360u) != 0u);
+    return !state.start_prompt_visible;
 }
 
 static void close() {
@@ -140,7 +194,20 @@ static bool create_backdrop(SDL_Renderer* renderer) {
 
 static void draw(SDL_Renderer* renderer, const gbarecomp::PresentationLayout& layout,
                  int base_width, int base_height) {
-    const bool title = base_width == 240 && base_height == 160 && title_scene() &&
+    auto* bus = gbarecomp::active_bus();
+    const bool title_scene = bus && bus->read32(0x03004334u) == 50u;
+    if (title_scene && SDL_GetTicks() - state.last_logo_probe >= 125u) {
+        state.last_logo_probe = SDL_GetTicks();
+        state.original_title_visible = original_title_logo_visible(
+            renderer, layout, &state.start_prompt_visible);
+    } else if (!title_scene) {
+        state.original_title_visible = false;
+        state.start_prompt_visible = false;
+        state.title_ui_visible = false;
+    }
+    const bool title = base_width == 240 && base_height == 160 &&
+        state.title_ui_visible &&
+        state.original_title_visible &&
         layout.width >= 240 && layout.height >= 160;
     if (!title) {
         if (state.title_active && state.backdrop) {

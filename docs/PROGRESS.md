@@ -3,24 +3,17 @@
 ## 2026-12-10 — Title-screen wordmark
 
 - Added a presentation-only SDL overlay for the owner-approved “The Sims
-  Bustin' Again” wordmark. It activates on the multilingual title scene and
-  leaves the cartridge's language selection, translated START prompt, game
-  state and ROM data untouched. The artwork is local and Git-ignored.
-- The BIOS-free native Windows game target rebuilt and linked. The ROM-free
-  launcher rebuilt, and the offline development bundle now contains the
-  implementation source and local wordmark for Play-time preparation.
-- English and Dutch captures from the preceding visual iteration showed the
-  new title with the original translated prompt. A capture of the latest
-  backdrop color adjustment did not complete, so that exact visual tweak and
-  all six language variants still need a live check. See TESTING.md.
-- Owner's screenshot confirmed that simply hiding the wordmark on START leaves
-  the old logo in the title menu. The overlay now detects menu state through
-  `0x03004360` and switches to a smaller version above the menu options. This
-  layout needs visual confirmation in the owner's live build.
-- Owner's next screenshot showed the old logo also returned on the nested
-  Options screen. That screen changes the scene request phase, so request word
-  `0x03004350` no longer gates the overlay; menu requests select the compact
-  header layout instead. This fix is built and packaged locally.
+  Bustin' Again” wordmark. It keeps ROM data and the localized START prompt
+  unchanged. The artwork remains local and Git-ignored.
+- Screenshots exposed a false positive because the game reuses its title scene
+  ID for boot logos and other UI. Recognition now checks the rendered logo and
+  the yellow title/menu text. Boot branding and the Sim name-entry screen stay
+  unchanged; the title splash gets the large wordmark and menus get the compact
+  version above their options.
+- The BIOS-free native game builds. Headless visual captures confirmed the
+  Dutch title splash, compact nested Options logo, boot logo, and Sim name-entry
+  screen. The ROM-free launcher bundle now contains the updated source and local
+  artwork.
 
 ## 2026-12-09 — Launcher corners
 

@@ -2,16 +2,13 @@
 
 ## Unreleased — 2026-12-10
 
-- Added an optional, local-only title-screen wordmark overlay for the approved
-  “The Sims Bustin' Again” branding. It keeps the original title scene,
-  language selection and localized START prompt. The supplied/generated
-  title artwork is ignored by Git and is not part of a source publication.
-- Added the title runtime patch and staging support to both the game and local
-  launcher build paths.
-- Keep the custom wordmark visible after START, scaled into the title-menu
-  header so it remains clear of the menu options.
-- Extend the branded header to nested title screens such as Options, where the
-  game's scene-request phase changes.
+- Added a local-only title wordmark overlay. It uses the same supplied artwork
+  in every language and leaves translated game text and ROM data unchanged.
+- Detect title/menu screens from the visible wordmark and yellow title/menu UI,
+  so the overlay stays off the Nintendo boot branding and Sim name-entry screen.
+- Show a large logo on the title splash and a compact logo above nested menu
+  rows, including Options. The generated artwork stays Git-ignored.
+- Stage the overlay source and private artwork in the local launcher bundle.
 
 ## Unreleased — 2026-12-09
 

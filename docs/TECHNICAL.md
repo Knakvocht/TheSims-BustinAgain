@@ -2,29 +2,26 @@
 
 ## Title-screen branding overlay (2026-12-10)
 
-`src/sims_title_overlay.h` draws a host-side SDL overlay after the game frame
-while the non-playable title/menu scene sentinel is active
-(`0x03004334 == 50`). Nested menu screens can change request word
-`0x03004350`, so it no longer gates whether branding is drawn. START sets
-`0x03004360`; any other request phase or that menu flag switches to a smaller
-wordmark and shorter matching backdrop above the menu. It does not patch
-ROM data or guest memory. Consequently
-the ROM's language selection and localized “Press START” prompt remain intact;
-the same English project wordmark is used in each language. The startup scene
-values were observed in the runtime and checked against the decomp symbols.
+`src/sims_title_overlay.h` overlays the local wordmark in the title splash and
+its menus. It requires scene 50, the original blue/orange logo signature, and
+bright yellow title or menu text. That screen-content check is needed because
+the game reuses the scene ID for boot logos and other UI. The splash uses the
+large wordmark; menus use a compact placement above their options. The host
+adds the logo after the game frame, so ROM data, game memory, and localized
+prompts remain owned by the original game.
 
-The private PNG is read from `assets/img/title_wordmark.png` next to the game
+The private PNG is read from `assets/img/title_wordmark.png` beside the game
 executable. The root build and ROM-free local launcher stage it only when the
 owner's ignored `assets/branding/title-wordmark.png` exists. A clean checkout
 without that file leaves the original in-game artwork visible. The runtime
 patch lives in `patches/gbarecomp-sims-title-overlay.patch` and is applied by
 `scripts/apply-runtime-patches.ps1`.
 
-The logo occupies the original title-logo area. A generated gradient fill
-covers the old lettering while feathered side edges blend with the game's
-background; the original prompt below it is not covered. The new native target
-build succeeds. The menu-sized logo placement still needs visual review in the
-owner's live build.
+The same English wordmark is used in each language; translated game prompts
+are preserved. The Dutch title splash, nested Options menu, boot logo, and Sim
+name-entry screen have been visually captured. Other languages and full
+gameplay remain unverified.
+
 
 ## Native game window frame (2026-12-09)
 

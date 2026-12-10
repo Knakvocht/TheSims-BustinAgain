@@ -3,28 +3,16 @@
 ## Title-screen wordmark (2026-12-10)
 
 - `cmake --build build-sims-bios-free --target TheSimsBustinAgain --parallel 4`
-  completed and linked the BIOS-free Windows game executable. The build emitted
-  warnings from the existing stb_image header and an existing audio diagnostic
-  variable; no build errors occurred. The local wordmark is present beside the
-  executable.
-- The launcher build and `stage-local-bundle.py` completed using the already
-  staged TGA cover. The ignored offline bundle includes the local wordmark and
-  source patch, while the ROM-derived game executable remains generated locally
-  after selecting the owner's ROM.
-- Earlier English and Dutch captures displayed the new logo and retained their
-  original localized START prompts. A fresh capture after the last gradient
-  color correction did not finish, so the latest backdrop change is not yet
-  visually verified. No claim is made for all six languages or full gameplay.
-- Owner's screenshot confirmed the previous menu correction removed the new
-  wordmark from the title menu, leaving the original Sims logo. The overlay now
-  retains the wordmark at a smaller size in the header above the menu options,
-  using the observed menu flag at `0x03004360`. This new menu layout still needs
-  visual verification in the live window.
-- A later owner screenshot showed the original logo on the nested Options
-  screen. The scene request word can change on submenu navigation; the overlay
-  now follows the title scene sentinel alone and uses request words to choose
-  the large title or compact menu logo. Rebuild and local bundle staging pass;
-  the owner still needs to visually confirm the nested Options screen.
+  completed and linked the BIOS-free Windows game. Existing warnings remain in
+  the third-party `stb_image` header and an audio diagnostic variable.
+- Headless captures visually verified: Maxis boot branding remains untouched;
+  the Dutch title splash displays the replacement and keeps its START prompt;
+  the nested Options screen uses the compact logo above the rows; Sim name entry
+  has no overlay. Input was driven by the runtime capture script, not a live
+  manual playthrough.
+- Other language variants, other Sim-creation screens, and full gameplay have
+  not been verified.
+
 
 ## Launcher window corners (2026-12-09)
 
