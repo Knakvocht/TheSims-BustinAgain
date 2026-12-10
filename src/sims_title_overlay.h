@@ -31,10 +31,12 @@ static State state;
 
 static bool active() {
     auto* bus = gbarecomp::active_bus();
-    // tsbodp rev0 g_scene_request.unknown_00 == 5 is the title phase.
-    // The global scene sentinel is 50 during startup, not a playable map.
+    // tsbodp rev0 title phase: scene sentinel 50 and request[0] == 5.
+    // request[4] changes from 0 to 1 when START opens the title menu; don't
+    // leave the custom wordmark over the menu artwork.
     return bus && bus->read32(0x03004334u) == 50u &&
-           bus->read32(0x03004350u) == 5u;
+           bus->read32(0x03004350u) == 5u &&
+           bus->read32(0x03004360u) == 0u;
 }
 
 static void close() {

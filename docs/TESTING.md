@@ -15,6 +15,11 @@
   original localized START prompts. A fresh capture after the last gradient
   color correction did not finish, so the latest backdrop change is not yet
   visually verified. No claim is made for all six languages or full gameplay.
+- Owner's screenshot confirmed a real regression: after START, the title scene
+  remained active and the custom logo obscured part of the menu. The visibility
+  check now also requires request word `0x03004360 == 0`; observed runtime logs
+  show this word changes to 1 when the menu opens. Rebuild succeeds; the owner
+  still needs to confirm the menu clears correctly in the live window.
 
 ## Launcher window corners (2026-12-09)
 
