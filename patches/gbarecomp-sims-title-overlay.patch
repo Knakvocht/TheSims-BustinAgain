@@ -1,0 +1,31 @@
+diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
+--- a/src/runtime/host_window.cpp
++++ b/src/runtime/host_window.cpp
+@@ -44,6 +44,9 @@
+ #include <SDL.h>
+ #include <retro_presentation/sdl2.h>
+ #include "stereo_audio_stream.h"
++#if defined(SIMS_TITLE_OVERLAY)
++#include "sims_title_overlay.h"
++#endif
+ 
+ #if defined(GBARECOMP_RUNTIME_UI)
+ #include "imgui.h"
+@@ -2603,5 +2606,8 @@ void HostWindow::close() {
+     if (!impl_) { open_ = false; return; }
+     auto* b = static_cast<Backend*>(impl_);
++#if defined(SIMS_TITLE_OVERLAY)
++    sims_title_overlay::close();
++#endif
+     b->cadence.dump();  // MC-WS-002: flush the cadence ring (verbose only)
+     if (b->audio_dev) SDL_CloseAudioDevice(b->audio_dev);  // stops the callback first
+     log_session_health(b, "exit");
+@@ -2950,5 +2956,8 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
+         SDL_RenderSetLogicalSize(b->renderer, logical_w, logical_h);
+     }
++#if defined(SIMS_TITLE_OVERLAY)
++    sims_title_overlay::draw(b->renderer, layout, b->base_w, b->base_h);
++#endif
+     if (!gbarecomp::capture::requested()) render_host_layers(b);
+     // Unattended capture: read back exactly what a window of this size shows.
+     const bool cap_frame = gbarecomp::capture::requested();

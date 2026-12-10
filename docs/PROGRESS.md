@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-10 — Title-screen wordmark
+
+- Added a presentation-only SDL overlay for the owner-approved “The Sims
+  Bustin' Again” wordmark. It activates on the multilingual title scene and
+  leaves the cartridge's language selection, translated START prompt, game
+  state and ROM data untouched. The artwork is local and Git-ignored.
+- The BIOS-free native Windows game target rebuilt and linked. The ROM-free
+  launcher rebuilt, and the offline development bundle now contains the
+  implementation source and local wordmark for Play-time preparation.
+- English and Dutch captures from the preceding visual iteration showed the
+  new title with the original translated prompt. A capture of the latest
+  backdrop color adjustment did not complete, so that exact visual tweak and
+  all six language variants still need a live check. See TESTING.md.
+
 ## 2026-12-09 — Launcher corners
 
 - Applied the Windows 11 DWM round-corner preference to the custom launcher

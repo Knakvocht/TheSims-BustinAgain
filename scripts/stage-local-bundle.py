@@ -40,12 +40,15 @@ def source_files(destination):
     # Source/data boundaries are explicit. Working-tree modifications implement
     # our committed engine patches; untracked generated/build output is excluded.
     root_files = [Path(name) for name in ("CMakeLists.txt", "game.toml")]
-    for folder in ("bootstrap", "src", "scripts", "config", "licenses", "assets/launcher"):
+    for folder in ("bootstrap", "src", "scripts", "config", "licenses", "assets/launcher", "patches"):
         root_files += [path.relative_to(ROOT) for path in (ROOT / folder).rglob("*") if path.is_file()]
+    private_wordmark = ROOT / "assets/branding/title-wordmark.png"
+    if private_wordmark.is_file():
+        root_files.append(private_wordmark.relative_to(ROOT))
     for relative in root_files:
         if "__pycache__" in relative.parts or relative.suffix == ".pyc":
             continue
-        if relative.suffix.lower() in FORBIDDEN:
+        if relative.suffix.lower() in FORBIDDEN and relative != Path("assets/branding/title-wordmark.png"):
             raise ValueError(f"Forbidden source input: {relative}")
         copy(ROOT / relative, destination / relative)
     for name in ("gbarecomp", "recomp-ui"):

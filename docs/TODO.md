@@ -1,5 +1,13 @@
 # TODO
 
+## Title-screen branding
+
+- Recheck the latest title backdrop in the native game and confirm it blends
+  cleanly around the new wordmark.
+- Check the title and translated START prompt in all six ROM languages.
+- Confirm START still opens the existing menu and that a clean checkout without
+  the private wordmark falls back to the original logo.
+
 ## ROM-driven preparation
 
 - Investigate reusable ROM-independent runtime objects and a smaller tool pack

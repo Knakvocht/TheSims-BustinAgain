@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-10
+
+- Added an optional, local-only title-screen wordmark overlay for the approved
+  “The Sims Bustin' Again” branding. It keeps the original title scene,
+  language selection and localized START prompt. The supplied/generated
+  title artwork is ignored by Git and is not part of a source publication.
+- Added the title runtime patch and staging support to both the game and local
+  launcher build paths.
+
 ## Unreleased — 2026-12-09
 
 - Rounded the custom Windows launcher's outer corners to match its glass

@@ -47,6 +47,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--artwork", type=Path)
+    parser.add_argument("--title-wordmark", type=Path,
+                        help="Optional private title-screen wordmark; never committed")
     parser.add_argument("--rom", type=Path, help="Use the locally selected verified ROM")
     parser.add_argument("--bootstrap", action="store_true", help="Stage UI only; never read game input")
     args = parser.parse_args()
@@ -59,6 +61,10 @@ def main():
     assets.mkdir(exist_ok=True)
     from svg_icon import rasterize
     (assets / "img").mkdir(exist_ok=True)
+    if args.title_wordmark:
+        if not args.title_wordmark.is_file():
+            raise FileNotFoundError(f"Title wordmark not found: {args.title_wordmark}")
+        shutil.copyfile(args.title_wordmark, assets / "img/title_wordmark.png")
     rasterize(root / "assets/launcher/github.svg", assets / "img/github.tga")
     shutil.copyfile(root / "assets/launcher/theme_game.ini", assets / "theme_game.ini")
     if args.artwork:

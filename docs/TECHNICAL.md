@@ -1,5 +1,27 @@
 # Technical notes
 
+## Title-screen branding overlay (2026-12-10)
+
+`src/sims_title_overlay.h` draws a host-side SDL overlay after the game frame
+only while the original rev0 title scene is active (`0x03004334 == 50` and
+`0x03004350 == 5`). It does not patch ROM data or guest memory. Consequently
+the ROM's language selection and localized “Press START” prompt remain intact;
+the same English project wordmark is used in each language. The startup scene
+values were observed in the runtime and checked against the decomp symbols.
+
+The private PNG is read from `assets/img/title_wordmark.png` next to the game
+executable. The root build and ROM-free local launcher stage it only when the
+owner's ignored `assets/branding/title-wordmark.png` exists. A clean checkout
+without that file leaves the original in-game artwork visible. The runtime
+patch lives in `patches/gbarecomp-sims-title-overlay.patch` and is applied by
+`scripts/apply-runtime-patches.ps1`.
+
+The logo occupies the original title-logo area. A generated gradient fill
+covers the old lettering while feathered side edges blend with the game's
+background; the original prompt below it is not covered. The new native target
+build succeeds, but final visual review of the most recent gradient adjustment
+is still pending.
+
 ## Native game window frame (2026-12-09)
 
 The engine's SDL game window is borderless on Windows for this title, gated by

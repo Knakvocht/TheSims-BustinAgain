@@ -19,9 +19,14 @@ target_compile_definitions(TheSimsBustinAgainLauncher PRIVATE SIMS_BOOTSTRAP=1
     RECOMP_UI_CUSTOM_SHELL_HEADER="sims_launcher_shell.h" RECOMP_UI_CUSTOM_CHROME=1)
 target_link_libraries(TheSimsBustinAgainLauncher PRIVATE SDL2::SDL2 opengl32)
 set(SIMS_LAUNCHER_ARTWORK "" CACHE FILEPATH "Optional local cover, never distributed")
+set(SIMS_TITLE_WORDMARK "${SIMS_ROOT}/assets/branding/title-wordmark.png"
+    CACHE FILEPATH "Optional private title-screen logo, never committed")
 set(_stage --bootstrap --output "${CMAKE_CURRENT_BINARY_DIR}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _stage --artwork "${SIMS_LAUNCHER_ARTWORK}")
+endif()
+if(EXISTS "${SIMS_TITLE_WORDMARK}")
+    list(APPEND _stage --title-wordmark "${SIMS_TITLE_WORDMARK}")
 endif()
 add_custom_command(TARGET TheSimsBustinAgainLauncher POST_BUILD
     COMMAND "${Python3_EXECUTABLE}" "${SIMS_ROOT}/scripts/stage-launcher.py" ${_stage} VERBATIM)

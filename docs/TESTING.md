@@ -1,5 +1,21 @@
 # Testing
 
+## Title-screen wordmark (2026-12-10)
+
+- `cmake --build build-sims-bios-free --target TheSimsBustinAgain --parallel 4`
+  completed and linked the BIOS-free Windows game executable. The build emitted
+  warnings from the existing stb_image header and an existing audio diagnostic
+  variable; no build errors occurred. The local wordmark is present beside the
+  executable.
+- The launcher build and `stage-local-bundle.py` completed using the already
+  staged TGA cover. The ignored offline bundle includes the local wordmark and
+  source patch, while the ROM-derived game executable remains generated locally
+  after selecting the owner's ROM.
+- Earlier English and Dutch captures displayed the new logo and retained their
+  original localized START prompts. A fresh capture after the last gradient
+  color correction did not finish, so the latest backdrop change is not yet
+  visually verified. No claim is made for all six languages or full gameplay.
+
 ## Launcher window corners (2026-12-09)
 
 - ROM-free launcher compiled and linked. Replaced only the executable in the
