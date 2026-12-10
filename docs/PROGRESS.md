@@ -1,20 +1,14 @@
 # Progress
 
-## 2026-12-10 — Title-screen wordmark
+## 2026-12-10 — Title-screen background investigation
 
-- Added a presentation-only SDL overlay for the owner-approved “The Sims
-  Bustin' Again” wordmark. It keeps ROM data and the localized START prompt
-  unchanged. The artwork remains local and Git-ignored.
-- Screenshots exposed a false positive because the game reuses its title scene
-  ID for boot logos and other UI. Recognition now checks the rendered logo and
-  the yellow title/menu text. Boot branding and the Sim name-entry screen stay
-  unchanged; the title splash gets the large wordmark and menus get the compact
-  version above their options.
-- The BIOS-free native game builds. Headless visual captures confirmed the
-  Dutch title splash, compact nested Options logo, boot logo, and Sim name-entry
-  screen. The ROM-free launcher bundle now contains the updated source and local
-  artwork.
-
+- Disabled the experimental host overlay. A headless capture shows the
+  original GBA title and menu artwork again, without a second logo drawn over it.
+- The supplied cover asset includes its own large logo. A background-only
+  replacement needs to use a layer without that logo so the native logo and
+  localized menu text can remain in front.
+- Investigating the GBA background layer and the supplied artwork before
+  implementing a replacement. No new background has been applied yet.
 ## 2026-12-09 — Launcher corners
 
 - Applied the Windows 11 DWM round-corner preference to the custom launcher

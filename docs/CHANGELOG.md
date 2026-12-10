@@ -2,14 +2,10 @@
 
 ## Unreleased — 2026-12-10
 
-- Added a local-only title wordmark overlay. It uses the same supplied artwork
-  in every language and leaves translated game text and ROM data unchanged.
-- Detect title/menu screens from the visible wordmark and yellow title/menu UI,
-  so the overlay stays off the Nintendo boot branding and Sim name-entry screen.
-- Show a large logo on the title splash and a compact logo above nested menu
-  rows, including Options. The generated artwork stays Git-ignored.
-- Stage the overlay source and private artwork in the local launcher bundle.
-
+- Disabled the experimental after-frame logo overlay after it visibly layered
+  and flickered over the original title artwork.
+- Restored the original GBA title screen while investigating a proper
+  background-layer replacement that leaves the game's logo and menus intact.
 ## Unreleased — 2026-12-09
 
 - Rounded the custom Windows launcher's outer corners to match its glass

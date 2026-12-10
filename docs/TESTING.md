@@ -1,19 +1,14 @@
 # Testing
 
-## Title-screen wordmark (2026-12-10)
+## Title-screen background (2026-12-10)
 
-- `cmake --build build-sims-bios-free --target TheSimsBustinAgain --parallel 4`
-  completed and linked the BIOS-free Windows game. Existing warnings remain in
-  the third-party `stb_image` header and an audio diagnostic variable.
-- Headless captures visually verified: Maxis boot branding remains untouched;
-  the Dutch title splash displays the replacement and keeps its START prompt;
-  the nested Options screen uses the compact logo above the rows; Sim name entry
-  has no overlay. Input was driven by the runtime capture script, not a live
-  manual playthrough.
-- Other language variants, other Sim-creation screens, and full gameplay have
-  not been verified.
-
-
+- Removed the overlay compile definition and rebuilt the BIOS-free native game.
+- A headless capture at the title menu shows the original GBA logo and menu
+  without an extra host-drawn logo. This confirms overlay removal; it does not
+  test a replacement background.
+- The cover artwork contains its own title logo. Background-layer replacement
+  remains under investigation; all six ROM languages remain in the original
+  game presentation until that work is implemented and checked.
 ## Launcher window corners (2026-12-09)
 
 - ROM-free launcher compiled and linked. Replaced only the executable in the

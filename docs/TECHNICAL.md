@@ -1,28 +1,17 @@
 # Technical notes
 
-## Title-screen branding overlay (2026-12-10)
+## Title-screen background (2026-12-10)
 
-`src/sims_title_overlay.h` overlays the local wordmark in the title splash and
-its menus. It requires scene 50, the original blue/orange logo signature, and
-bright yellow title or menu text. That screen-content check is needed because
-the game reuses the scene ID for boot logos and other UI. The splash uses the
-large wordmark; menus use a compact placement above their options. The host
-adds the logo after the game frame, so ROM data, game memory, and localized
-prompts remain owned by the original game.
+The experimental SDL wordmark overlay in `src/sims_title_overlay.h` is disabled
+in the current game build. It drew after the GBA frame and could overlap or
+flicker against game-owned art. CMake no longer defines `SIMS_TITLE_OVERLAY`,
+so the original ROM-rendered title and menus are shown untouched.
 
-The private PNG is read from `assets/img/title_wordmark.png` beside the game
-executable. The root build and ROM-free local launcher stage it only when the
-owner's ignored `assets/branding/title-wordmark.png` exists. A clean checkout
-without that file leaves the original in-game artwork visible. The runtime
-patch lives in `patches/gbarecomp-sims-title-overlay.patch` and is applied by
-`scripts/apply-runtime-patches.ps1`.
-
-The same English wordmark is used in each language; translated game prompts
-are preserved. The Dutch title splash, nested Options menu, boot logo, and Sim
-name-entry screen have been visually captured. Other languages and full
-gameplay remain unverified.
-
-
+The owner-provided `assets/branding/bustin-again.png` is a full cover image with
+a large built-in logo. It cannot be used unchanged as a backdrop behind the
+original game logo. A proper replacement must identify and replace the GBA
+background layer while preserving foreground logo, prompts, and menu items.
+No background replacement is implemented yet.
 ## Native game window frame (2026-12-09)
 
 The engine's SDL game window is borderless on Windows for this title, gated by

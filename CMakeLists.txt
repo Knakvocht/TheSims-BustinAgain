@@ -54,21 +54,15 @@ gbarecomp_add_game(TheSimsBustinAgain
 )
 target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SIMS_BIOS_FREE}>)
 target_compile_definitions(gbarecomp_runtime PRIVATE SIMS_GAME_WINDOW_STYLE=1)
-target_compile_definitions(gbarecomp_runtime PRIVATE SIMS_TITLE_OVERLAY=1)
 target_include_directories(gbarecomp_runtime PRIVATE
     "${RECOMP_UI_ROOT}/src/third_party")
 # Stage actual runtime settings, rebasing local inputs for Explorer launches.
 # The pinned engine initially copies analysis CONFIG into RUNTIME_CONFIG.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(SIMS_LAUNCHER_ARTWORK "" CACHE FILEPATH "Optional owner artwork, staged locally and never committed")
-set(SIMS_TITLE_WORDMARK "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/title-wordmark.png"
-    CACHE FILEPATH "Optional private title-screen logo, never committed")
 set(_launcher_stage_args --output "${CMAKE_CURRENT_BINARY_DIR}" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
-endif()
-if(EXISTS "${SIMS_TITLE_WORDMARK}")
-    list(APPEND _launcher_stage_args --title-wordmark "${SIMS_TITLE_WORDMARK}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game.toml")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
@@ -76,9 +70,6 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/scripts/svg_icon.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/github.svg"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/theme_game.ini")
-if(EXISTS "${SIMS_TITLE_WORDMARK}")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SIMS_TITLE_WORDMARK}")
-endif()
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
     ${_launcher_stage_args} RESULT_VARIABLE _launcher_stage_result)
 if(NOT _launcher_stage_result EQUAL 0)
@@ -87,9 +78,6 @@ endif()
 set(_launcher_stage_args --output "$<TARGET_FILE_DIR:TheSimsBustinAgain>" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
-endif()
-if(EXISTS "${SIMS_TITLE_WORDMARK}")
-    list(APPEND _launcher_stage_args --title-wordmark "${SIMS_TITLE_WORDMARK}")
 endif()
 add_custom_command(TARGET TheSimsBustinAgain POST_BUILD
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
