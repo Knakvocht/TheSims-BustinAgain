@@ -3,10 +3,11 @@
 ## Title-screen branding overlay (2026-12-10)
 
 `src/sims_title_overlay.h` draws a host-side SDL overlay after the game frame
-only while the original rev0 title scene is active (`0x03004334 == 50`,
-`0x03004350 == 5`). When START opens the title menu, request word
-`0x03004360` changes to 1. The overlay then switches to a smaller wordmark and
-a shorter matching backdrop in the header above the menu. It does not patch
+while the non-playable title/menu scene sentinel is active
+(`0x03004334 == 50`). Nested menu screens can change request word
+`0x03004350`, so it no longer gates whether branding is drawn. START sets
+`0x03004360`; any other request phase or that menu flag switches to a smaller
+wordmark and shorter matching backdrop above the menu. It does not patch
 ROM data or guest memory. Consequently
 the ROM's language selection and localized “Press START” prompt remain intact;
 the same English project wordmark is used in each language. The startup scene

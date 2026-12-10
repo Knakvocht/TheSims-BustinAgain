@@ -31,16 +31,17 @@ static State state;
 
 static bool title_scene() {
     auto* bus = gbarecomp::active_bus();
-    // tsbodp rev0 keeps the title scene and request[0] active behind its menu.
-    return bus && bus->read32(0x03004334u) == 50u &&
-           bus->read32(0x03004350u) == 5u;
+    // The title and its nested menus share the non-playable scene sentinel.
+    // request[0] can change in submenus, so it must not gate branding.
+    return bus && bus->read32(0x03004334u) == 50u;
 }
 
 static bool title_menu_open() {
     auto* bus = gbarecomp::active_bus();
-    // This request word flips to 1 after START. Keep the new logo, but fit it
-    // into the short header above the menu options.
-    return bus && bus->read32(0x03004360u) != 0u;
+    // START sets request[4], while deeper menu screens can also change
+    // request[0]. Treat either as a menu and keep the compact header layout.
+    return bus && (bus->read32(0x03004350u) != 5u ||
+                   bus->read32(0x03004360u) != 0u);
 }
 
 static void close() {

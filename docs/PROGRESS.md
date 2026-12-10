@@ -17,6 +17,10 @@
   the old logo in the title menu. The overlay now detects menu state through
   `0x03004360` and switches to a smaller version above the menu options. This
   layout needs visual confirmation in the owner's live build.
+- Owner's next screenshot showed the old logo also returned on the nested
+  Options screen. That screen changes the scene request phase, so request word
+  `0x03004350` no longer gates the overlay; menu requests select the compact
+  header layout instead. This fix is built and packaged locally.
 
 ## 2026-12-09 — Launcher corners
 

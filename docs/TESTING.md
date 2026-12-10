@@ -20,6 +20,11 @@
   retains the wordmark at a smaller size in the header above the menu options,
   using the observed menu flag at `0x03004360`. This new menu layout still needs
   visual verification in the live window.
+- A later owner screenshot showed the original logo on the nested Options
+  screen. The scene request word can change on submenu navigation; the overlay
+  now follows the title scene sentinel alone and uses request words to choose
+  the large title or compact menu logo. Rebuild and local bundle staging pass;
+  the owner still needs to visually confirm the nested Options screen.
 
 ## Launcher window corners (2026-12-09)
 

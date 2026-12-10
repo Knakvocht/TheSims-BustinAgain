@@ -10,6 +10,8 @@
   launcher build paths.
 - Keep the custom wordmark visible after START, scaled into the title-menu
   header so it remains clear of the menu options.
+- Extend the branded header to nested title screens such as Options, where the
+  game's scene-request phase changes.
 
 ## Unreleased — 2026-12-09
 
