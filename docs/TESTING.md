@@ -13,13 +13,15 @@
   with `CMAKE_DISABLE_FIND_PACKAGE_Git=ON`; the log confirms CMake selected
   the local header. A 2,001-frame game startup showed the approved title logo,
   with no unmapped or unhandled IO accesses, misses or interpreted instructions.
-  This reproduces the missing-Git condition on the development machine; the
-  original test PC still needs to confirm the new release.
+  This reproduces the missing-Git condition on the development machine.
 - Extracted the actual alpha.2 player ZIP into a separate folder and repeated
   complete preparation with the same restricted PATH and Git discovery disabled.
   The resulting game started for 2,001 windowed frames with zero fault/fallback
   counters, and its title resource hash matched the approved logo prototype.
   ZIP validation found no ROM, BIOS, save or prepared-player paths.
+- Manual owner report: the released alpha.2 works on the second PC, gameplay
+  on the farm feels good and the title screens look correct. This report does
+  not establish complete gameplay, later missions or save/load on that PC.
 
 ## Native title preparation integration
 

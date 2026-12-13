@@ -17,7 +17,9 @@ original game code into a native PC application.
 ## How far along is it?
 
 The game is running in development, and the first few missions have been
-completed during playtesting. Current development builds include:
+completed during playtesting. The alpha.2 release has also been tried on a
+second PC: the owner reports that the title screens look good and the game
+plays well on the farm. Current development builds include:
 
 - Xbox controller support, including the analogue stick.
 - A custom Frutiger Aero launcher with ROM selection and settings.
@@ -52,8 +54,8 @@ Extract it to a short folder path such as `C:\Games\BustinAgain`, open the
 launcher and select your own supported ROM. The first preparation can take a
 few minutes. The download includes the new title artwork, but no ROM or BIOS.
 
-This is an early test version: a clean Windows installation and the complete
-game have not yet been tested. Please keep a backup of your saves.
+This is an early test version: the complete game and a clean Windows
+installation have not yet been tested. Please keep a backup of your saves.
 
 ## What's next?
 

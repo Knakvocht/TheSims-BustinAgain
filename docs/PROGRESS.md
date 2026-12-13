@@ -1,5 +1,12 @@
 # Progress
 
+## Second-PC alpha.2 playtest
+
+- The owner reports that the published alpha.2 release works on the second
+  PC, plays well on the farm and shows the title screens correctly. This is
+  manual owner feedback; the full game, later missions and save/load behaviour
+  on that PC have not been independently confirmed.
+
 ## Git-free preparation fix
 
 - A test PC's alpha.1 build log showed CMake failing because Git was absent
@@ -13,7 +20,7 @@
 - The alpha.2 candidate built successfully with a PATH containing only packaged
   tools and Windows System32 and with CMake Git discovery disabled. Its
   windowed startup showed the approved logo without runtime fault counters.
-  The original test PC still needs to verify the corrected download.
+  The owner subsequently confirmed the corrected release works on the test PC.
 - The actual alpha.2 ZIP was independently extracted and passed the same full
   preparation and 2,001-frame startup check under the no-Git configuration.
 
