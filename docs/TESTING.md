@@ -1,5 +1,26 @@
 # Testing
 
+## Alpha.2 preparation without Git
+
+- The alpha.1 test-PC log identified a configure failure: CMake attempted to
+  locate Git to clone toml++, even though the game build does not need to
+  compile the recompiler itself. The ROM was accepted and game source was
+  generated before the failure.
+- The alpha.2 candidate stages the SHA-256-pinned toml++ v3.4.0 single-header
+  file and its MIT license. Nine local preparation tests passed, including
+  rejecting missing or modified staged inputs.
+- A complete build succeeded using only packaged tools and System32 on PATH,
+  with `CMAKE_DISABLE_FIND_PACKAGE_Git=ON`; the log confirms CMake selected
+  the local header. A 2,001-frame game startup showed the approved title logo,
+  with no unmapped or unhandled IO accesses, misses or interpreted instructions.
+  This reproduces the missing-Git condition on the development machine; the
+  original test PC still needs to confirm the new release.
+- Extracted the actual alpha.2 player ZIP into a separate folder and repeated
+  complete preparation with the same restricted PATH and Git discovery disabled.
+  The resulting game started for 2,001 windowed frames with zero fault/fallback
+  counters, and its title resource hash matched the approved logo prototype.
+  ZIP validation found no ROM, BIOS, save or prepared-player paths.
+
 ## Native title preparation integration
 
 - The extractor reconstructed both English base layers exactly against

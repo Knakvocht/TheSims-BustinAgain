@@ -214,11 +214,14 @@ def prepare(bundle, rom, data):
             if not (tools / name).is_file():
                 raise FileNotFoundError(f"Local build tools are missing: {name}")
         source = bundle / "payload/project"
+        if not (source / "external/gbarecomp/third_party/tomlpp/toml.hpp").is_file():
+            raise FileNotFoundError("Offline build component toml++ is missing from this package")
         build = folder / "build"
         memory = available_memory()
         jobs = build_jobs(os.cpu_count(), memory)
         command = [tools / "cmake.exe", "-S", source, "-B", build, "-G", "Ninja",
                    "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={tools / 'gcc.exe'}",
+                   "-DCMAKE_DISABLE_FIND_PACKAGE_Git=ON",
                    f"-DCMAKE_SYSROOT={bundle / 'tools'}",
                    "-DCMAKE_OBJECT_PATH_MAX=180",
                    f"-DCMAKE_CXX_COMPILER={tools / 'g++.exe'}", f"-DCMAKE_MAKE_PROGRAM={tools / 'ninja.exe'}",

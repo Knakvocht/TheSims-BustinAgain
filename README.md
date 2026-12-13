@@ -47,7 +47,7 @@ versions are not currently supported.
 
 ## Download the early test release
 
-Get the Windows x64 package from [Releases](https://github.com/Knakvocht/TheSims-BustinAgain/releases).
+Get the Windows x64 package from [v0.1.0-alpha.2](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.2).
 Extract it to a short folder path such as `C:\Games\BustinAgain`, open the
 launcher and select your own supported ROM. The first preparation can take a
 few minutes. The download includes the new title artwork, but no ROM or BIOS.

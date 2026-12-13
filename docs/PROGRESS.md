@@ -1,5 +1,22 @@
 # Progress
 
+## Git-free preparation fix
+
+- A test PC's alpha.1 build log showed CMake failing because Git was absent
+  while configuring the optional toml++ dependency. The development machine's
+  installed Git had hidden this issue. ROM identification and code generation
+  had already succeeded; the failure was not caused by the supplied ROM.
+- Stage the exact toml++ v3.4.0 single-header file and MIT license alongside
+  the game-build sources, verify both inputs by SHA-256, and explicitly disable
+  CMake's Git package discovery during offline preparation. The matching
+  upstream toml++ source was already provided in the alpha.1 toolchain sources.
+- The alpha.2 candidate built successfully with a PATH containing only packaged
+  tools and Windows System32 and with CMake Git discovery disabled. Its
+  windowed startup showed the approved logo without runtime fault counters.
+  The original test PC still needs to verify the corrected download.
+- The actual alpha.2 ZIP was independently extracted and passed the same full
+  preparation and 2,001-frame startup check under the no-Git configuration.
+
 ## Project storage cleanup
 
 - Removed two disposable release test bundles and retained their 48 recording

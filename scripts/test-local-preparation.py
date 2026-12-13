@@ -107,6 +107,26 @@ class PreparationTests(unittest.TestCase):
         self.assertFalse((folder / "payload").exists())
         self.assertFalse((folder / "tools").exists())
 
+    def test_tomlpp_staging_requires_exact_inputs(self):
+        package_spec = importlib.util.spec_from_file_location("package", ROOT / "scripts/stage-local-bundle.py")
+        package = importlib.util.module_from_spec(package_spec)
+        package_spec.loader.exec_module(package)
+        checkout = self.root / "tomlpp"
+        checkout.mkdir()
+        payload = self.root / "payload"
+        fixtures = {"toml.hpp": b"test header", "LICENSE": b"test license"}
+        for name, value in fixtures.items():
+            (checkout / name).write_bytes(value)
+        hashes = {name: hashlib.sha256(value).hexdigest() for name, value in fixtures.items()}
+        with patch.object(package, "TOMLPP_SHA256", hashes):
+            package.stage_tomlpp(payload, checkout)
+            for name, value in fixtures.items():
+                self.assertEqual((payload / "external/gbarecomp/third_party/tomlpp" / name).read_bytes(), value)
+            (checkout / "toml.hpp").write_bytes(b"corrupted")
+            with self.assertRaisesRegex(ValueError, "unexpected"):
+                package.stage_tomlpp(self.root / "bad-payload", checkout)
+            self.assertFalse((self.root / "bad-payload").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

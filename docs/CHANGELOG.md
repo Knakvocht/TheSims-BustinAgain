@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-alpha.2
+
+- Include the pinned toml++ header and license so preparation does not require
+  Git or an external download. The first alpha could fail during configuration
+  on a PC without Git.
+
 ## v0.1.0-alpha.1
 
 - Prepared the first Windows x64 alpha package with the launcher, local ROM

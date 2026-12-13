@@ -1,5 +1,8 @@
 # Known issues
 
+- The first `v0.1.0-alpha.1` package can fail on PCs without Git during
+  preparation. The `v0.1.0-alpha.2` package includes the missing build input.
+
 - Native title resource replacement has been tested through scripted menu and
   initial gameplay paths, but not through complete gameplay. A local ROM and
   the two included design inputs are needed to prepare the new logo; without

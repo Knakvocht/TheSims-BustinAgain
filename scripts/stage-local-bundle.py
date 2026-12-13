@@ -22,6 +22,20 @@ RECOMP_UI_BUILD_ASSETS = {
     "assets/common/img/verdict_bad.tga", "assets/common/img/verdict_none.tga",
     "assets/consoles/gba/img/pad_gba.tga",
 }
+TOMLPP_SHA256 = {
+    "toml.hpp": "6b5172ad4dd6519aec67b919181fa7a38a2234131e5b2afa232dfe444819783e",
+    "LICENSE": "529bc3900a9571e49db285b0df432397e70b881cc3bf48de6667ae74ff4b06d8",
+}
+
+
+def stage_tomlpp(destination, checkout):
+    """Include the pinned header and MIT notice for an offline CMake configure."""
+    for name, expected in TOMLPP_SHA256.items():
+        path = checkout / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Pinned toml++ v3.4.0 input missing or unexpected: {name}")
+    for name in TOMLPP_SHA256:
+        copy(checkout / name, destination / "external/gbarecomp/third_party/tomlpp" / name)
 
 
 def copy(source, destination):
@@ -67,6 +81,7 @@ def source_files(destination):
     # Symbol names/addresses only; never original instruction or asset bytes.
     symbols = ROOT / "out/symbols/sims_rev0_symbols.tsv"
     copy(symbols, destination / "out/symbols/sims_rev0_symbols.tsv")
+    stage_tomlpp(destination, ROOT / "external/gbarecomp/build-mingw/_deps/tomlplusplus-src")
 
 
 def main():
