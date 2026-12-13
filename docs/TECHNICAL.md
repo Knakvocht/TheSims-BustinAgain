@@ -1,17 +1,181 @@
 # Technical notes
 
+## Locally prepared native title resources
+
+For the single supported ROM, `scripts/extract-title-inputs.py` decodes the
+original background and six localized title resources locally and reconstructs
+the palette used by the title UI. `scripts/encode-title-resources.cpp` combines
+those decoded inputs with two local design images. `prepare-local.py` hashes
+the artwork and generated resources and prepares them under the ignored player
+cache. No ROM-derived image or title resource is needed in the repository.
+
+`src/sims_title_resources.h` validates the ROM SHA-1, original pointer tables,
+resource dimensions and unused zero-filled storage before replacing pointers
+in the runtime's in-memory ROM copy. The chosen ROM offset `0xfe2808` lies
+outside the initial EWRAM copy; there are no aligned 32-bit values in the
+original ROM pointing into the resource range. Indirect/computed reads remain
+unproven. Missing design inputs use the original title. A local private bundle
+may stage the owner's two design inputs; public distribution is unresolved.
+
 ## Title-screen background (2026-12-10)
 
-The experimental SDL wordmark overlay in `src/sims_title_overlay.h` is disabled
-in the current game build. It drew after the GBA frame and could overlap or
-flicker against game-owned art. CMake no longer defines `SIMS_TITLE_OVERLAY`,
-so the original ROM-rendered title and menus are shown untouched.
+The host-drawn wordmark experiment is disabled. It patched the already
+composited game frame after rendering; the owner's resized-window screenshot
+showed a large black area and incorrect composition. Captures at 240×160 had
+not exposed the failure. The build returns to the original GBA-rendered title
+until the logo's owning graphics layer is identified and modified in the game
+render path. The local wordmark remains an ignored staging input.
 
-The owner-provided `assets/branding/bustin-again.png` is a full cover image with
-a large built-in logo. It cannot be used unchanged as a backdrop behind the
-original game logo. A proper replacement must identify and replace the GBA
-background layer while preserving foreground logo, prompts, and menu items.
-No background replacement is implemented yet.
+The native frame recorder in `external/gbarecomp/src/gba/gba_native_draw_frame.h`
+stores per-scanline IO registers (including display and background controls),
+OAM, palette and VRAM deltas. Capturing these at the title splash gives a route
+to determine which GBA layer contains the logo without drawing over the final
+host-composited image. `GbaDrawMemory::Delta` must be applied in order to rebuild
+the corresponding VRAM state. The recorder is a diagnostic lead; this layer
+mapping has not yet been performed.
+
+The examined `external/tsbodp` sources include shared scene/display background
+code, but the title splash's exact initializer and graphics resource owner have
+not yet been identified. Scene observations from earlier runtime probes were:
+scene 50/request 5/submenu 0 for the title splash, submenu 1 for the root menu,
+and request 6 for Options. Use those observations to scope captures, then verify
+them again before making any change. Keep menu drawing and interaction on the
+original game path.
+
+## Native title replacement investigation (2026-12-12)
+
+The earlier `SIMS_TITLE_OVERLAY` patch called SDL drawing from
+`HostWindow::present`, after the game image had already been composed. That is
+the wrong layer for this job: it can cover dynamic game content and its
+background reconstruction depends on host output geometry. Keep it disabled.
+
+The lower-level guest graphics route is now validated as the correct area to
+investigate further. A host-rendered replacement remains unsuitable:
+
+1. **Edit/rebuild the native GBA background resource.** The captured
+   background tiles/maps/palettes prove that the logo and gradient are in a
+   guest BG, while prompts, translated menu text and menu buttons are rendered
+   on separate BG layers. This keeps menu functionality on the original game
+   path. The logo itself is fused with the gradient artwork, so removing its
+   pixels requires rebuilding the affected background art rather than swapping
+   a standalone sprite.
+2. **PPU composition layer (not selected).** The runtime has a bounded
+   `GbaForeignScreenOverlay`, composited after guest backgrounds and before
+   guest OBJ sprites. It is limited to 64×64 native pixels, BGR555 color and
+   Q4 alpha; it is not an unrestricted high-resolution overlay. Since it sits
+   above guest BGs, it can cover menu text/background pixels in its rectangle.
+   It also cannot by itself erase a logo baked into a background. Do not reuse
+   it until scene states, rectangle, ordering and background restoration are
+   proven for the splash, root menu and Options.
+
+The source trace now identifies both layers of title art. For the splash,
+`scene_default_menu_initialize.c` loads `g_scene_default_menu_background2`
+onto BG2, then loads `g_scene_default_menu_text_backgrounds[bank]`. For the
+root menu, `scene_default_menu_prepare_background.c` loads
+`g_scene_default_menu_slot_background` on BG1, then its selected language
+resource. `scene_audio_options_initialize.c` loads
+`g_scene_audio_option_background1` and a selected resource for Options.
+
+The matching `rev0/build.json` and the local ROM agree on these addresses:
+
+- Splash base: `0x08FC7210`, a 30×20 resource with a 512-byte palette and
+  codec 3 tile data. The six-entry language table starts at `0x08D741CC`;
+  each selected image is 14×14 tiles (112×112 pixels).
+- Root-menu base: `0x08FA3CC0`, also 30×20 with a 512-byte palette and codec 3
+  tile data. Its language table starts at `0x08D741B4`; the six images are
+  8×8 tiles (64×64 pixels).
+- Options base is the same `0x08FA3CC0`. Its table at `0x08D71F24` contains
+  the exact same six pointers as the root-menu table. Captured root-menu and
+  Options maps point to equivalent tiles and the decoded BG1 images both show
+  the old logo. Replacing the shared menu images will therefore brand both
+  screens consistently.
+
+The table index order is English, Dutch, French, German, Italian, Spanish
+(the ROM header lists the supported languages in a different order). Resource
+addresses and encoded payload lengths, read from the owner-supplied ROM:
+
+| Bank | Splash image (address / bytes) | Shared menu and Options image (address / bytes) |
+| ---: | --- | --- |
+| 0 English | `0x08FBE320` / 5,656 | `0x08FA1048` / 1,828 |
+| 1 Dutch | `0x08FBFAC8` / 5,216 | `0x08FA17F4` / 1,664 |
+| 2 French | `0x08FC10B8` / 5,976 | `0x08FA1EFC` / 1,776 |
+| 3 German | `0x08FC29A0` / 5,600 | `0x08FA2674` / 1,744 |
+| 4 Italian | `0x08FC4110` / 5,804 | `0x08FA2DCC` / 1,664 |
+| 5 Spanish | `0x08FC594C` / 5,940 | `0x08FA34D4` / 1,892 |
+
+All three language-selected tables are indexed by
+`display_text_selected_bank()`. The six ROM image resources have valid 8bpp
+maps and custom codec-3 payloads. A local, read-only extractor in
+`out/title-screen-study/decode-title-resource-graphics.py` now decodes those
+resources and reconstructs the base-plus-language-image composition. The
+reconstructed BG images match captured runtime layers exactly: 0 differing
+pixels for splash English, Dutch, French and Spanish, and menu English, Dutch,
+French, German and Italian.
+
+Runtime VRAM shows every pixel in the 14×14 and 8×8 image patches has a
+nonzero palette index: each patch is opaque. The logo and local gradient are
+combined inside each language image. The base maps do not contain the hidden
+gradient: their 112×112 splash region and 64×64 menu region are each a flat
+`RGB(16,16,16)` fill. The exact pixels behind the old logos are therefore not
+recoverable by cropping the base resource. A replacement needs a clean opaque
+patch: preserve the existing gradient outside the logo silhouette by combining
+the six locale variants and reconstruct any remaining hidden gradient pixels
+from the surrounding GBA background. Treat that reconstruction as a visual
+approximation; the original obscured pixels are absent from the ROM assets.
+
+Runtime captures on 2026-12-12 confirm the layer separation and language
+variants. Splash (scene 50/request 5/submenu 0): BG2 (`CNT=0x1D83`) holds the
+logo image; BG0 holds the translated START prompt. Root menu (request
+5/submenu 1): BG1 (`CNT=0x1D83`) holds the localized logo image, BG2 holds the
+button frames, and BG0 holds translated rows. Options (request 6): BG1
+(`CNT=0x1E82`) uses the same logo image as the root menu; BG2 holds button art,
+and BG0 holds translated labels. Independent BG decoding matches the screens.
+French and Dutch captures show the locale-dependent art. Resource-table
+inspection enumerated all six language entries; runtime visuals were checked
+for English, Dutch, French, German, Italian and Spanish across the available
+title/root captures, though not every screen was captured in every language.
+
+Conclusion: native replacement is feasible without changing menu buttons,
+text, animation or input. It will replace the six 14×14 splash images and the
+six shared 8×8 root-menu/Options images; base background resources and dynamic
+UI can stay on the game's normal render path. The high-resolution PNG remains
+the source art, while the game receives 112×112 and 64×64 pixel patches mapped
+to the existing BG palette. Next, produce and review an offline background
+reconstruction and logo-fit mock-up, then choose a local runtime/resource
+injection method. Do not patch the ROM file or game until that visual result is
+reviewed. Captures used isolated saves; the owner's ROM and regular save were
+not modified.
+
+### Native resource injection lead
+
+The decompiled `display_load_background_resource_dma` and
+`display_decode_background` support codec 0, which copies uncompressed tile
+data. A future prototype could therefore supply a 14×14-tile 8bpp image as
+12,544 bytes and an 8×8-tile image as 4,096 bytes, avoiding the need to encode
+the original codec 3. This is a source-level lead only: tile-map allocation,
+palette usage, overlap with other VRAM contents, and the mechanism that makes
+replacement resources visible to every native and DMA read require validation.
+ROM read overrides exist for some bus reads, but cannot be assumed to intercept
+all paths; do not install them until native/DMA access has been traced. Original
+ROM bytes and normal saves must remain untouched.
+
+Inspection of `GbaBus::read8` confirms that it reads the ROM buffer directly,
+whereas `read16` and `read32` can call the existing ROM override hooks. Since
+the background loader reads resource flags as bytes, a replacement delivered
+only through those 16/32-bit hooks is insufficient. Other accelerated and DMA
+paths still need inspection. No runtime hook has been installed or validated.
+
+Further inspection found the existing `RunOptions::prepare_mod_rom_data`
+interface in the pinned runtime. It stages changes to a process-local copy of
+the verified ROM before the bus and CPU receive it and does not rewrite the
+owner's ROM file. Unlike per-width read hooks, this can make data changes
+available to all readers of the prepared image. Its data-only contract
+requires proving that every changed byte is outside generated instructions,
+folded literals and copied code; effective image identity and save/snapshot
+behavior also need validation. Online startup bypasses the callback. This is a
+promising candidate for the title resources, not an implemented or tested
+replacement. Resource size/placement and all affected references must be
+resolved before wiring it into the title.
 ## Native game window frame (2026-12-09)
 
 The engine's SDL game window is borderless on Windows for this title, gated by

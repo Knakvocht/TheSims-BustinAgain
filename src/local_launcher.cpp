@@ -129,6 +129,12 @@ int main(int argc,char** argv) {
             throw std::runtime_error("Launcher did not produce a prepared native game");
         const fs::path player(wide(exe));
         SetEnvironmentVariableW(L"SIMS_DATA_DIRECTORY",data.c_str());
+        const auto art = bundle / L"assets" / L"img";
+        const auto title_resources = player.parent_path().parent_path() / L"title-resources";
+        const bool has_title_art = fs::is_regular_file(art / L"title_wordmark.png") &&
+                                   fs::is_regular_file(art / L"title-clean-background.png");
+        if (!SetEnvironmentVariableW(L"SIMS_TITLE_RESOURCE_DIR", has_title_art ? title_resources.c_str() : nullptr))
+            throw std::runtime_error("Cannot configure local title resources");
         auto process=start({player.wstring(),L"--config",(player.parent_path()/L"game.toml").wstring(),L"--no-launcher"});
         CloseHandle(process.hThread);CloseHandle(process.hProcess);return 0;
     } catch(const std::exception& error) {

@@ -60,16 +60,22 @@ target_include_directories(gbarecomp_runtime PRIVATE
 # The pinned engine initially copies analysis CONFIG into RUNTIME_CONFIG.
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(SIMS_LAUNCHER_ARTWORK "" CACHE FILEPATH "Optional owner artwork, staged locally and never committed")
+set(SIMS_TITLE_WORDMARK "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/title-wordmark.png"
+    CACHE FILEPATH "Optional private title-screen logo, never committed")
 set(_launcher_stage_args --output "${CMAKE_CURRENT_BINARY_DIR}" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
+endif()
+if(EXISTS "${SIMS_TITLE_WORDMARK}")
+    list(APPEND _launcher_stage_args --title-wordmark "${SIMS_TITLE_WORDMARK}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/game.toml")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/scripts/svg_icon.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/github.svg"
-    "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/theme_game.ini")
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/launcher/theme_game.ini"
+    "${SIMS_TITLE_WORDMARK}")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"
     ${_launcher_stage_args} RESULT_VARIABLE _launcher_stage_result)
 if(NOT _launcher_stage_result EQUAL 0)
@@ -78,6 +84,9 @@ endif()
 set(_launcher_stage_args --output "$<TARGET_FILE_DIR:TheSimsBustinAgain>" --rom "${GBARECOMP_ROM}")
 if(SIMS_LAUNCHER_ARTWORK)
     list(APPEND _launcher_stage_args --artwork "${SIMS_LAUNCHER_ARTWORK}")
+endif()
+if(EXISTS "${SIMS_TITLE_WORDMARK}")
+    list(APPEND _launcher_stage_args --title-wordmark "${SIMS_TITLE_WORDMARK}")
 endif()
 add_custom_command(TARGET TheSimsBustinAgain POST_BUILD
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stage-launcher.py"

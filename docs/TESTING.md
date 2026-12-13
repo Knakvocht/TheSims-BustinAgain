@@ -1,14 +1,343 @@
 # Testing
 
+## Native title preparation integration
+
+- The extractor reconstructed both English base layers exactly against
+  captured references (38,400 identical pixels each). Combined with local
+  private design images, the C++ encoder produced resources with SHA-256 values
+  identical to the accepted prototypes. Six language source resources are
+  decoded from the verified ROM; resulting files stay in ignored output.
+- Tested invalid ROM rejection, unchanged original ROM, missing-art fallback,
+  incomplete-art error, cached resource reuse and regeneration after damage.
+  Native resource validation checks original pointers, zero-filled storage,
+  all 18 replacement pointers and no aligned ROM word into the chosen region.
+  An aligned-word scan cannot exclude calculated references.
+- Built a fresh isolated player through the ROM preparation script and tested
+  the compiled launcher `--prepare-only` cache-reuse path. A 2,001-frame
+  windowed run of the fresh player showed the splash with zero unmapped/IO
+  faults, dispatch misses or interpreted instructions. A second scripted
+  1,501-frame run reached English Options with the new logo and zero such
+  faults. Automated navigation selected Dutch, French, German, Italian and
+  Spanish; visual captures confirmed the correct labels and new logo in each
+  root menu and Options. Each 2,301-frame Options run had zero unmapped or
+  unhandled IO accesses. Physical controller and the ordinary Play UI were not
+  rechecked for this revision.
+- Copied an existing local save into a separate test file and used scripted
+  input to load it into the game world in the fresh player. The branded and
+  unbranded builds produced identical final gameplay screenshots (all 38,400
+  pixels) at frame 2,401, with zero unmapped/IO faults, dispatch misses or
+  interpreted instructions. This compares one loaded scene, not full gameplay
+  or a frame-by-frame recording. The original save was not modified.
+- Recorded a new branded session that starts at boot, navigates the menus and
+  loads the copied save. Its own diagnostic replay matched all 2,399 frames
+  bit-identically, with zero unmapped/IO faults, misses or interpreted
+  instructions. This validates the recorded route, not later missions or the
+  prior unbranded recording against the modified ROM image.
+- An original 1,326-frame gameplay replay matches exactly when the original
+  title is used. With title resources enabled the old recording is rejected
+  because the runtime identifies the patched ROM copy by its new SHA-1; it is
+  not a valid exact branded-gameplay test. Original replay files were not
+  modified. An isolated header-adjusted copy also failed the checkpoint's ROM
+  identity check and was not treated as a successful test.
+
+## Small logo speck cleanup
+
+- Local quantitative analysis of dark chromatic pixels around the 64×64 logo
+  area decreased from 117 to 16. The remaining counted pixels were at the
+  outer background edge. This metric is diagnostic, not proof that all visible
+  artifacts are gone. The English main menu was visually captured in the
+  isolated game; owner reacted positively. Other languages and Options were
+  not rerun for this exact revision.
+
+## Small menu background transition
+
+- Rebuilt isolated 64×64 resources and visually captured the English main menu
+  with a separate test save. In the bottom six resource rows (y=66..71),
+  comparisons against the original English BG layer show 0–5 differing pixels
+  per 64-pixel row, compared with 18–30 before this change. This comparison
+  does not prove hidden old-logo pixels or all language states are correct.
+- Rechecked owner ROM SHA-1 unchanged. Options, language variants and
+  transitions were not re-tested for this revision.
+
+## Small title logo noise cleanup probe
+
+- Rebuilt the isolated local resources and observed the English main menu in
+  the isolated game with explicit test save. `logo-menu-clean.jpg` records the
+  result; speckles/strokes around the small logo appear reduced. This is a
+  visual comparison only; Options, translations and transition frames were
+  not tested in this revision.
+
+## Native title logo: language check
+
+- The owner changed the language in the isolated probe. Observed the updated
+  small logo with dynamic Dutch and French menu text, and the English Options
+  screen. Local screen captures are `logo-menu-nl-current.jpg` and
+  `logo-menu-fr-current.jpg`. Subtle dark streaks are visible below the logo;
+  they require follow-up. This is not exhaustive gameplay or transition testing.
+- Compared only palette indices used by the current splash/menu resources
+  against available captured palettes: all used values matched across the
+  available captures. This is a static palette comparison, not visual
+  verification of every language or palette-animation state.
+- Owner manually reviewed German, Italian and Spanish in main menu and Options
+  and reported that they appear the same. This is an owner visual report, not
+  an automated comparison or complete check of transitions and gameplay.
+
+## Native splash side-seam comparison
+
+- Rebuilt isolated 8bpp resources and captured 2,000 frames from the BIOS-free
+  GPU probe with the separate save. Zero dispatch misses or interpreted
+  instructions were reported. On 200 selected splash side-edge pixels,
+  mean absolute RGB-channel sum error against the original BG layer decreased
+  from 13.03 to 0.38 (max 58 to 2). The small logo/menu, all language variants,
+  transitions, and gameplay have not been verified for this revision.
+
+## Dithered native title probe
+
+- Rebuilt isolated 8bpp resources with ordered dithering limited to background
+  pixels and captured the English splash after 2,000 frames using the test
+  save. The runtime reported zero dispatch misses and interpreted instructions.
+  Visual quality, other languages, menu/Options and transitions have not been
+  independently verified for this revision.
+
+## Locale background recovery experiment
+
+- Rebuilt isolated 8bpp title resources using matching pixels from six locale
+  patches where they are close to a clean-background estimate. The local
+  encoder reported 8,142 / 12,544 selected pixels for splash and 2,672 / 4,096
+  for menu before final blending. This is a heuristic, not verified recovery
+  of hidden pixels; shared logo pixels can also match across languages.
+- Captured 2,000 frames from the isolated player with a separate test save:
+  `out/title-screen-study/logo-background-recovered.png`. No dispatch misses
+  or interpreted instructions were reported. Menu/Options and other languages
+  were not run for this revision.
+
+## Smoothed title background probe
+
+- Rebuilt the isolated 8bpp resources with a 3×3 weighted background sample
+  and rendered 2,000 GPU frames with the separate save. Capture:
+  `out/title-screen-study/logo-background-smoothed.png`. The runtime reported
+  zero dispatch misses and interpreted instructions. This is a visual probe,
+  not validation of the menu, all languages, gameplay, or release readiness.
+
+## Blended native title background probe
+
+- Built new local 8bpp resources using a clean generated background blended at
+  its edges to original BG pixels and the owner wordmark. Ran the isolated
+  BIOS-free GPU probe for 2,000 frames with a separate save: start-screen
+  screenshot `out/title-screen-study/logo-background-blended.png`; runtime
+  reports zero dispatch misses and interpreted instructions.
+- The visible start-screen stripes from the earlier interpolation are reduced
+  on this capture. Exact original pixels, menu/Options appearance in this
+  revision, other languages, transition frames and gameplay remain unverified.
+
+## Reconstructed-background probe
+
+- Built a local resource encoder using the owner's RGBA wordmark and a simple
+  horizontal interpolation between original pixels outside the logo rectangle.
+  Ran isolated BIOS-free GPU game capture for 2,000 frames using a test save;
+  zero dispatch misses were reported.
+- Splash capture `out/title-screen-study/logo-background-reconstructed.png`
+  visibly contains horizontal bands and remains unsuitable as a final result.
+  Comparing its 448 patch-edge pixels against the original BG gave 200 equal
+  pixels and a mean absolute RGB-channel sum error of 19.31; the original logo
+  may itself occupy some edge positions, so this is a diagnostic not a quality
+  target. Small-logo version and other languages remain unverified.
+
+## Adjusted native title logo probe
+
+- Rebuilt only the local resource generator, scaled concept sampling to 90%,
+  and shifted it down in the fixed title resource bounds. Ran the isolated
+  player for 2,000 frames with an explicit test save and GPU capture; splash
+  image is `out/title-screen-study/logo-concept-splash-adjusted.png`. The
+  runtime reported zero dispatch misses and interpreted instructions.
+- Observed the adjusted small logo in the English Options screen. Dark pixel
+  artifacts remain visible around it. The owner has not yet verified the
+  corrected placement; other languages and transition frames are not tested.
+
+## Native wordmark input check
+
+- Confirmed the locally supplied `title-wordmark.png` is a 1254×1254 RGBA
+  PNG with an alpha range of 0–255 and a nontransparent bounding box of
+  `(33,13)..(1213,1214)`. It is available for future native resource
+  preparation. This is only an input metadata check, not an actual logo
+  conversion, game build or visual comparison.
+
+## Native title probe fallback and reference audit
+
+- Extended the standalone GBARecomp preparation fixture with an unavailable
+  synthetic-asset case. It returns `Unchanged`, and the test verifies the
+  process image and identity remain the original: PASS. The synthetic-present
+  case still stages all 18 pointers and leaves the ROM file unchanged: PASS.
+  This fallback exists only in the isolated fixture, not the launcher/player.
+- Cross-referenced 29 possible aligned ROM tail pointer values against function
+  ranges in the partial rev0 decompilation: none of their source offsets are
+  mapped inside those known functions. They remain unclassified; decompilation
+  coverage is incomplete and literal pools/data and indirect accesses are not
+  excluded. This does not establish that the tail is safe.
+
+## Title wordmark palette inspection
+
+- Sampled near-opaque owner PNG pixels against English splash/menu captured
+  palettes, ignoring palette entry zero. This quantifies nearest source-color
+  distance; it does not evaluate composed pixels, palette animation, text, menu
+  colors or visual quality. It is not a game test or a completed conversion.
+
+## Native title probe: owner Options check
+
+- The owner manually opened Options in the isolated probe and supplied a
+  screenshot. It shows the small synthetic patch above the original Options
+  rows. This establishes visibility in English; it does not establish exact
+  transition behavior, visual quality, or the remaining language variants.
+
+## Native title probe: main menu
+
+- Started the isolated probe executable with `--no-launcher --window` and an
+  explicit separate test save. Pressing Return reached the main menu. The
+  synthetic 64×64 patch appeared above the game-rendered buttons and labels;
+  the splash also showed its larger synthetic patch. This is a visual check
+  of the English menu, not a frame-by-frame transition or full input test.
+- Repeated automated Down key presses did not visibly change selection, so
+  Options was not entered and remains untested. The cause was not established.
+  The isolated process was interrupted after Alt+F4 did not close it.
+
+## Isolated native game loading probe
+
+- Built a separate game executable from a probe entry and retained native
+  objects, then ran 2,000 frames with `--window`, explicit isolated save and
+  `--dump-png`. `out/title-screen-study/game-probe-2000.png` shows the white
+  synthetic splash resource and the original START prompt. Runtime audit:
+  `qa-stop`, zero dispatch misses and interpreted instructions.
+- A headless image capture failed because this build requires GPU rendering;
+  the GPU windowed capture succeeded. Menu/Options and language transitions
+  were not exercised. The original ROM checksum was rechecked after the run.
+- An earlier `--help` call unexpectedly launched the game with default save
+  settings; it was interrupted. The normal save's state for that short session
+  has not been verified. The bounded screenshot run used its own isolated save.
+
+## Native title runtime preparation probe
+
+- Built and ran `out/title-screen-study/native-runtime-probe.cpp` against the
+  pinned GBARecomp `mod_rom_data_internal::prepare` implementation with the
+  verified owner ROM. Synthetic uncompressed title resources and 18 language
+  pointers were staged in process memory, the effective SHA-1 changed as
+  expected, and the ROM file compared unchanged: PASS.
+- This executable is a standalone loading fixture, not a game build. It does
+  not run the guest loader, render frames, test transitions, or prove that the
+  candidate ROM tail is unused. It must not be used as evidence of gameplay.
+
+## Native title resource layout probe
+
+- An isolated Python probe constructed synthetic uncompressed 14×14 and 8×8
+  background resources in a temporary in-memory copy of the verified ROM and
+  redirected all 18 language-table pointers. Parsed headers, dimensions,
+  tile maps, lengths and data and rechecked the original file SHA-1: PASS.
+- The probe did not start the game or run the guest loader. It does not prove
+  the candidate storage is safe, that the palette is correct, or that title
+  rendering, transitions, gameplay or the native player build work.
+
+## Candidate tail reference audit
+
+- Scanned aligned 32-bit ROM values for apparent cartridge addresses into
+  offsets `0xfdd06c..0xfe1383`, including mirrors. Found 29 potential
+  references. Their ownership and interpretation are not known. This is a
+  conservative search, not proof of pointer reachability or unused storage.
+- The selected retained generated corpus had no textual match for the searched
+  address prefix. Computed and indirect accesses remain unresolved. No ROM,
+  game code, or save was modified in this investigation.
+
+## ROM-data loading test follow-up
+
+- Built and ran upstream `mod_rom_data_tests` using the pinned MSYS2 g++ and
+  existing recomp-mod-core libraries outside the sandbox: PASS. The same
+  compiler and executable exited without diagnostics inside the sandbox. The
+  upstream fixture covers staged image changes, error rollback, identity and
+  bounds; it does not exercise Sims title resources or visual transitions.
+
+## Title plan validation (2026-12-12)
+
+- Re-ran the local resource decoder against the owner ROM (SHA-1
+  `fb5662172fadebf4577f6f6f163741fc041c11e6`). Nine available reconstructed
+  background-layer captures matched with zero differing pixels.
+- Attempted to build GBARecomp's existing `mod_rom_data_tests` target. CMake
+  initiated reconfiguration after previously cleaned generated files were
+  detected and did not finish during this attempt; stopped it. A direct compiler
+  attempt also exited without a diagnostic and produced no executable. This
+  test has not passed and the title-specific injection remains unimplemented.
+
+## Native title candidate VRAM scan
+
+- Scanned visible 30×20 tilemaps in the Dutch splash, root-menu and Options
+  captures for collisions between other active backgrounds' tile data and the
+  proposed full-sized 8bpp replacement tile ranges. Zero collisions were found
+  in those snapshots. This does not cover offscreen content, sprites, palettes,
+  transitions, other languages or actual writes, and is not a gameplay test.
+
+## Title background concept (2026-12-12)
+
+- Counted corresponding RGB pixels in the six decoded language images. The
+  count establishes agreement across images, not whether pixels belong to
+  the logo or to the gradient. A generated clean-background concept was viewed;
+  its pixel fidelity and game loading behavior were not verified.
+
 ## Title-screen background (2026-12-10)
 
-- Removed the overlay compile definition and rebuilt the BIOS-free native game.
-- A headless capture at the title menu shows the original GBA logo and menu
-  without an extra host-drawn logo. This confirms overlay removal; it does not
-  test a replacement background.
-- The cover artwork contains its own title logo. Background-layer replacement
-  remains under investigation; all six ROM languages remain in the original
-  game presentation until that work is implemented and checked.
+- Owner's resized-window screenshot showed a large black play area and the
+  supplied logo in the wrong composition. The earlier 240×160 captures missed
+  this failure. Disabled `SIMS_TITLE_OVERLAY` in CMake and rebuilt the
+  BIOS-free native executable; this leaves the experimental host overlay out.
+- Headless captures of the rebuilt executable at both 240×160 and 720×480 show
+  the original GBA splash/background with no black overlay. This verifies the
+  capture path at those sizes; a live resized game window was not tested.
+- A proper logo replacement is not implemented yet; title background/layer
+  identification is the next development task.
+
+## Title logo rollback and evidence (2026-12-11)
+
+- Retained restored baseline PNG captures in
+  `out/title-screen-study/rollback-240` and `rollback-720` for tomorrow's
+  comparison. They show the original game-rendered logo and background; the
+  logo replacement itself remains unimplemented.
+- Earlier experimental host overlays were disabled because owner screenshots
+  showed incorrect composition. No new test or build was run in this
+  documentation-only pass; the successful BIOS-free build result is recorded
+  in the 2026-12-10 entry above.
+
+## Native title background layer capture (2026-12-12)
+
+- Ran the development build in TCP-controlled mode with a disposable save path.
+  Captured a French title splash, root menu and Options without altering the
+  owner's save or ROM.
+- Recorded live PPU registers, 96 KiB VRAM, 1 KiB palette and 1 KiB OAM for all
+  three states. A local decoder rendered the enabled text BG tilemaps/tiles;
+  the isolated logo/gradient layer matched the corresponding game screenshot.
+- Splash: logo/gradient on BG2, prompt on BG0. Root menu and Options:
+  logo/gradient on BG1, menu frames on BG2, dynamic text on BG0. This confirms
+  layer separation; it does not yet identify all compressed source resources
+  or verify all six language variants.
+- This was a live runtime capture and offline graphics decode, not a code/build
+  change. The TCP-controlled development process exited normally.
+- Repeated live captures in Dutch and other selected languages. French, Dutch,
+  English, German, Italian and Spanish logo/title variants were visually
+  observed across the captured title/root screens. Not every language was
+  captured at every menu state.
+- Source and ROM inspection: splash base resource `0x08FC7210` is 30×20; its
+  language table points to six 14×14-tile images. Root menu and Options share
+  base `0x08FA3CC0` and the same six 8×8-tile language images. Captured VRAM
+  maps and tile bytes match between root and Options, and both screens show the
+  original logo. The language image patches are opaque and include local
+  background pixels as well as the logo.
+- Enumerated flags, dimensions, codec and encoded lengths directly from the
+  local ROM. This is read-only analysis; no ROM bytes or game code were changed.
+- Implemented an ignored local codec-3 resource extractor for the two base
+  backgrounds and all twelve language images. Reconstructed base-plus-overlay
+  layers compare pixel-for-pixel with the captured runtime layers (0 differing
+  pixels across the available English, Dutch, French, German, Italian and
+  Spanish captures). The base resources contain flat fills under both logo
+  patches, so they cannot supply the obscured gradient pixels directly.
+- This validates the extractor and resource mapping only; no replacement
+  artwork, game build, ROM patch or gameplay change was made.
+- The development app exited through its TCP quit command. A unique isolated
+  save was used; no build, ROM edit, or code change was made.
 ## Launcher window corners (2026-12-09)
 
 - ROM-free launcher compiled and linked. Replaced only the executable in the

@@ -1,5 +1,12 @@
 # Known issues
 
+- Native title resource replacement is implemented for private local testing,
+  but has not passed the complete Play-flow and gameplay checks.
+  A distributable way to provide the two design inputs is still unresolved;
+  the original title is used when they are absent. Computed references to the
+  selected ROM storage range cannot yet be ruled out. The earlier host overlay
+  remains disabled.
+
 - The game window now uses a borderless presentation and a narrow top drag
   strip. Its runtime Esc menu is wired in existing code, but a physical-key
   test and owner visual acceptance are pending. Resize/fullscreen with the

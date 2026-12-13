@@ -12,6 +12,7 @@ rom.cfg
 *.srm
 *.state
 *.replay
+*.resource
 *.exe
 *.dll
 *.obj

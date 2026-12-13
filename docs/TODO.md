@@ -2,11 +2,17 @@
 
 ## Title-screen branding
 
-- Recheck the latest title backdrop in the native game and confirm it blends
-  cleanly around the new wordmark.
-- Check the title and translated START prompt in all six ROM languages.
-- Confirm START still opens the existing menu and that a clean checkout without
-  the private wordmark falls back to the original logo.
+- Audit possible computed references into ROM storage `0xfe2808`; a zero-filled
+  range and absence of aligned literal values do not prove it is never read.
+- Test the final cleaned-up resources through the actual launcher Play flow,
+  physical controller navigation, transitions and resized windows. Scripted
+  root-menu and Options captures passed for all six languages.
+- Expand gameplay validation beyond the new 2,399-frame branded boot-to-save
+  recording; old recordings reject the changed in-memory ROM identity.
+- Decide how the two private design inputs can be supplied in a distributable
+  bundle without including ROM-derived game assets. A clean bundle without
+  these inputs currently uses the original title.
+- Keep the current original-logo BIOS-free build as the known-good fallback.
 
 ## ROM-driven preparation
 

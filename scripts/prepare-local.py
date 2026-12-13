@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -104,12 +105,12 @@ def build_lock(path):
             msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def run(command, environment, log, *, building=False):
+def run(command, environment, log, *, building=False, cwd=None):
     log.write("\nCOMMAND " + subprocess.list2cmdline([str(x) for x in command]) + "\n")
     log.flush()
     with subprocess.Popen([str(x) for x in command], stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                          errors="replace", env=environment,
+                          errors="replace", env=environment, cwd=cwd,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
         for line in process.stdout:
             log.write(line)
@@ -121,6 +122,55 @@ def run(command, environment, log, *, building=False):
         status = process.wait()
     if status:
         raise RuntimeError(f"Local build failed (exit {status}); see {log.name}")
+
+
+def prepare_title(bundle, rom, folder, environment):
+    """Prepare private native title resources from this ROM and local artwork."""
+    art = bundle / "assets/img"
+    inputs = (art / "title_wordmark.png", art / "title-clean-background.png")
+    if not any(path.exists() for path in inputs):
+        return
+    if not all(path.is_file() for path in inputs):
+        raise ValueError("Both local title artwork files are required")
+    verify_rom(rom)
+    result = folder / "title-resources"
+    names = ("title-splash.resource", "title-menu.resource")
+    marker = result / "ready.json"
+    identity = [digest(path) for path in inputs]
+    if marker.is_file():
+        try:
+            state = json.loads(marker.read_text(encoding="utf-8"))
+            if state["inputs"] == identity and all(
+                    (result / name).is_file() and digest(result / name) == state["outputs"][name]
+                    for name in names):
+                return
+        except (OSError, KeyError, TypeError, ValueError):
+            pass
+    progress(-1, "Preparing title screen from your ROM")
+    work = folder / "title-work"
+    work.mkdir(parents=True, exist_ok=True)
+    source = bundle / "payload/project"
+    tools = bundle / "tools/bin"
+    shutil.copyfile(inputs[0], work / "wordmark.png")
+    shutil.copyfile(inputs[1], work / "clean-background.png")
+    with (folder / "title-preparation.log").open("w", encoding="utf-8") as log:
+        run([tools / "python3.14.exe", "-I", source / "scripts/extract-title-inputs.py", rom, work], environment, log)
+        encoder = work / "encode-title.exe"
+        run([tools / "g++.exe", "-std=c++20", "-O2", "--sysroot=" + str(bundle / "tools"),
+             "-I" + str(source / "external/recomp-ui/src/third_party"),
+             source / "scripts/encode-title-resources.cpp", "-o", encoder], environment, log)
+        run([encoder], environment, log, cwd=work)
+    if any((work / name).stat().st_size != expected for name, expected in zip(names, (12944, 4232))):
+        raise ValueError("Prepared title resources have incorrect sizes")
+    verify_rom(rom)
+    if identity != [digest(path) for path in inputs]:
+        raise ValueError("Title artwork changed during preparation")
+    result.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        temporary = result / (name + ".tmp")
+        shutil.copyfile(work / name, temporary)
+        temporary.replace(result / name)
+    atomic_json(marker, {"inputs": identity, "outputs": {name: digest(result / name) for name in names}})
 
 
 def write_runtime_config(build, rom, data):
@@ -148,20 +198,21 @@ def prepare(bundle, rom, data):
     folder.mkdir(parents=True, exist_ok=True)
     (data / "saves").mkdir(parents=True, exist_ok=True)
     with build_lock(folder / "build.lock"):
+        tools = bundle / "tools/bin"
+        environment = dict(os.environ)
+        environment["PATH"] = str(tools) + os.pathsep + os.environ.get("SystemRoot", r"C:\Windows") + r"\System32"
+        environment.pop("PYTHONHOME", None)
+        environment.pop("PYTHONPATH", None)
+        prepare_title(bundle, rom, folder, environment)
         exe = cached_player(folder, key)
         if exe:
             write_runtime_config(exe.parent, rom, data)
             progress(1, "Using your prepared native game")
             return exe
-        tools = bundle / "tools/bin"
         required = ("cmake.exe", "ninja.exe", "gcc.exe", "g++.exe", "python3.14.exe", "gba_recompile.exe")
         for name in required:
             if not (tools / name).is_file():
                 raise FileNotFoundError(f"Local build tools are missing: {name}")
-        environment = dict(os.environ)
-        environment["PATH"] = str(tools) + os.pathsep + os.environ.get("SystemRoot", r"C:\Windows") + r"\System32"
-        environment.pop("PYTHONHOME", None)
-        environment.pop("PYTHONPATH", None)
         source = bundle / "payload/project"
         build = folder / "build"
         memory = available_memory()

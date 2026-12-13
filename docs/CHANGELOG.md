@@ -1,11 +1,18 @@
 # Changelog
 
+## Unreleased — local title preparation
+
+- Added local extraction and generation of native title resources from the
+  supported ROM and private design inputs, with cache validation and fallback.
+  This remains under integration testing and is not a distributable release.
+- Included seven required, MIT-licensed recomp-ui build assets in isolated
+  source staging; original game assets remain excluded.
+
 ## Unreleased — 2026-12-10
 
-- Disabled the experimental after-frame logo overlay after it visibly layered
-  and flickered over the original title artwork.
-- Restored the original GBA title screen while investigating a proper
-  background-layer replacement that leaves the game's logo and menus intact.
+- Disabled the experimental host-drawn title logo after the owner's resized
+  window showed a large black play area. A source-level GBA background/logo
+  replacement remains under investigation.
 ## Unreleased — 2026-12-09
 
 - Rounded the custom Windows launcher's outer corners to match its glass

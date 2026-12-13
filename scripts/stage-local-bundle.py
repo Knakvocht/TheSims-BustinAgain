@@ -13,7 +13,15 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FORBIDDEN = {".gba", ".agb", ".bin", ".sav", ".exe", ".dll", ".replay", ".state", ".zip", ".png", ".tga", ".jpg"}
+FORBIDDEN = {".gba", ".agb", ".bin", ".sav", ".exe", ".dll", ".replay", ".state", ".resource", ".zip", ".png", ".tga", ".jpg"}
+# MIT-licensed recomp-ui interface assets referenced by its build rules.
+# This exact allowlist never includes game or owner-provided artwork.
+RECOMP_UI_BUILD_ASSETS = {
+    "assets/common/img/brand_mark.tga", "assets/common/img/flags.png",
+    "assets/common/img/verdict_ok.tga", "assets/common/img/verdict_warn.tga",
+    "assets/common/img/verdict_bad.tga", "assets/common/img/verdict_none.tga",
+    "assets/consoles/gba/img/pad_gba.tga",
+}
 
 
 def copy(source, destination):
@@ -52,7 +60,8 @@ def source_files(destination):
         repo = ROOT / "external" / name
         for relative in tracked(repo):
             source = repo / relative
-            if not source.is_file() or source.suffix.lower() in FORBIDDEN:
+            allowed_ui_asset = name == "recomp-ui" and relative.as_posix() in RECOMP_UI_BUILD_ASSETS
+            if not source.is_file() or (source.suffix.lower() in FORBIDDEN and not allowed_ui_asset):
                 continue
             copy(source, destination / "external" / name / relative)
     # Symbol names/addresses only; never original instruction or asset bytes.
@@ -70,7 +79,8 @@ def main():
     output = args.output.resolve()
     if not output.is_relative_to(ROOT / "out"):
         raise ValueError("Development bundles must stay below ignored out/")
-    private_names = ("boxart.tga", "brand_game.tga")
+    private_names = ("boxart.tga", "brand_game.tga", "title_wordmark.png", "title-clean-background.png",
+                     "title-splash.resource", "title-menu.resource")
     if not args.private_artwork and any((output / "assets/img" / name).exists() for name in private_names):
         raise ValueError("Output contains private artwork; explicitly use --private-artwork or a fresh output folder")
     tools = output / "tools"
@@ -92,6 +102,16 @@ def main():
     copy(ROOT / "external/gbarecomp/build-mingw/gba_recompile.exe", tools / "bin/gba_recompile.exe")
     copy(args.launcher, output / "TheSimsBustinAgainLauncher.exe")
     tree(ROOT / "build-bootstrap/assets", output / "assets", excluded=() if args.private_artwork else private_names)
+    if args.private_artwork:
+        # Stage only the owner's design inputs. Game-derived backgrounds and
+        # output resources are made locally from each player's verified ROM.
+        wordmark = ROOT / "assets/branding/title-wordmark.png"
+        background = ROOT / "out/title-screen-study/native-route/title-clean-background-concept.png"
+        if wordmark.exists() != background.exists():
+            raise ValueError("Both private title design inputs must be present")
+        if wordmark.is_file() and background.is_file():
+            copy(wordmark, output / "assets/img/title_wordmark.png")
+            copy(background, output / "assets/img/title-clean-background.png")
     for name in ("SDL2.dll", "libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll"):
         copy(args.toolchain / "bin" / name, output / name)
     fingerprint = hashlib.sha256()
