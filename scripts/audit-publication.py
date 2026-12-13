@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_ARTWORK = {
     'assets/branding/bustin-again.png': 'd1d07b5db05224cde61e2b34c454b812e9fb7a717d0c00c1e8d92377a73fffb8',
 }
-FORBIDDEN = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay',
+FORBIDDEN = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay', '.resource',
              '.exe', '.dll', '.obj', '.o', '.a', '.lib', '.pdb', '.png', '.jpg',
              '.jpeg', '.bmp', '.tga', '.ico', '.zip', '.7z', '.pem', '.key', '.pyc'}
 PRIVATE_ROOTS = {'rom', 'bios', 'out', 'userdata', 'generated', 'build', 'external'}

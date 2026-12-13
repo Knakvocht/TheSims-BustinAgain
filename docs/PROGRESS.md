@@ -400,8 +400,8 @@
 
 - Owner chose to keep only README.md at the repository root. Moved all other
   17 Markdown documents into docs/, retaining their content and history.
-- Updated README links and the decoder-config test reference; README links to
-  docs/AGENTS.md for future development sessions. No native source changed.
+- Updated README links and the decoder-config test reference. No native source
+  changed.
 
 ## 2026-12-09 — Player-facing README
 

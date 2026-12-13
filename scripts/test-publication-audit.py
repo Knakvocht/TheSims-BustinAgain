@@ -21,7 +21,8 @@ class PublicationTests(unittest.TestCase):
     def test_private_inputs_and_generated_paths(self):
         for path in ('ROM/game.gba', 'BIOS/firmware.BIN', 'out/source.cpp',
                      'userdata/config.ini', 'build-private/source.cpp',
-                     'src/recompiled_001.cpp', '.env.local', 'assets/cover.png'):
+                     'src/recompiled_001.cpp', '.env.local', 'assets/cover.png',
+                     'assets/title-splash.resource'):
             with self.subTest(path=path):
                 self.assertIsNotNone(audit.path_issue(path))
 

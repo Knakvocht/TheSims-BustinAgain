@@ -23,10 +23,12 @@ completed during playtesting. Current development builds include:
 - A custom Frutiger Aero launcher with ROM selection and settings.
 - Discord Rich Presence showing your in-game location and status.
 - Startup without a separate GBA BIOS file.
+- A custom Bustin' Again title screen, currently available in local test builds.
 
 **It is still a work in progress.** Moving between locations can be slow,
 and the full story, later missions, minigames and save/load behaviour still
-need broader testing.
+need broader testing. The new title screen has been checked in all six
+languages; packaging it for other players is still being worked on.
 
 ## How does playing work?
 
@@ -64,14 +66,11 @@ and [known issues](docs/KNOWN_ISSUES.md) for more detail.
 
 ## Credits and development
 
-Built with [GBARecomp](https://github.com/mstan/gbarecomp), with research help
-from [tsbodp](https://github.com/DaBrown95/tsbodp) and
-[BustinOutGBADecomp](https://github.com/SimsAdvanceRet/BustinOutGBADecomp).
+Built with [GBARecomp](https://github.com/mstan/gbarecomp).
 
 Want to explore the code? Start with the [Windows source setup](docs/SOURCE_SETUP.md).
 [Developer notes](docs/DEVELOPMENT_NOTES.md), [technical notes](docs/TECHNICAL.md) and
 [test results](docs/TESTING.md) cover the implementation and its current limits.
-Development agents should also read the [agent instructions](docs/AGENTS.md).
 
 This is an unofficial fan project, unaffiliated with Electronic Arts, Maxis,
 Griptonite Games or Nintendo. Game characters, branding and trademarks belong
