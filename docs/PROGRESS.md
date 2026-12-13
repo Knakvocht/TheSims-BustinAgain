@@ -1,5 +1,18 @@
 # Progress
 
+## Project storage cleanup
+
+- Removed two disposable release test bundles and retained their 48 recording
+  and save sidecars under `out/release-test-recordings`, verified by SHA-256.
+  Deleted release packaging copies only after verifying all 63 source archives
+  against the retained release ZIP, preserving 26 build logs and checking the
+  original title artwork remains available. Removed compiler intermediates
+  from three older replay test copies while retaining and hashing their players.
+- The active `out/local-recomp-dev` installation and its preparation caches,
+  the BIOS-free reference build, ROM, BIOS, saves, release ZIPs and recordings
+  remain. Project size after cleanup was about 8.62 GB (8.03 GiB), measured
+  without following directory junctions.
+
 ## First public alpha
 
 - Published [v0.1.0-alpha.1](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.1)
