@@ -1,5 +1,17 @@
 # Progress
 
+## First public alpha
+
+- Published [v0.1.0-alpha.1](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.1)
+  as a pre-release with the Windows launcher, separate toolchain sources and
+  SHA-256 checksums. GitHub's uploaded asset digests matched the local files.
+  The package includes the approved title design inputs; it contains no ROM,
+  BIOS, save or prepared game executable.
+- The alpha was tested on the development machine, including preparation from
+  a separately extracted ZIP and the new title screen. A clean Windows machine,
+  the full game, later missions and physical controller operation with the
+  release package remain to be tested. Use a short extraction path.
+
 ## First alpha release preparation
 
 - Assembled a ROM-free Windows launcher candidate from a clean copy of the
@@ -28,7 +40,7 @@
   runtime integration under development accepts the exact supported ROM and
   optionally loads two private, locally staged native title resources. The
   original ROM file is not modified; missing resources fall back to the
-  original title. This is not yet a reproducible public installation path.
+  original title. The public alpha now supplies the required design inputs.
 - The first storage candidate intersected the startup EWRAM image and caused
   54 unmapped audio reads. The current candidate at `0xfe2808` is outside
   that copy; an aligned ROM-word scan finds no values into its full range.
@@ -47,9 +59,10 @@
   small logo and translated text in the root menu and Options in all six
   languages. The original 1,326-frame replay matches with title resources absent;
   it rejects the branded copy because the patched in-memory ROM hash differs.
-- Owner art and game-derived resources stay private and are not committed. A
-  distributable bundle still needs an authorized way to provide the two design
-  inputs; without them the original title is used. Full launcher Play-to-game
+- Owner art and game-derived resources are not committed. The public alpha
+  includes the authorized owner design inputs; locally generated game-derived
+  resources stay private. Without the inputs the original title is used.
+  Full launcher Play-to-game
   interaction, physical controller testing, resized windows and comprehensive
   gameplay remain outstanding. A copied save loaded successfully, and one
   gameplay screenshot was pixel-identical with and without the new title
