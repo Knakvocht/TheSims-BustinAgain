@@ -1,5 +1,27 @@
 # Progress
 
+## First alpha release preparation
+
+- Assembled a ROM-free Windows launcher candidate from a clean copy of the
+  committed project and pinned dependencies. The owner authorized shipping
+  the supplied wordmark and cover together with the generated background
+  design. Game title resources are generated locally from the player's ROM.
+- A packaged launcher prepared a player from the supported ROM, and its
+  2,001-frame windowed startup showed the custom splash with zero unmapped or
+  unhandled IO accesses and no interpreted instructions or dispatch misses.
+  A deeply nested test directory caused an archive-tool path error; a shorter
+  location succeeded. A separate clean-machine test remains outstanding.
+- The package inventory identifies the shipped MSYS2 component versions and
+  their upstream source packages; the matching source archives and toml++
+  source are supplied separately. Release archives exclude userdata, ROM,
+  BIOS and generated game binaries. The player archive passed ZIP integrity,
+  forbidden-path and sampled ROM-byte checks. These are not a complete rights
+  audit or proof of full gameplay compatibility.
+- Extracted the actual player ZIP to a separate directory and prepared the game
+  through the packaged launcher. A 2,001-frame windowed startup showed the
+  supplied logo, matched the approved splash-resource hash, and reported zero
+  unmapped/IO accesses, misses and interpreted instructions.
+
 ## Native title integration: local work in progress
 
 - The owner approved the cleaned-up title appearance for integration. The

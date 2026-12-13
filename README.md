@@ -23,12 +23,12 @@ completed during playtesting. Current development builds include:
 - A custom Frutiger Aero launcher with ROM selection and settings.
 - Discord Rich Presence showing your in-game location and status.
 - Startup without a separate GBA BIOS file.
-- A custom Bustin' Again title screen, currently available in local test builds.
+- A custom Bustin' Again title screen in the launcher-prepared game.
 
 **It is still a work in progress.** Moving between locations can be slow,
 and the full story, later missions, minigames and save/load behaviour still
 need broader testing. The new title screen has been checked in all six
-languages; packaging it for other players is still being worked on.
+languages.
 
 ## How does playing work?
 
@@ -45,14 +45,15 @@ Development currently uses the multilingual USA/Europe GBA version, which
 includes English, French, German, Spanish, Italian and Dutch. Other ROM
 versions are not currently supported.
 
-## Can I download it yet?
+## Download the early test release
 
-**There is no ready-to-play public release yet.** This repository currently
-shares the source code and development progress. The preparation flow above
-is working locally, but packaging and testing on a fresh Windows setup are
-still needed before a public download.
+Get the Windows x64 package from [Releases](https://github.com/Knakvocht/TheSims-BustinAgain/releases).
+Extract it to a short folder path such as `C:\Games\BustinAgain`, open the
+launcher and select your own supported ROM. The first preparation can take a
+few minutes. The download includes the new title artwork, but no ROM or BIOS.
 
-You will need your own game ROM. ROMs and BIOS files are not provided here.
+This is an early test version: a clean Windows installation and the complete
+game have not yet been tested. Please keep a backup of your saves.
 
 ## What's next?
 

@@ -84,5 +84,12 @@ project presentation artwork. No ownership of the depicted game characters,
 branding or trademarks is claimed; no reuse license for this image is granted
 by the project's code/dependency notices.
 
+For the first alpha launcher package, the owner also requested inclusion of the
+supplied title wordmark and the generated background design. These design
+inputs are not source-game graphics or a ROM; rights to the underlying game
+branding and trademarks remain with their respective owners. Exact versions,
+license identifiers and corresponding source links for the packaged MSYS2
+tools are listed in the package's `TOOLCHAIN-SOURCES.json`.
+
 This repository does not redistribute the supplied ROM, a GBA BIOS, extracted
 gameplay assets or generated ROM-derived source.

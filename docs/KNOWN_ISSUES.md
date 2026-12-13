@@ -1,11 +1,14 @@
 # Known issues
 
-- Native title resource replacement is implemented for private local testing,
-  but has not passed the complete Play-flow and gameplay checks.
-  A distributable way to provide the two design inputs is still unresolved;
-  the original title is used when they are absent. Computed references to the
-  selected ROM storage range cannot yet be ruled out. The earlier host overlay
-  remains disabled.
+- Native title resource replacement has been tested through scripted menu and
+  initial gameplay paths, but not through complete gameplay. A local ROM and
+  the two included design inputs are needed to prepare the new logo; without
+  the inputs the original title is used. Computed references to the selected
+  ROM storage range cannot yet be ruled out. The earlier overlay is disabled.
+
+- The alpha's build tools can fail when the installation directory is deeply
+  nested. Extract to a short path such as `C:\Games\BustinAgain`. The package
+  has not been tested on a clean Windows installation.
 
 - The game window now uses a borderless presentation and a narrow top drag
   strip. Its runtime Esc menu is wired in existing code, but a physical-key

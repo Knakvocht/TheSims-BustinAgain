@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-alpha.1
+
+- Prepared the first Windows x64 alpha package with the launcher, local ROM
+  preparation and owner-supplied title design inputs. The ROM and BIOS are
+  not distributed. Includes corresponding toolchain source archives separately.
+
 ## Unreleased — local title preparation
 
 - Added local extraction and generation of native title resources from the
