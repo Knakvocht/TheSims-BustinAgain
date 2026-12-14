@@ -49,13 +49,15 @@ versions are not currently supported.
 
 ## Download the early test release
 
-Get the Windows x64 package from [v0.1.0-alpha.2](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.2).
-Extract it to a short folder path such as `C:\Games\BustinAgain`, open the
-launcher and select your own supported ROM. The first preparation can take a
-few minutes. The download includes the new title artwork, but no ROM or BIOS.
+Get the downloads and SHA-256 checksums from the [v0.1.0-alpha.3 pre-release](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.3).
 
-This is an early test version: the complete game and a clean Windows
-installation have not yet been tested. Please keep a backup of your saves.
+- [Linux x86_64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.1.0-alpha.3/TheSimsBustinAgain-v0.1.0-alpha.3-Linux-x86_64.tar.gz). Extract the archive and run `./TheSimsBustinAgainLauncher`. The launcher includes its compiler, build tools, Python and development libraries. You do not need to install them separately. Tested on Linux Mint 22.3.
+- [Windows x64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.1.0-alpha.3/TheSimsBustinAgain-v0.1.0-alpha.2-Windows-x64.zip). This is the original alpha.2 ZIP. Extract it to a short path such as `C:\Games\BustinAgain` and open the launcher.
+
+Select your own supported ROM in the launcher. The first preparation can take a
+few minutes. Both downloads include the title artwork and require no BIOS image.
+
+This is an early test release. Please keep a backup of your saves.
 
 ## What's next?
 
