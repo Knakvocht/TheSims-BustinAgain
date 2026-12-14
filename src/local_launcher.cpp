@@ -4,7 +4,14 @@
 #include "discord_presence.h"
 #include "local_settings.h"
 #include <SDL.h>
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <unistd.h>
+#include <sys/wait.h>
+#include <spawn.h>
+extern char** environ;
+#endif
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -14,6 +21,7 @@
 namespace fs=std::filesystem;
 static fs::path bundle, data;
 
+#ifdef _WIN32
 static std::wstring wide(const std::string& value) {
     int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,value.data(),int(value.size()),nullptr,0);
     if(!n && !value.empty()) throw std::runtime_error("Invalid UTF-8 path");
@@ -90,6 +98,46 @@ static int prepare(const char* rom,char* exe,size_t exe_cap,char* error,size_t e
         std::snprintf(error,error_cap,"%s",failure.what());return 0;
     }
 }
+#else
+static fs::path wide(const std::string& value) { return fs::path(value); }
+
+static int prepare(const char* rom,char* exe,size_t exe_cap,char* error,size_t error_cap,
+                   RecompLauncherCPrepareProgressFn progress,void* context) {
+    int fd[2];
+    if(pipe(fd)!=0) return 0;
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_adddup2(&actions,fd[1],STDOUT_FILENO);
+    posix_spawn_file_actions_adddup2(&actions,fd[1],STDERR_FILENO);
+    posix_spawn_file_actions_addclose(&actions,fd[0]);
+    posix_spawn_file_actions_addclose(&actions,fd[1]);
+    std::string script=(bundle/"scripts/launch-linux.sh").string(), mode="--build-only";
+    char* args[]={script.data(),mode.data(),const_cast<char*>(rom),nullptr};
+    pid_t pid;
+    int rc=posix_spawn(&pid,script.c_str(),&actions,nullptr,args,environ);
+    posix_spawn_file_actions_destroy(&actions);
+    close(fd[1]);
+    if(rc) {close(fd[0]); std::snprintf(error,error_cap,"Cannot start preparation"); return 0;}
+    FILE* stream=fdopen(fd[0],"r");
+    std::string ready,last;
+    char line[8192];
+    while(std::fgets(line,sizeof line,stream)) {
+        last=line;
+        last.erase(last.find_last_not_of("\r\n")+1);
+        unsigned done,total;
+        if(last.starts_with("ready\t")) ready=last.substr(6);
+        else if(progress && std::sscanf(line,"[%u/%u]",&done,&total)==2 && total)
+            progress(context,float(done)/total,"Building native game");
+    }
+    fclose(stream);
+    int status;
+    while(waitpid(pid,&status,0)<0) {if(errno!=EINTR)return 0;}
+    if(status || !fs::is_regular_file(ready) || ready.size()>=exe_cap) {
+        std::snprintf(error,error_cap,"Preparation failed: %s",last.c_str());return 0;
+    }
+    std::snprintf(exe,exe_cap,"%s",ready.c_str());return 1;
+}
+#endif
 int main(int argc,char** argv) {
     try {
         char* base=SDL_GetBasePath();
@@ -128,6 +176,7 @@ int main(int argc,char** argv) {
         if(result!=RECOMP_LAUNCHER_RESULT_RELAUNCH || !recomp_launcher_relaunch_exe(exe,sizeof exe))
             throw std::runtime_error("Launcher did not produce a prepared native game");
         const fs::path player(wide(exe));
+        #ifdef _WIN32
         SetEnvironmentVariableW(L"SIMS_DATA_DIRECTORY",data.c_str());
         const auto art = bundle / L"assets" / L"img";
         const auto title_resources = player.parent_path().parent_path() / L"title-resources";
@@ -137,8 +186,19 @@ int main(int argc,char** argv) {
             throw std::runtime_error("Cannot configure local title resources");
         auto process=start({player.wstring(),L"--config",(player.parent_path()/L"game.toml").wstring(),L"--no-launcher"});
         CloseHandle(process.hThread);CloseHandle(process.hProcess);return 0;
+        #else
+        const auto titles=player.parent_path()/"title-resources";
+        if(setenv("SIMS_TITLE_RESOURCE_DIR",titles.c_str(),1) || setenv("SIMS_DATA_DIRECTORY",data.c_str(),1))
+            throw std::runtime_error("Cannot configure player paths");
+        execl(player.c_str(),player.c_str(),"--config",(player.parent_path()/"game.toml").c_str(),"--no-launcher",nullptr);
+        throw std::runtime_error("Cannot start prepared game");
+        #endif
     } catch(const std::exception& error) {
+        #ifdef _WIN32
         MessageBoxW(nullptr,wide(error.what()).c_str(),L"The Sims Bustin' Again",MB_OK|MB_ICONERROR);
+        #else
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"The Sims Bustin' Again",error.what(),nullptr);
+        #endif
         return 1;
     }
 }

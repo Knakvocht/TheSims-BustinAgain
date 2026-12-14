@@ -205,9 +205,11 @@ static void draw(SDL_Renderer* renderer, const gbarecomp::PresentationLayout& la
         state.start_prompt_visible = false;
         state.title_ui_visible = false;
     }
-    const bool title = base_width == 240 && base_height == 160 &&
-        state.title_ui_visible &&
-        state.original_title_visible &&
+    // The title state comes from game memory and is platform independent.
+    // Framebuffer readback can fail on SDL renderers that cannot read pixels
+    // from the active target (notably some Linux GPU backends), so it must not
+    // gate the replacement artwork. Keep pixel probing for prompt/menu layout.
+    const bool title = base_width == 240 && base_height == 160 && title_scene &&
         layout.width >= 240 && layout.height >= 160;
     if (!title) {
         if (state.title_active && state.backdrop) {
