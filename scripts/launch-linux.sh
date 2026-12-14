@@ -3,7 +3,33 @@ set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 expected_sha1='fb5662172fadebf4577f6f6f163741fc041c11e6'
+toolchain="$project_root/toolchain"
+build_options=()
+if [[ -d "$toolchain" ]]; then
+    export PATH="$toolchain/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="$toolchain/runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export PYTHONHOME="$toolchain/usr"
+    # Search the packaged development headers and libraries exclusively.
+    build_options=(
+        "-DCMAKE_SYSROOT=$toolchain"
+        "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY"
+        "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
+        "-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY"
+        "-DCMAKE_C_COMPILER=$toolchain/usr/bin/gcc"
+        "-DCMAKE_CXX_COMPILER=$toolchain/usr/bin/g++"
+        "-DCMAKE_MAKE_PROGRAM=$toolchain/usr/bin/ninja"
+        "-DPython3_EXECUTABLE=$toolchain/usr/bin/python3"
+        "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON"
+        "-DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON"
+        "-DGBARECOMP_COMPILER_CACHE=OFF"
+        "-DCMAKE_C_FLAGS=-B$toolchain/usr/bin/"
+        "-DCMAKE_CXX_FLAGS=-B$toolchain/usr/bin/"
+    )
+fi
 if [[ "${1:-}" != --build-only ]]; then
+    if [[ -x "$project_root/TheSimsBustinAgainLauncher" ]]; then
+        exec "$project_root/TheSimsBustinAgainLauncher" "$@"
+    fi
     exec "$project_root/build-bootstrap-linux/TheSimsBustinAgainLauncher" "$@"
 fi
 rom_path="${2:?Select a ROM in the launcher or pass its path after --build-only}"
@@ -35,13 +61,18 @@ if [[ ! -s "$title_dir/title-splash.resource" || ! -s "$title_dir/title-menu.res
     python3 "$project_root/scripts/extract-title-inputs.py" "$rom_path" "$work"
     cp "$art/title-wordmark.png" "$work/wordmark.png"
     cp "$art/title-clean-background.png" "$work/clean-background.png"
-    g++ -std=c++20 -O2 -I"$project_root/external/recomp-ui/src/third_party" "$project_root/scripts/encode-title-resources.cpp" -o "$work/encoder"
+    compiler_options=()
+    if [[ -d "$toolchain" ]]; then
+        compiler_options=("--sysroot=$toolchain" "-B$toolchain/usr/bin/")
+    fi
+    g++ "${compiler_options[@]}" -std=c++20 -O2 -I"$project_root/external/recomp-ui/src/third_party" "$project_root/scripts/encode-title-resources.cpp" -o "$work/encoder"
     (cd "$work" && ./encoder)
     mv "$work/"*.resource "$title_dir/"
     printf '%s' "$signature" > "$title_dir/inputs"
 fi
 if ! grep -Fxq -- "GBARECOMP_ROM:FILEPATH=$rom_path" "$build_dir/CMakeCache.txt" 2>/dev/null; then
 cmake -S "$project_root" -B "$build_dir" -G Ninja \
+  "${build_options[@]}" \
   -DCMAKE_BUILD_TYPE=Release \
   -DGBARECOMP_ROM="$rom_path" \
   -DGBARECOMP_RECOMPILER="$recompiler" \
