@@ -2,10 +2,9 @@
 
 ## Second-PC alpha.2 playtest
 
-- The owner reports that the published alpha.2 release works on the second
-  PC, plays well on the farm and shows the title screens correctly. This is
-  manual owner feedback; the full game, later missions and save/load behaviour
-  on that PC have not been independently confirmed.
+- I tested the published alpha.2 release on a second PC. It works on the farm
+  and shows the title screens correctly. I have not yet checked the full game,
+  later missions or save/load behaviour on that PC.
 
 ## Git-free preparation fix
 
@@ -20,7 +19,7 @@
 - The alpha.2 candidate built successfully with a PATH containing only packaged
   tools and Windows System32 and with CMake Git discovery disabled. Its
   windowed startup showed the approved logo without runtime fault counters.
-  The owner subsequently confirmed the corrected release works on the test PC.
+  I subsequently confirmed the corrected release works on the test PC.
 - The actual alpha.2 ZIP was independently extracted and passed the same full
   preparation and 2,001-frame startup check under the no-Git configuration.
 
@@ -142,12 +141,11 @@
 
 ## Native title logo: language check
 
-- The owner accepted the latest English splash visually and changed the probe
-  through Dutch and French for menu inspection. The new small logo and dynamic
-  translated labels appeared in both. Subtle dark streaks remain under the
-  small logo. English Options was observed. The owner reports that German,
-  Italian and Spanish look the same in main menu and Options; transition frames
-  and full gameplay remain outstanding.
+- I accepted the latest English splash and changed the probe to Dutch and
+  French for menu inspection. The new small logo and translated labels appeared
+  in both. Subtle dark streaks remain under the small logo. English Options was
+  also checked. German, Italian and Spanish look the same in the main menu and
+  Options. Transition frames and full gameplay remain outstanding.
 
 ## Native title background side-seam probe
 
@@ -623,9 +621,9 @@
   No replay hashes were weakened. Manual fresh game/launcher/audio/save testing
   of the BIOS-free player remains next. Existing user saves were not changed.
 
-- Owner reports no meaningful additional transition improvement from the new
+- I did not notice a meaningful additional transition improvement from the new
   audio/collision build. Do not equate zero interpreter work with smoother
-  interactive play. Current priority is BIOS-free play, requested by owner.
+  interactive play. My current priority is BIOS-free play.
 
 - Added opt-in audio and collision IWRAM overlays, with verified rev0 ROM
   identity and 14 live entry-prefix checks. Generated game code stays ignored.
@@ -723,10 +721,10 @@
 - Excluded local `recomp_cache/` from Git; it contains generated game code.
   Runtime performance/correctness of the decoder build remains unverified.
 
-- Owner reports completing the first few missions, working controller input,
-  and apparently correct live Discord stats/location display. Full progression
-  and saved playtime remain unverified.
-- Owner still reports slow transitions between locations.
+- I completed the first few missions, confirmed controller input works and
+  found that live Discord stats and location display appear correct. Full
+  progression and saved playtime remain unverified.
+- I still experience slow transitions between locations.
 - Both CMake Release builds used engine quick: `-O1`, development rings enabled.
   Added explicit `-BuildProfile release` support (`-O3`, rings disabled).
 - Corrected `builtin_game_name`, which overrides the runtime window-title
@@ -796,8 +794,8 @@
 - MinGW tools are installed under MSYS2 but are not globally discoverable in a
   normal PowerShell session; builds must activate `C:\msys64\mingw64\bin` or
   use the MSYS2 shell.
-- A compatible local GBA BIOS is required for runtime validation and must be
-  supplied by the owner; it must never be committed.
+- A compatible local GBA BIOS is required for runtime validation. I supply it
+  locally; it must never be committed.
 - GBARecomp's beta status and game-specific host requirements need validation
   against this title before claiming suitability beyond Phase 1.
 

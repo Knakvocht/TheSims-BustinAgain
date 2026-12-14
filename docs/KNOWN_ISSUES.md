@@ -50,7 +50,7 @@
   The ordinary doorway segment-2 replay passes; do not generalize its result
   to every cross-build recording or full game compatibility.
 
-- Owner reports the latest audio/collision candidate still does not noticeably
+- I found that the latest audio/collision candidate does not noticeably
   improve location transitions. The previous doorway CSV comparison applies
   to baseline versus decoder only; it does not qualify this newer change.
 
@@ -81,7 +81,7 @@
   replay evidence, but listening, controller, Discord, saves and live doorway
   measurements still need manual qualification on this new executable.
 
-- The native host boots and early missions have been completed by the owner;
+- The native host boots, and I have completed the early missions;
   full gameplay parity and complete progression are not yet validated.
 - MinGW/CMake/Ninja are available through MSYS2, but are not globally exposed
   in ordinary PowerShell sessions yet.

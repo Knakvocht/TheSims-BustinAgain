@@ -17,9 +17,9 @@ original game code into a native PC application.
 ## How far along is it?
 
 The game is running in development, and the first few missions have been
-completed during playtesting. The alpha.2 release has also been tried on a
-second PC: the owner reports that the title screens look good and the game
-plays well on the farm. Current development builds include:
+completed during playtesting. I also tested the alpha.2 release on a second PC.
+The title screens look good and the game plays well on the farm. Current
+development builds include:
 
 - Xbox controller support, including the analogue stick.
 - A custom Frutiger Aero launcher with ROM selection and settings.
@@ -79,7 +79,7 @@ Want to explore the code? Start with the [Windows source setup](docs/SOURCE_SETU
 
 This is an unofficial fan project, unaffiliated with Electronic Arts, Maxis,
 Griptonite Games or Nintendo. Game characters, branding and trademarks belong
-to their respective owners. The project cover was supplied by the owner.
+to their respective owners. I supplied the project cover.
 
 No general reuse license has been selected for the project's own code or cover.
 Third-party components retain their own licenses; see
