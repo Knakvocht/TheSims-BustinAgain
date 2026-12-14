@@ -64,3 +64,31 @@ stay outside the archive.
 For public distribution, use the bundle's `toolchain/package-versions.tsv` to
 identify the exact corresponding source package versions. The published
 alpha.3 release includes a separate source archive for its bundled toolchain.
+
+## GitHub Actions release build (planned)
+
+The intended workflow runs on an Ubuntu 24.04 x86_64 runner when a GitHub
+release is published. It should prepare the pinned dependencies and symbol map,
+apply the reviewed patches, build the host recompiler and ROM-free launcher,
+then run `scripts/package-linux.py`. The workflow should calculate or verify
+the SHA-256 checksum and attach the Linux archive and checksum to that release
+with `GITHUB_TOKEN` and `contents: write` permission. It must leave the Windows
+ZIP untouched.
+
+The package build does not need a ROM or a generated game executable. It does
+need the build inputs used by the launcher and packager. In particular,
+`assets/branding/title-wordmark.png` and
+`assets/branding/title-clean-background.png` are ignored local files and are
+not available to a clean GitHub Actions checkout. The source instructions
+identify the existing Windows alpha.2 ZIP as their source under
+`TheSimsBustinAgain/assets/img/` (the wordmark uses an underscore there). The
+workflow should retrieve that already-published asset, extract or convert the
+exact inputs, and verify that both expected PNGs are present before packaging.
+If the exact inputs are not in the ZIP, provide them through another
+authorized, versioned artifact source. Do not silently substitute different
+title artwork or modify the Windows ZIP.
+
+The runner's GCC, CMake, Python and Ubuntu package versions must also match the
+assumptions in `scripts/stage-linux-toolchain.py`. The current alpha.3
+toolchain-source archive is a separate release asset; decide whether future
+automated releases should regenerate that archive as well.

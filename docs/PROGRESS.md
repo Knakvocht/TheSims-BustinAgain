@@ -1,5 +1,19 @@
 # Progress
 
+## Linux release automation planning (2026-12-15)
+
+- Recorded the proposed GitHub Actions flow in `docs/LINUX_SETUP.md`: build
+  the Linux bundle on Ubuntu 24.04 when a release is published, generate its
+  SHA-256 checksum and attach both assets without replacing the Windows ZIP.
+- The workflow is not implemented yet. The Linux packager requires two
+  ignored title-art inputs that a clean Actions runner cannot access:
+  `assets/branding/title-wordmark.png` and
+  `assets/branding/title-clean-background.png`. Choose an authorized source
+  for those files before enabling automated release builds.
+- Confirm the runner's compiler/tool versions against
+  `scripts/stage-linux-toolchain.py` and decide whether the separate Linux
+  toolchain-source archive should also be regenerated for each release.
+
 ## Second-PC alpha.2 playtest
 
 - I tested the published alpha.2 release on a second PC. It works on the farm
