@@ -4,7 +4,7 @@
   <img src="assets/branding/bustin-again.png" alt="The Sims: Bustin' Again project cover" width="420">
 </p>
 
-**A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows PCs.**
+**A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows and Linux.**
 
 Return to SimValley, meet its residents, take on odd jobs and work your way
 from the farm to a place of your own. Bustin' Again aims to preserve the
@@ -12,7 +12,7 @@ original gameplay, graphics, dialogue and music while making the game more
 comfortable to play on a modern PC.
 
 The project uses [GBARecomp](https://github.com/mstan/gbarecomp) to turn the
-original game code into a native PC application.
+original game code into a native desktop application.
 
 ## How far along is it?
 
@@ -73,7 +73,8 @@ and [known issues](docs/KNOWN_ISSUES.md) for more detail.
 
 Built with [GBARecomp](https://github.com/mstan/gbarecomp).
 
-Want to explore the code? Start with the [Windows source setup](docs/SOURCE_SETUP.md).
+Want to explore the code? Start with the [Windows source setup](docs/SOURCE_SETUP.md)
+or the [Linux setup](docs/LINUX_SETUP.md).
 [Developer notes](docs/DEVELOPMENT_NOTES.md), [technical notes](docs/TECHNICAL.md) and
 [test results](docs/TESTING.md) cover the implementation and its current limits.
 
