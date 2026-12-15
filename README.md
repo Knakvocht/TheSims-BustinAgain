@@ -14,6 +14,15 @@ comfortable to play on a modern PC.
 The project uses [GBARecomp](https://github.com/mstan/gbarecomp) to turn the
 original game code into a native desktop application.
 
+## Screenshots
+
+| Frutiger Aero launcher | Bustin' Again title screen |
+| --- | --- |
+| ![Frutiger Aero launcher](docs/screenshots/launcher.png) | ![Bustin' Again title screen](docs/screenshots/title-screen.png) |
+
+The launcher lets you select your own ROM. The title screen is prepared locally
+from the supported ROM and the project artwork.
+
 ## How far along is it?
 
 The game is running in development, and the first few missions have been

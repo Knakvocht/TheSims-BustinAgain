@@ -1,5 +1,11 @@
 # Source publication — 2026-12-09
 
+The README gallery contains a cropped launcher screenshot and a title-screen
+capture. Only their exact SHA-256 hashes at `docs/screenshots/launcher.png` and
+`docs/screenshots/title-screen.png` are exempted by the publication audit.
+The title capture contains game-rendered imagery. Confirm permission for its
+public display if required before publishing; the audit does not establish rights.
+
 The source repository can be prepared as an explicitly experimental development
 project before full gameplay parity. A source publication and a downloadable
 native player are different deliverables. The owner explicitly authorized

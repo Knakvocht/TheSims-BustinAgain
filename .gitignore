@@ -22,6 +22,8 @@ rom.cfg
 *.pdb
 *.png
 !assets/branding/bustin-again.png
+!docs/screenshots/launcher.png
+!docs/screenshots/title-screen.png
 *.jpg
 *.jpeg
 *.bmp
