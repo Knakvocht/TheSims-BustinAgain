@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an improvement to the project.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Do not attach ROMs, BIOS files or private saves.
+  - type: input
+    id: summary
+    attributes:
+      label: Suggested feature
+      placeholder: A short description
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Launcher
+        - Gameplay
+        - Controls or accessibility
+        - Audio or graphics
+        - Platform support
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why would this help?
+      description: Describe the problem or use case.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How would you like it to work?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional examples or screenshots with private information removed.
