@@ -13,8 +13,9 @@ The owner also reports successful play through to the biker.
    extend strict static replay coverage. Location transition performance
    remains open for later work.
 3. **Distribution** — Validate a clean Windows installation and additional
-   Linux environments. Automate Linux release packaging once its inputs and
-   toolchain versions are reproducible.
+   Linux environments. Implement Linux Discord Rich Presence and verify it
+   with the desktop client. Automate Linux release packaging once its inputs
+   and toolchain versions are reproducible.
 4. **RecompLauncher** — Validate the portable manifest and controller-first
    launch flow after gameplay stabilizes. Define achievements from confirmed
    progression events and verify unlocks before submitting a list.

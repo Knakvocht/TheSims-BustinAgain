@@ -1,5 +1,13 @@
 # Discord Rich Presence
 
+## Platform status
+
+Rich Presence is implemented for Windows. On Linux the current bridge has no
+IPC transport, so Discord presence does not work in the alpha.3 release.
+The planned work is to add Unix-domain socket support, reconnect handling
+and tests for activity updates on Linux. Verify against the Discord desktop
+client before marking Linux support complete.
+
 The native Windows host has a non-blocking Rich Presence bridge. The supplied
 Discord Application ID is compiled into the executable, so launching the game
 directly still enables Rich Presence. The environment variable can override it

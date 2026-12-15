@@ -24,6 +24,10 @@
 
 ## Distribution and launcher
 
+- Implement Discord Rich Presence on Linux using Discord IPC Unix-domain
+  sockets. Test connection, reconnect and location/Simoleons updates with the
+  Linux desktop client. Linux alpha.3 does not provide presence yet.
+
 - Test a clean Windows installation without developer tools and additional
   Linux environments. Check narrow windows, DPI and monitor arrangements.
 - Verify approved design inputs in each release. Source checkouts require

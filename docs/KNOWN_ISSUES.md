@@ -2,6 +2,9 @@
 
 ## Current release limitations
 
+- Discord Rich Presence does not work on Linux alpha.3. The current IPC bridge
+  uses Windows named pipes. Linux socket support is planned.
+
 - Full story and minigame coverage remain unverified. The owner reports
   successful play through to the biker and basic save/load on a second PC.
 - Location transitions can still be slow. Measurements for the Biker Bar route

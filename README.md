@@ -33,7 +33,8 @@ development builds include:
 
 - Xbox controller support, including the analogue stick.
 - A custom Frutiger Aero launcher with ROM selection and settings.
-- Discord Rich Presence showing your in-game location and status.
+- Discord Rich Presence showing your in-game location and status on Windows.
+  Linux support is planned.
 - Startup without a separate GBA BIOS file.
 - A custom Bustin' Again title screen in the launcher-prepared game.
 
