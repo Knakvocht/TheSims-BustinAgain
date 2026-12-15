@@ -1,12 +1,22 @@
 # Launcher
 
+## Current release flow
+
+Windows alpha.2 and Linux alpha.3 provide a portable launcher. Select the
+supported ROM with Load ROM, then press Play to prepare the native game locally.
+Later launches reuse the prepared cache. No BIOS is required. See the README
+for downloads and [LINUX_SETUP.md](LINUX_SETUP.md) for Linux setup.
+The owner has reviewed the Frutiger Aero design and confirmed Xbox input in
+early gameplay. Alternate DPI and monitor arrangements remain to be checked.
+
+## Development reference
+
 The ROM-driven variant is `TheSimsBustinAgainLauncher.exe`, built separately
 with `SIMS_BOOTSTRAP_ONLY`. Load ROM -> Play starts local preparation when
 needed and reuses a complete native cache on later starts. The integrated
 developer player below is retained for comparison. See LOCAL_RECOMPILATION.md
-for the offline candidate and its build/test commands. Private cover art stays
-optional; default tool/source staging excludes it even if the build cache has
-previously used artwork.
+for the offline candidate and its build/test commands. Default development
+staging can omit artwork; published packages include the approved design inputs.
 
 The owner's wireframe is the design reference: a large central cover, a narrow
 left rail, Play and Load ROM at bottom left, and Settings at bottom right.
@@ -48,8 +58,9 @@ python scripts/stage-launcher.py --output out/branding --artwork "<local-cover.p
 Add `-LauncherArtwork out/branding/assets/img/boxart.tga` to the build command.
 The resulting local artwork path is retained in that build's CMake cache.
 Using a prepared uncompressed RGB/RGBA TGA requires no Pillow in CMake's Python.
-The current local build uses the owner's previously supplied cover. Never add
-that image or converted assets to Git; the committed theme is only color data.
+The owner's approved README cover is tracked at
+`assets/branding/bustin-again.png`. Other converted assets remain local unless
+explicitly approved for publication.
 
 `stage-launcher.py` verifies the declared ROM checksum and rebases local input
 paths relative to the output directory, so Explorer launches work in this
@@ -72,5 +83,6 @@ checks with synthetic fixtures, and `python scripts/test-launcher-icon.py` for
 the offline SVG-to-TGA conversion. The GitHub mark comes from Bootstrap Icons
 under MIT; see THIRD_PARTY_NOTICES.md. No network or Pillow is needed for it.
 TESTING.md records real-window and replay results.
-Physical Xbox navigation, alternate DPI layouts and owner approval
-of the final look remain manual checks.
+Alternate DPI layouts and monitor arrangements remain manual checks.
+Early Xbox gameplay was confirmed by the owner; full launcher navigation
+across devices remains to be qualified.

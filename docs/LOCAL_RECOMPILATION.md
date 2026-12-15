@@ -1,7 +1,8 @@
 # Local ROM preparation
 
-The agreed player flow is ROM -> local static recompilation -> cached native
-Windows player. The frontend is a separate executable, built with
+The player flow is ROM -> local static recompilation -> cached native player.
+Windows alpha.2 and Linux alpha.3 are published. See [LINUX_SETUP.md](LINUX_SETUP.md)
+for Linux packaging. The Windows frontend is a separate executable, built with
 `SIMS_BOOTSTRAP_ONLY=ON`. It links recomp-ui, Discord IPC and title-owned chrome;
 it never calls `gbarecomp_add_game` or links generated cartridge/BIOS sources.
 The existing developer player remains available for comparisons.
@@ -19,11 +20,12 @@ staged candidate carries those source inputs, a relocated compiler, CMake,
 Ninja, Python and their existing notices. It performs no automatic downloads.
 GCC needs an explicit `CMAKE_SYSROOT` after relocation; using its configured
 `/mingw64` prefix failed the first isolated build and is no longer relied on.
-The package is a local development candidate, not an approved public release.
-Toolchain source/provenance/license obligations still need release review.
-`-LauncherArtwork <local-cover.tga>` optionally preserves the owner's local
-cover in this development launcher. Such a candidate also contains private
-artwork and must not be published. Omit it for an artwork-free source/tool pack.
+This command stages a local development candidate. Published packages are
+assembled separately with toolchain source archives and notices. Review
+provenance and license obligations for each new distribution.
+`-LauncherArtwork <local-cover.tga>` optionally includes a local cover in this
+development launcher. Verify permission for any additional artwork before
+publishing. Omit it for an artwork-free source/tool pack.
 
 ## Player flow and storage
 

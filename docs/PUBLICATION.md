@@ -1,5 +1,13 @@
 # Source publication — 2026-12-09
 
+## Current distribution
+
+Windows alpha.2 and Linux alpha.3 are published as portable launchers with
+local ROM preparation. Their archives omit ROMs, BIOS files, saves and prepared
+game executables. The release includes the approved title design inputs.
+See the release page for checksums and separate toolchain source archives.
+The historical notes below describe the initial source-publication review.
+
 The README gallery contains a cropped launcher screenshot and a title-screen
 capture. Only their exact SHA-256 hashes at `docs/screenshots/launcher.png` and
 `docs/screenshots/title-screen.png` are exempted by the publication audit.

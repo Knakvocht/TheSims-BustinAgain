@@ -2,6 +2,11 @@
 
 ## Unreleased — documentation
 
+- Refreshed the roadmap, launcher and title-screen notes to reflect published
+  alpha releases and the latest manual playtest.
+
+## Unreleased — documentation
+
 - Recorded the successful second-PC Windows save/load playtest and refreshed
   the roadmap and remaining validation priorities.
 

@@ -68,7 +68,7 @@ The owner also reports successful play through to the biker.
 
 ## Phase 6 — Distribution and achievements
 
-- [ ] Stabilize a portable Windows x64 release archive
+- [x] Publish initial portable Windows x64 and Linux x86_64 alpha archives
 - [ ] Add and validate `recomplauncher.json`
 - [ ] Implement launcher-safe data paths, clean quit and controller-first flow
 - [ ] Define deterministic achievement events after campaign validation

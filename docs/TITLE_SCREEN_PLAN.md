@@ -1,8 +1,11 @@
 # Title screen replacement plan
 
-Current status: see `PROGRESS.md` and `TESTING.md`. The evidence and plan
-below record the initial investigation; local native replacement, preparation
-and initial replay tests have since been implemented.
+Current status: native resource replacement is implemented in the launcher
+preparation flow. The owner accepted the title appearance, and the menu and
+Options were checked in six languages. The original ROM remains unchanged.
+Windows alpha.2 and Linux alpha.3 include the approved design inputs.
+See `PROGRESS.md` and `TESTING.md` for evidence and remaining limits.
+The investigation below is historical.
 
 ## Goal
 
@@ -53,8 +56,8 @@ transitions, input, audio, languages and save data. Never modify the ROM file.
    known-good executable until this passes. Record results and commit only
    validated source/documentation without ROM, BIOS or private artwork.
 
-Current state: resource replacement, final artwork and game-level tests have
-not been implemented. Existing concepts are illustrative only.
+Historical state at the start of the investigation: resource replacement,
+final artwork and game-level tests had not yet been implemented.
 
 Generic runtime preparation fixture: built and passed outside the sandbox;
 it covers staged data and failure handling, not the title-specific loading path.

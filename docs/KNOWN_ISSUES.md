@@ -1,5 +1,16 @@
 # Known issues
 
+## Current release limitations
+
+- Full story and minigame coverage remain unverified. The owner reports
+  successful play through to the biker and basic save/load on a second PC.
+- Location transitions can still be slow. Measurements for the Biker Bar route
+  do not establish performance in every location.
+- Windows alpha.2 and Linux alpha.3 are early test releases. See the README
+  for supported inputs and platform requirements.
+
+## Historical and development findings
+
 - The first `v0.1.0-alpha.1` package can fail on PCs without Git during
   preparation. The `v0.1.0-alpha.2` package includes the missing build input.
 
