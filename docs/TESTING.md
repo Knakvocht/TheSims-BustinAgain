@@ -1,5 +1,11 @@
 # Testing
 
+## Manual playtest through the biker
+
+- The owner reports that play through to the biker worked perfectly. The
+  platform, release and exact scene ID were not specified for this report.
+  No automated trace was supplied for this route.
+
 ## Alpha.2 preparation without Git
 
 - The alpha.1 test-PC log identified a configure failure: CMake attempted to

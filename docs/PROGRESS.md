@@ -1,5 +1,11 @@
 # Progress
 
+## Playtest through the biker (2026-12-15)
+
+- The owner reports playing through to the biker with no problems on the
+  tested route. The release version, platform and exact scene were not specified
+  in this update. Later progression remains unverified.
+
 ## Linux release automation planning (2026-12-15)
 
 - Recorded the proposed GitHub Actions flow in `docs/LINUX_SETUP.md`: build

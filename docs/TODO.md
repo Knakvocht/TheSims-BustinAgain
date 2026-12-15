@@ -2,7 +2,7 @@
 
 ## Next playtest
 
-- Continue beyond the farm. Record the platform, release, locations, missions,
+- Continue beyond the biker. Record the platform, release, locations, missions,
   minigames and any problems encountered.
 - Check saving, quitting and loading in additional locations. Keep a backup
   of existing saves. Farm save/load on the second Windows PC passed.

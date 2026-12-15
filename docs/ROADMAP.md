@@ -5,6 +5,7 @@
 The portable Windows alpha.2 and Linux alpha.3 packages are published.
 Windows farm play, title screens and save/load have been confirmed manually
 on a second PC. Linux packaging has been tested on Mint 22.3.
+The owner also reports successful play through to the biker.
 
 1. **Gameplay qualification** — Test later missions, minigames, maps, audio,
    and additional save/load paths. Record results per platform and version.
