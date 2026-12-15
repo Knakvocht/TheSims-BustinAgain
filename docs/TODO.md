@@ -1,5 +1,18 @@
 # TODO
 
+## Next playtest
+
+- Continue beyond the farm. Record the platform, release, locations, missions,
+  minigames and any problems encountered.
+- Check saving, quitting and loading in additional locations. Keep a backup
+  of existing saves. Farm save/load on the second Windows PC passed.
+- Check audio and controller behaviour during later gameplay and transitions.
+- Capture a reproducible route and logs for any crash or visual issue.
+- Verify Linux on another environment and Windows without developer tools.
+- Implement and validate the planned Linux release workflow in LINUX_SETUP.md.
+- Review RecompLauncher integration after gameplay qualification; defer
+  achievement triggers until progression events are verified.
+
 ## Title-screen branding
 
 - Audit possible computed references into ROM storage `0xfe2808`; a zero-filled

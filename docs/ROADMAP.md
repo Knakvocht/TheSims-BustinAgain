@@ -1,5 +1,23 @@
 # Roadmap
 
+## Current priorities (2026-12-15)
+
+The portable Windows alpha.2 and Linux alpha.3 packages are published.
+Windows farm play, title screens and save/load have been confirmed manually
+on a second PC. Linux packaging has been tested on Mint 22.3.
+
+1. **Gameplay qualification** — Test later missions, minigames, maps, audio,
+   and additional save/load paths. Record results per platform and version.
+2. **Runtime reliability** — Investigate failures from those sessions and
+   extend strict static replay coverage. Location transition performance
+   remains open for later work.
+3. **Distribution** — Validate a clean Windows installation and additional
+   Linux environments. Automate Linux release packaging once its inputs and
+   toolchain versions are reproducible.
+4. **RecompLauncher** — Validate the portable manifest and controller-first
+   launch flow after gameplay stabilizes. Define achievements from confirmed
+   progression events and verify unlocks before submitting a list.
+
 ## Agreed distribution direction (2026-12-09)
 
 - ROM-free native launcher, one-time offline static preparation from the
@@ -34,13 +52,15 @@
 
 ## Phase 4 — Gameplay validation
 
-- [ ] Validate title flow and first playable scene
+- [x] Validate title flow and first playable scene in the tested paths
+  (six languages and manual farm play)
+- [x] Confirm basic save/load on the second Windows PC
 - [ ] Validate progression, minigames, maps, audio and saves
 - [ ] Establish regression evidence against a trusted GBA reference
 
 ## Phase 5 — Optional PC enhancements
 
-- [ ] Owner approval and controller qualification of the wireframe launcher
+- [x] Owner review of the launcher design and Xbox input in early play
 - [ ] Configurable scaling, fullscreen and controls
 - [ ] Optional controller, widescreen and frame-pacing improvements
 - [ ] Steam Deck/ROG Ally evaluation

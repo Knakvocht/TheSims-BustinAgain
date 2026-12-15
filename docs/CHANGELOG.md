@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — documentation
+
+- Recorded the successful second-PC Windows save/load playtest and refreshed
+  the roadmap and remaining validation priorities.
+
 ## v0.1.0-alpha.2
 
 - Include the pinned toml++ header and license so preparation does not require
