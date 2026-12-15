@@ -4,6 +4,10 @@
   <img src="assets/branding/bustin-again.png" alt="The Sims: Bustin' Again project cover" width="420">
 </p>
 
+<p align="center">
+  <a href="https://playported.com/ports/3983-the-sims-bustin-out/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
+</p>
+
 **A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows and Linux.**
 
 Return to SimValley, meet its residents, take on odd jobs and work your way
