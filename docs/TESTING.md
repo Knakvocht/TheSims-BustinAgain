@@ -19,9 +19,10 @@
   The resulting game started for 2,001 windowed frames with zero fault/fallback
   counters, and its title resource hash matched the approved logo prototype.
   ZIP validation found no ROM, BIOS, save or prepared-player paths.
-- Manual owner report: the released alpha.2 works on the second PC, gameplay
-  on the farm feels good and the title screens look correct. This report does
-  not establish complete gameplay, later missions or save/load on that PC.
+- Manual owner report: the released Windows alpha.2 works on the second PC,
+  gameplay on the farm feels good, the title screens look correct, and saving
+  and loading work. The exact save/load scenarios were not recorded. Complete
+  gameplay and later missions remain unverified.
 
 ## Native title preparation integration
 

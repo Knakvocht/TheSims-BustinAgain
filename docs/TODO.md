@@ -9,9 +9,8 @@
   root-menu and Options captures passed for all six languages.
 - Expand gameplay validation beyond the new 2,399-frame branded boot-to-save
   recording; old recordings reject the changed in-memory ROM identity.
-- Decide how the two private design inputs can be supplied in a distributable
-  bundle without including ROM-derived game assets. A clean bundle without
-  these inputs currently uses the original title.
+- Verify the approved design inputs in each release bundle. They are included
+  in the published releases; a source checkout still needs the inputs locally.
 - Keep the current original-logo BIOS-free build as the known-good fallback.
 
 ## ROM-driven preparation
@@ -37,7 +36,8 @@
 - Complete fresh-machine validation and select an original-project license
   after source publication. Resolve game-code/tool-pack release obligations
   separately before offering any binary download.
-- Keep logo/cover local; do not commit or publish game artwork.
+- Keep ROM-derived game artwork private. The owner-approved project cover and
+  title design inputs are permitted for the documented publication paths.
 
 ## BIOS-free play
 

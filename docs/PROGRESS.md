@@ -16,9 +16,9 @@
 
 ## Second-PC alpha.2 playtest
 
-- I tested the published alpha.2 release on a second PC. It works on the farm
-  and shows the title screens correctly. I have not yet checked the full game,
-  later missions or save/load behaviour on that PC.
+- I tested the published Windows alpha.2 release on a second PC. It works on
+  the farm and shows the title screens correctly. I also confirmed that saving
+  and loading work. The full game and later missions remain unverified.
 
 ## Git-free preparation fix
 

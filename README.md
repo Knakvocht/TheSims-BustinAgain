@@ -18,7 +18,8 @@ original game code into a native desktop application.
 
 The game is running in development, and the first few missions have been
 completed during playtesting. I also tested the alpha.2 release on a second PC.
-The title screens look good and the game plays well on the farm. Current
+The title screens look good, the game plays well on the farm, and saving and
+loading worked in my playtest. Current
 development builds include:
 
 - Xbox controller support, including the analogue stick.
@@ -28,8 +29,8 @@ development builds include:
 - A custom Bustin' Again title screen in the launcher-prepared game.
 
 **It is still a work in progress.** Moving between locations can be slow,
-and the full story, later missions, minigames and save/load behaviour still
-need broader testing. The new title screen has been checked in all six
+and the full story, later missions, minigames and save/load across more paths
+still need broader testing. The new title screen has been checked in all six
 languages.
 
 ## How does playing work?
@@ -62,7 +63,7 @@ This is an early test release. Please keep a backup of your saves.
 ## What's next?
 
 - Improve the pauses when moving between locations.
-- Test more missions, minigames, audio and saving/loading.
+- Test more missions, minigames, audio and additional save/load scenarios.
 - Make the launcher and first-time setup ready for more players.
 - Work towards RecompLauncher support and optional achievements once the game is stable.
 
