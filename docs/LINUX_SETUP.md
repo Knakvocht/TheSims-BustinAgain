@@ -1,5 +1,22 @@
 # Linux local launcher
 
+## Testing the updated launcher
+
+The latest launcher changes are available in the repository's `main` branch.
+The alpha.3 download predates these changes, so testing the new layout requires
+a development build from the current source checkout. The updated Linux build
+and its behavior have not yet been verified.
+
+On the Linux test machine, open this repository and follow the source build
+instructions below. Check the launcher at normal and maximized sizes, including
+the restore button and GitHub button. Select the supported ROM, start the game,
+and check the Bustin' Again title screen, controller, audio and save/load.
+Keep an existing save backed up before testing.
+
+Report the distribution, desktop environment, repository commit and any errors
+through [GitHub Issues](https://github.com/Knakvocht/TheSims-BustinAgain/issues).
+Keep ROMs, BIOS files and private saves out of reports.
+
 The Linux launcher selects and verifies the supported multilingual USA/Europe
 rev0 ROM, builds a native player locally, then starts it. ROMs and generated
 players stay in ignored local folders.
