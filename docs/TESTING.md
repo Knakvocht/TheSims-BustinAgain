@@ -1,5 +1,16 @@
 # Testing
 
+## Linux source build and menu smoke test (2026-12-16)
+
+- Built the updated bootstrap launcher and prepared the supported ROM in an
+  isolated directory. The launcher accepted the ROM and launched the native
+  player. The custom title and main menu appeared, and maximize/restore worked.
+- Short cadence runs under Mesa llvmpipe started near 60 FPS and later reached
+  roughly 23–25 FPS with both original and custom title art. The test did not
+  establish the cause. The user later reported smooth menu operation on Linux.
+- The test environment could not verify a physical controller, audible output,
+  save/load or the GitHub button. Audio device initialization was logged.
+
 ## Manual playtest through the biker
 
 - The owner reports that play through to the biker worked perfectly. The

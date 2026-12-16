@@ -4,8 +4,9 @@
 
 The latest launcher changes are available in the repository's `main` branch.
 The alpha.3 download predates these changes, so testing the new layout requires
-a development build from the current source checkout. The updated Linux build
-and its behavior have not yet been verified.
+a development build from the current source checkout. A Linux source build
+and native title/menu startup have been verified. See `docs/PROGRESS.md` for
+the test scope and remaining checks.
 
 On the Linux test machine, open this repository and follow the source build
 instructions below. Check the launcher at normal and maximized sizes, including

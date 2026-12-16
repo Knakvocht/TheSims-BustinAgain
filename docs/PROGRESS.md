@@ -1,5 +1,18 @@
 # Progress
 
+## Linux launcher test (2026-12-16)
+
+- Built the updated launcher from source on Linux and prepared the supported
+  ROM in an isolated test directory. The native player started and displayed
+  the custom title and main menu. Window maximize and restore worked.
+- The initial test environment used Mesa llvmpipe. Menu frame pacing dropped
+  to around 23–25 FPS in short runs with both custom and original title art.
+  The subsequent Linux user report says the menu now runs smoothly. The cause
+  of the earlier slowdown has not been established.
+- The user's OpenGL output reports accelerated Intel RPL-U graphics on an
+  i5-1335U. Physical controller, audio, save/load and the GitHub button still
+  need explicit verification on that machine.
+
 ## Launcher development bundle refresh (2026-12-16)
 
 - Restaged the Windows development bundle with the current launcher, source
@@ -8,7 +21,7 @@
   match the previously accepted test resources by SHA-256. The existing save
   hash remained unchanged. Normal Play and visual confirmation remain pending.
 - Linux shell and packaging scripts passed syntax checks on Windows. A Linux
-  build and runtime test remain pending because WSL is not installed here.
+  build and runtime test were pending on the Windows development machine.
 
 ## Playtest through the biker (2026-12-15)
 
