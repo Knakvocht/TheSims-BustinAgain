@@ -30,6 +30,16 @@ original game code into a native desktop application.
   <img src="docs/screenshots/title-screen.png" alt="Bustin' Again title screen" width="480">
 </p>
 
+<p align="center">
+  <strong>Gameplay at Hayseed Farm</strong><br>
+  <img src="docs/screenshots/farm-gameplay.jpg" alt="Gameplay at Hayseed Farm" width="480">
+</p>
+
+<p align="center">
+  <strong>Exploring the barn</strong><br>
+  <img src="docs/screenshots/barn-gameplay.jpg" alt="Exploring the barn" width="480">
+</p>
+
 The launcher lets you select your own ROM. The title screen is prepared locally
 from the supported ROM and the project artwork.
 

@@ -19,6 +19,8 @@ PUBLIC_ARTWORK = {
     'assets/branding/bustin-again.png': 'd1d07b5db05224cde61e2b34c454b812e9fb7a717d0c00c1e8d92377a73fffb8',
     'docs/screenshots/launcher.png': '84424c60aa4db4130b9d0df75e876e667589f4697ac36027057294bbdd3d6ef3',
     'docs/screenshots/title-screen.png': '289befa300e1d18c5219c205903cf951ae545ebe515c0a6b7c56a0fa9863670c',
+    'docs/screenshots/farm-gameplay.jpg': '864f038df137c13da3256ad96ee3121abc00e894d335d6c746aefb36a8995d9f',
+    'docs/screenshots/barn-gameplay.jpg': 'c20252a945abb08627f2c05f4ca0c690bafb924c50b143757b737a130a3b603c',
 }
 FORBIDDEN = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay', '.resource',
              '.exe', '.dll', '.obj', '.o', '.a', '.lib', '.pdb', '.png', '.jpg',

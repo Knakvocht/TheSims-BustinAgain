@@ -10,7 +10,8 @@ spec.loader.exec_module(audit)
 
 class PublicationTests(unittest.TestCase):
     def test_screenshots_match_approved_bytes(self):
-        for name in ('docs/screenshots/launcher.png', 'docs/screenshots/title-screen.png'):
+        for name in ('docs/screenshots/launcher.png', 'docs/screenshots/title-screen.png',
+                     'docs/screenshots/farm-gameplay.jpg', 'docs/screenshots/barn-gameplay.jpg'):
             with self.subTest(name=name):
                 content = (audit.ROOT / name).read_bytes()
                 self.assertIsNone(audit.path_issue(name))
