@@ -18,13 +18,10 @@ developer player below is retained for comparison. See LOCAL_RECOMPILATION.md
 for the offline candidate and its build/test commands. Default development
 staging can omit artwork; published packages include the approved design inputs.
 
-The owner's wireframe is the design reference: a large central cover, a narrow
-left rail, Play and Load ROM at bottom left, and Settings at bottom right.
-The full square cover is fitted without stretching/cropping; unused space
-keeps a sky-blue gradient with glass bubbles. Glossy buttons and a title-owned
-caption bring the Frutiger Aero style to the whole window. There is no divider
-stroke above the bottom bar. The licensed GitHub icon in the upper-left rail
-opens https://github.com/Knakvocht/TheSims-BustinAgain through SDL_OpenURL.
+The development launcher centers the cover on a sky-blue background with two
+glass bubbles. The cover has rounded corners and a soft shadow. Play and
+Load ROM sit at bottom left, with Settings at bottom right. The GitHub button
+opens the project repository from the title bar beside the window controls.
 
 Without a selected/present ROM, the footer says **Load a ROM to play**.
 A verified ROM shows **Ready to play**; a present but invalid input shows

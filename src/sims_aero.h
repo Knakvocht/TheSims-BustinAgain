@@ -87,7 +87,7 @@ static SDL_HitTestResult SDLCALL sims_window_hit(SDL_Window* window, const SDL_P
         if (x < edge) return SDL_HITTEST_RESIZE_LEFT;
         if (x > w-edge) return SDL_HITTEST_RESIZE_RIGHT;
     }
-    return y < 50 && x < w-154 ? SDL_HITTEST_DRAGGABLE : SDL_HITTEST_NORMAL;
+    return y < 50 && x < w-198 ? SDL_HITTEST_DRAGGABLE : SDL_HITTEST_NORMAL;
 }
 
 static void title_launcher_open(LauncherPlatform* p) {

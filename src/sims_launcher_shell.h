@@ -16,7 +16,7 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
 #endif
     const bool home = m->view == LNG_VIEW_DASHBOARD;
     ImGuiViewport* vp = ImGui::GetMainViewport();
-    const float rail = px(56), footer = px(64), pad = px(12), button_h = px(40), title_h=px(50);
+    const float footer = px(64), pad = px(12), button_h = px(40), title_h=px(50);
     const ImVec2 origin = vp->Pos, size = vp->Size;
     ImGui::SetNextWindowPos(origin);
     ImGui::SetNextWindowSize(size);
@@ -28,19 +28,17 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
     ImGui::PopStyleColor();
     ImGui::PopStyleVar();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    const ImVec2 image_min(origin.x + rail, origin.y + title_h);
+    const ImVec2 image_min(origin.x, origin.y + title_h);
     const ImVec2 image_max(origin.x + size.x, origin.y + size.y - footer);
     sims_gradient(dl,origin,ImVec2(origin.x+size.x,origin.y+size.y),
                    ImVec4(.35f,.78f,.94f,1),ImVec4(.91f,.99f,1,1));
-    for(int i=0;i<7;++i) {
-        const float radius=px(18+i*6);
-        const ImVec2 center(origin.x+rail+px(45+(i%2)*30),origin.y+title_h+px(80+i*94));
-        dl->AddCircleFilled(center,radius,IM_COL32(255,255,255,35),48);
-        dl->AddCircle(center,radius,IM_COL32(255,255,255,130),48,px(1));
-        dl->AddCircleFilled(ImVec2(center.x-radius*.3f,center.y-radius*.3f),radius*.23f,IM_COL32(255,255,255,120),24);
-    }
-    sims_gradient(dl,ImVec2(origin.x,origin.y+title_h),ImVec2(origin.x+rail,image_max.y),
-                   ImVec4(.85f,.97f,1,1),ImVec4(.58f,.85f,.94f,1));
+    const auto bubble = [&](float x, float y, float radius) {
+        const ImVec2 center(origin.x + size.x*x, image_min.y + (image_max.y-image_min.y)*y);
+        dl->AddCircleFilled(center, px(radius), IM_COL32(255,255,255,46), 48);
+        dl->AddCircle(center, px(radius), IM_COL32(255,255,255,145), 48, px(1));
+    };
+    bubble(.12f,.65f,24);
+    bubble(.87f,.25f,45);
     sims_gradient(dl,ImVec2(origin.x,image_max.y),ImVec2(origin.x+size.x,origin.y+size.y),
                    ImVec4(.90f,.98f,1,1),ImVec4(.55f,.83f,.93f,1),0,true);
     sims_titlebar(platform,origin,size);
@@ -49,22 +47,24 @@ static bool draw_title_launcher_shell(LauncherModel* m, const LauncherTheme& th,
     if (home && g_boxart.id && g_boxart.w > 0 && g_boxart.h > 0) {
         const float scale = std::min((image_max.x - image_min.x) / g_boxart.w,
                                      (image_max.y - image_min.y) / g_boxart.h);
-        const ImVec2 extent(g_boxart.w * scale, g_boxart.h * scale);
+        const float cover_scale = std::min(scale * .88f, size.y * .52f / g_boxart.h);
+        const ImVec2 extent(g_boxart.w * cover_scale, g_boxart.h * cover_scale);
         const ImVec2 p(image_min.x + (image_max.x - image_min.x - extent.x) * .5f,
                        image_min.y + (image_max.y - image_min.y - extent.y) * .5f);
-        dl->AddImage(tid(g_boxart), p, ImVec2(p.x + extent.x, p.y + extent.y));
+        dl->AddRectFilled(ImVec2(p.x, p.y + px(4)), ImVec2(p.x + extent.x, p.y + extent.y + px(4)), IM_COL32(22,100,134,55), px(12));
+        dl->AddImageRounded(tid(g_boxart), p, ImVec2(p.x + extent.x, p.y + extent.y), ImVec2(0,0), ImVec2(1,1), IM_COL32_WHITE, px(12));
     } else if (home) {
         ImGui::SetCursorScreenPos(ImVec2(image_min.x + px(24), image_min.y + px(24)));
         ImGui::TextUnformatted("The Sims Bustin' Again");
     }
 
     constexpr const char* github_url = "https://github.com/Knakvocht/TheSims-BustinAgain";
-    const ImVec2 github_pos(origin.x+px(6),origin.y+title_h+px(10));
+    const ImVec2 github_pos(origin.x+size.x-px(192),origin.y+px(7));
     ImGui::SetCursorScreenPos(github_pos);
-    if (sims_glass_button("##github",ImVec2(rail-px(12),button_h)) && SDL_OpenURL(github_url) != 0)
+    if (sims_glass_button("##github",ImVec2(px(40),px(34))) && SDL_OpenURL(github_url) != 0)
         std::fprintf(stderr,"Could not open project page: %s\n",SDL_GetError());
     if(sims_github.id) dl->AddImage(tid(sims_github),ImVec2(github_pos.x+px(6),github_pos.y+px(4)),
-                                   ImVec2(github_pos.x+px(38),github_pos.y+px(36)));
+                                   ImVec2(github_pos.x+px(34),github_pos.y+px(32)));
     if (ImGui::IsItemHovered()) ImGui::SetTooltip("Open project on GitHub");
 
     if (!home) {
