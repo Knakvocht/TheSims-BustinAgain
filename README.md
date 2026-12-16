@@ -20,9 +20,15 @@ original game code into a native desktop application.
 
 ## Screenshots
 
-| Frutiger Aero launcher | Bustin' Again title screen |
-| --- | --- |
-| ![Frutiger Aero launcher](docs/screenshots/launcher.png) | ![Bustin' Again title screen](docs/screenshots/title-screen.png) |
+<p align="center">
+  <strong>Frutiger Aero launcher</strong><br>
+  <img src="docs/screenshots/launcher.png" alt="Frutiger Aero launcher" width="650">
+</p>
+
+<p align="center">
+  <strong>Bustin' Again title screen</strong><br>
+  <img src="docs/screenshots/title-screen.png" alt="Bustin' Again title screen" width="480">
+</p>
 
 The launcher lets you select your own ROM. The title screen is prepared locally
 from the supported ROM and the project artwork.
