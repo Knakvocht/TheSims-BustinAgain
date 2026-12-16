@@ -1,5 +1,15 @@
 # Progress
 
+## Launcher development bundle refresh (2026-12-16)
+
+- Restaged the Windows development bundle with the current launcher, source
+  payload and approved title design inputs. A fresh ROM preparation completed,
+  and a second run reused the prepared game. The two generated title resources
+  match the previously accepted test resources by SHA-256. The existing save
+  hash remained unchanged. Normal Play and visual confirmation remain pending.
+- Linux shell and packaging scripts passed syntax checks on Windows. A Linux
+  build and runtime test remain pending because WSL is not installed here.
+
 ## Playtest through the biker (2026-12-15)
 
 - The owner reports playing through to the biker with no problems on the
