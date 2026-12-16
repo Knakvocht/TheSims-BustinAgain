@@ -246,12 +246,17 @@ static void sims_titlebar(LauncherPlatform* platform, ImVec2 origin, ImVec2 size
         if(button==0) dl->AddLine(ImVec2(center.x-px(6),center.y+px(3)),ImVec2(center.x+px(6),center.y+px(3)),ink,px(2));
         else if(button==1) {
 #if defined(_WIN32)
-            if(IsZoomed(sims_native_window))
+            const bool maximized = IsZoomed(sims_native_window);
 #else
-            if(SDL_GetWindowFlags(platform->window)&SDL_WINDOW_MAXIMIZED)
+            const bool maximized = (SDL_GetWindowFlags(platform->window) & SDL_WINDOW_MAXIMIZED) != 0;
 #endif
-                dl->AddRect(ImVec2(center.x-px(3),center.y-px(7)),ImVec2(center.x+px(7),center.y+px(3)),ink);
-            dl->AddRect(ImVec2(center.x-px(6),center.y-px(4)),ImVec2(center.x+px(4),center.y+px(6)),ink,0,0,px(2));
+            if (maximized) {
+                dl->AddLine(ImVec2(center.x-px(3),center.y-px(4)), ImVec2(center.x-px(3),center.y-px(7)), ink, px(1.5f));
+                dl->AddLine(ImVec2(center.x-px(3),center.y-px(7)), ImVec2(center.x+px(7),center.y-px(7)), ink, px(1.5f));
+                dl->AddLine(ImVec2(center.x+px(7),center.y-px(7)), ImVec2(center.x+px(7),center.y+px(3)), ink, px(1.5f));
+                dl->AddLine(ImVec2(center.x+px(7),center.y+px(3)), ImVec2(center.x+px(4),center.y+px(3)), ink, px(1.5f));
+            }
+            dl->AddRect(ImVec2(center.x-px(6),center.y-px(4)),ImVec2(center.x+px(4),center.y+px(6)),ink,0,0,px(1.5f));
         } else {
             dl->AddLine(ImVec2(center.x-px(5),center.y-px(5)),ImVec2(center.x+px(5),center.y+px(5)),ink,px(2));
             dl->AddLine(ImVec2(center.x+px(5),center.y-px(5)),ImVec2(center.x-px(5),center.y+px(5)),ink,px(2));
