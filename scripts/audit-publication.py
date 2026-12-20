@@ -21,6 +21,7 @@ PUBLIC_ARTWORK = {
     'docs/screenshots/title-screen.png': '289befa300e1d18c5219c205903cf951ae545ebe515c0a6b7c56a0fa9863670c',
     'docs/screenshots/farm-gameplay.jpg': '864f038df137c13da3256ad96ee3121abc00e894d335d6c746aefb36a8995d9f',
     'docs/screenshots/barn-gameplay.jpg': 'c20252a945abb08627f2c05f4ca0c690bafb924c50b143757b737a130a3b603c',
+    'docs/screenshots/launcher-current.jpg': '70afa41a8e03536249d6f5f585ababdb86033473dbbb5ed8757b751828d921f3',
 }
 FORBIDDEN = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay', '.resource',
              '.exe', '.dll', '.obj', '.o', '.a', '.lib', '.pdb', '.png', '.jpg',
