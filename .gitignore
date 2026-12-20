@@ -25,6 +25,7 @@ rom.cfg
 !docs/screenshots/launcher.png
 !docs/screenshots/title-screen.png
 *.jpg
+!docs/screenshots/launcher-current.jpg
 !docs/screenshots/farm-gameplay.jpg
 !docs/screenshots/barn-gameplay.jpg
 *.jpeg
