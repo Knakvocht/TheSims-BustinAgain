@@ -45,6 +45,7 @@ def stage_tracked(checkout, destination, *paths):
 
 
 def stage_bundle(bundle):
+    stage_file(PROJECT / "recomplauncher.json", bundle / "recomplauncher.json")
     stage_tracked(PROJECT, bundle, "CMakeLists.txt", "README.md", "game.toml",
                   "bootstrap", "src", "scripts", "config", "licenses", "docs", "assets", "patches", "tests")
     for name in ("gbarecomp", "recomp-ui"):

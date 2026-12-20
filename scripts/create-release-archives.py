@@ -9,7 +9,7 @@ import zipfile
 
 FORBIDDEN_SUFFIXES = {'.gba', '.agb', '.bin', '.sav', '.srm', '.state', '.replay', '.resource'}
 ALLOWED_ROOTS = ('assets', 'payload', 'tools')
-ALLOWED_FILES = ('TheSimsBustinAgainLauncher.exe', 'SDL2.dll', 'libstdc++-6.dll',
+ALLOWED_FILES = ('TheSimsBustinAgainLauncher.exe', 'recomplauncher.json', 'SDL2.dll', 'libstdc++-6.dll',
                  'libgcc_s_seh-1.dll', 'libwinpthread-1.dll', 'recipe.json',
                  'TOOLCHAIN-SOURCES.json', 'THIRD_PARTY_NOTICES.md', 'README.txt')
 

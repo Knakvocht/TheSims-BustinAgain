@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://playported.com/ports/3983-the-sims-bustin-out/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
+  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 </p>
 
 **A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows and Linux.**
@@ -95,7 +96,7 @@ This is an early test release. Please keep a backup of your saves.
 - Improve the pauses when moving between locations.
 - Test more missions, minigames, audio and additional save/load scenarios.
 - Make the launcher and first-time setup ready for more players.
-- Work towards RecompLauncher support and optional achievements once the game is stable.
+- Add optional achievements once the game is stable.
 
 Follow the [progress updates](docs/PROGRESS.md) or see the [roadmap](docs/ROADMAP.md)
 and [known issues](docs/KNOWN_ISSUES.md) for more detail.
