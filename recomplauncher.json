@@ -1,0 +1,236 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "Knakvocht/TheSims-BustinAgain",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your The Sims: Bustin' Out GBA ROM (USA/Europe, multilingual rev 0)",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "gba",
+            "agb"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "TheSimsBustinAgainLauncher.exe",
+      "TheSimsBustinAgainLauncher"
+    ],
+    "args": [
+      "--play",
+      "--data={data}"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "TheSimsBustinAgainLauncher.exe",
+      "TheSimsBustinAgainLauncher"
+    ],
+    "args": [
+      "--prepare={input:game}",
+      "--data={data}"
+    ],
+    "done": [
+      "{data}/prepared-player.txt"
+    ],
+    "label": "Building the native game from your ROM"
+  },
+  "config": [
+    {
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/config.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "scale",
+      "label": "Window scale",
+      "slider": {
+        "key": "Launcher/scale",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "format": "%d"
+      },
+      "defaults": {
+        "Launcher/scale": "3"
+      }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "Launcher/fullscreen": "0"
+          }
+        },
+        {
+          "label": "Borderless",
+          "set": {
+            "Launcher/fullscreen": "1"
+          }
+        },
+        {
+          "label": "Exclusive",
+          "set": {
+            "Launcher/fullscreen": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "Launcher/fullscreen": "0"
+      }
+    },
+    {
+      "id": "screen",
+      "label": "Screen appearance",
+      "choices": [
+        {
+          "label": "Raw",
+          "set": {
+            "Launcher/screen": "raw"
+          }
+        },
+        {
+          "label": "Unlit",
+          "set": {
+            "Launcher/screen": "unlit"
+          }
+        },
+        {
+          "label": "Frontlit",
+          "set": {
+            "Launcher/screen": "frontlit"
+          }
+        },
+        {
+          "label": "Backlit",
+          "set": {
+            "Launcher/screen": "backlit"
+          }
+        },
+        {
+          "label": "Classic",
+          "set": {
+            "Launcher/screen": "classic"
+          }
+        }
+      ],
+      "defaults": {
+        "Launcher/screen": "raw"
+      }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "slider": {
+        "key": "Launcher/volume",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "format": "%d"
+      },
+      "defaults": {
+        "Launcher/volume": "100"
+      }
+    },
+    {
+      "id": "linear_filter",
+      "label": "Linear filtering",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Launcher/linear_filter": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Launcher/linear_filter": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "Launcher/linear_filter": "0"
+      }
+    },
+    {
+      "id": "integer_scale",
+      "label": "Integer scaling",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Launcher/integer_scale": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Launcher/integer_scale": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "Launcher/integer_scale": "0"
+      }
+    },
+    {
+      "id": "scanlines",
+      "label": "Scanlines",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Launcher/scanlines": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Launcher/scanlines": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "Launcher/scanlines": "0"
+      }
+    },
+    {
+      "id": "scanline_strength",
+      "label": "Scanline strength",
+      "slider": {
+        "key": "Launcher/scanline_strength",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "format": "%d"
+      },
+      "defaults": {
+        "Launcher/scanline_strength": "35"
+      },
+      "when": {
+        "Launcher/scanlines": "1"
+      }
+    }
+  ],
+  "saves": [
+    "{data}/saves",
+    "{data}/config.ini",
+    "{data}/keybinds.ini"
+  ]
+}

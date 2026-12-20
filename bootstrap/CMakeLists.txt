@@ -19,7 +19,7 @@ target_compile_definitions(TheSimsBustinAgainLauncher PRIVATE SIMS_BOOTSTRAP=1
     RECOMP_UI_CUSTOM_SHELL_HEADER="sims_launcher_shell.h" RECOMP_UI_CUSTOM_CHROME=1)
 target_link_libraries(TheSimsBustinAgainLauncher PRIVATE SDL2::SDL2)
 if(WIN32)
-    target_link_libraries(TheSimsBustinAgainLauncher PRIVATE opengl32)
+    target_link_libraries(TheSimsBustinAgainLauncher PRIVATE opengl32 shell32)
 else()
     find_package(OpenGL REQUIRED)
     target_link_libraries(TheSimsBustinAgainLauncher PRIVATE OpenGL::GL)

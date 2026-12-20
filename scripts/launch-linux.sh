@@ -47,8 +47,13 @@ recompiler="$project_root/external/gbarecomp/build-linux/gba_recompile"
 [[ -f "$project_root/out/symbols/sims_rev0_symbols.tsv" ]] || { echo 'Missing imported symbol map.' >&2; exit 2; }
 
 rom_key="$(sha256sum -- "$rom_path" | cut -c1-16)"
-build_dir="$project_root/userdata/linux-build-$rom_key"
-mkdir -p "$project_root/userdata"
+data_dir="${SIMS_LAUNCHER_DATA:-$project_root/userdata}"
+if [[ -n "${SIMS_LAUNCHER_DATA:-}" ]]; then
+    build_dir="$data_dir/cache/linux-build-$rom_key"
+else
+    build_dir="$data_dir/linux-build-$rom_key"
+fi
+mkdir -p "$data_dir/saves"
 mkdir -p "$build_dir/title-resources"
 exec 9>"$build_dir/preparation.lock"
 flock -n 9 || { echo "Preparation already running" >&2; exit 1; }
@@ -84,4 +89,18 @@ cmake -S "$project_root" -B "$build_dir" -G Ninja \
 fi
 jobs="${SIMS_BUILD_JOBS:-4}"
 cmake --build "$build_dir" --target TheSimsBustinAgain --parallel "$jobs"
+python3 - "$build_dir" "$rom_path" "$data_dir" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+build, rom, data = map(Path, sys.argv[1:])
+quote = lambda path: json.dumps(str(path), ensure_ascii=False)
+(build / 'game.toml').write_text(
+    '[game]\nname = "The Sims Bustin\' Again"\nshort_name = "sims_bustin_out"\n'
+    f'[rom]\npath = {quote(rom)}\nsha1 = "fb5662172fadebf4577f6f6f163741fc041c11e6"\n'
+    f'[save]\npath = {quote(data / "saves/game.sav")}\n'
+    '[runtime]\nwindow_title = "The Sims Bustin\' Again"\n'
+    '[video]\nscreen = "raw"\n[audio]\nshadow = false\n', encoding='utf-8')
+PY
 printf 'ready\t%s\n' "$build_dir/TheSimsBustinAgain"

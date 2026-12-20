@@ -116,6 +116,7 @@ def main():
          excluded=("site-packages", "__pycache__", "test", "tests", "idlelib", "tkinter", "turtledemo", "ensurepip"))
     copy(ROOT / "external/gbarecomp/build-mingw/gba_recompile.exe", tools / "bin/gba_recompile.exe")
     copy(args.launcher, output / "TheSimsBustinAgainLauncher.exe")
+    copy(ROOT / "recomplauncher.json", output / "recomplauncher.json")
     tree(ROOT / "build-bootstrap/assets", output / "assets", excluded=() if args.private_artwork else private_names)
     if args.private_artwork:
         # Stage only the owner's design inputs. Game-derived backgrounds and

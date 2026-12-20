@@ -17,9 +17,19 @@ extern char** environ;
 #include <vector>
 #include <cstdio>
 #include <stdexcept>
+#include <fstream>
+#include <sstream>
+#ifdef _WIN32
+#include <shellapi.h>
+#endif
 
 namespace fs=std::filesystem;
 static fs::path bundle, data;
+
+static std::string path_utf8(const fs::path& path) {
+    auto text=path.u8string();
+    return std::string(text.begin(),text.end());
+}
 
 #ifdef _WIN32
 static std::wstring wide(const std::string& value) {
@@ -138,12 +148,119 @@ static int prepare(const char* rom,char* exe,size_t exe_cap,char* error,size_t e
     std::snprintf(exe,exe_cap,"%s",ready.c_str());return 1;
 }
 #endif
+static int play_prepared(const fs::path& player, bool use_settings) {
+    std::vector<std::string> options={"--config",path_utf8(player.parent_path()/"game.toml"),"--no-launcher"};
+    if(use_settings) {
+        RecompLauncherCSettings settings{};
+        settings.window_scale=3;settings.volume=100;settings.audio_freq=48000;
+        settings.scanline_strength_pct=35;
+        sims::local_settings_load(data/"config.ini",settings);
+        auto number=[&](const char* flag,int value) {
+            options.emplace_back(flag);options.push_back(std::to_string(value));
+        };
+        number("--scale",settings.window_scale);
+        number("--volume",settings.volume);
+        number("--audio-rate",settings.audio_freq);
+        number("--linear-filter",settings.linear_filter);
+        number("--integer-scale",settings.integer_scale);
+        number("--scanlines",settings.scanlines);
+        number("--scanline-strength",settings.scanline_strength_pct);
+        options.emplace_back("--screen");
+        options.emplace_back(sims::gba_screens[std::clamp(settings.screen_kind,0,4)]);
+        if(settings.fullscreen)options.push_back("--fullscreen="+std::to_string(settings.fullscreen));
+    }
+#ifdef _WIN32
+    if(!SetEnvironmentVariableW(L"SIMS_DATA_DIRECTORY",data.c_str()))
+        throw std::runtime_error("Cannot configure data directory");
+    const auto titles=player.parent_path().parent_path()/"title-resources";
+    const bool art=fs::is_regular_file(bundle/"assets/img/title_wordmark.png") &&
+                   fs::is_regular_file(bundle/"assets/img/title-clean-background.png");
+    if(!SetEnvironmentVariableW(L"SIMS_TITLE_RESOURCE_DIR",art ? titles.c_str() : nullptr))
+        throw std::runtime_error("Cannot configure title resources");
+    std::vector<std::wstring> args={player.wstring()};
+    for(const auto& option:options)args.push_back(wide(option));
+    auto process=start(args);
+    if(use_settings) {
+        WaitForSingleObject(process.hProcess,INFINITE);
+        DWORD status=1;GetExitCodeProcess(process.hProcess,&status);
+        CloseHandle(process.hThread);CloseHandle(process.hProcess);
+        return static_cast<int>(status);
+    }
+    CloseHandle(process.hThread);CloseHandle(process.hProcess);return 0;
+#else
+    const auto titles=player.parent_path()/"title-resources";
+    if(setenv("SIMS_TITLE_RESOURCE_DIR",titles.c_str(),1) || setenv("SIMS_DATA_DIRECTORY",data.c_str(),1))
+        throw std::runtime_error("Cannot configure player paths");
+    std::vector<std::string> storage={path_utf8(player)};
+    storage.insert(storage.end(),options.begin(),options.end());
+    std::vector<char*> args;
+    for(auto& value:storage)args.push_back(value.data());
+    args.push_back(nullptr);
+    execv(player.c_str(),args.data());
+    throw std::runtime_error("Cannot start prepared game");
+#endif
+}
+
 int main(int argc,char** argv) {
+    bool cli=false;
     try {
         char* base=SDL_GetBasePath();
         if(!base) throw std::runtime_error("Cannot locate launcher directory");
         bundle=fs::path(wide(base));SDL_free(base);
-        data=bundle/L"userdata";fs::create_directories(data/L"saves");
+        data=bundle/L"userdata";
+        std::vector<std::string> arguments;
+#ifdef _WIN32
+        int count=0;
+        auto wide_args=CommandLineToArgvW(GetCommandLineW(),&count);
+        if(!wide_args) throw std::runtime_error("Cannot read command line");
+        for(int i=1;i<count;++i) {
+            int n=WideCharToMultiByte(CP_UTF8,0,wide_args[i],-1,nullptr,0,nullptr,nullptr);
+            std::string value(n,0);
+            WideCharToMultiByte(CP_UTF8,0,wide_args[i],-1,value.data(),n,nullptr,nullptr);
+            if(n) value.pop_back();
+            arguments.push_back(value);
+        }
+        LocalFree(wide_args);
+#else
+        for(int i=1;i<argc;++i)arguments.emplace_back(argv[i]);
+#endif
+        std::string rom_arg;
+        bool play=false;
+        for(const auto& arg:arguments) {
+            if(arg.starts_with("--data="))data=fs::absolute(fs::u8path(arg.substr(7)));
+            else if(arg.starts_with("--prepare=")) {cli=true;rom_arg=arg.substr(10);}
+            else if(arg=="--play") {cli=true;play=true;}
+        }
+        fs::create_directories(data/"saves");
+        if(cli) {
+            const auto marker=data/"prepared-player.txt";
+            if(play) {
+                std::ifstream input(marker,std::ios::binary);
+                std::string path;std::getline(input,path);
+                auto player=fs::u8path(path);
+                if(path.empty() || !fs::is_regular_file(player))
+                    throw std::runtime_error("Prepare the game before playing");
+                return play_prepared(player,true);
+            }
+            if(rom_arg.empty())throw std::runtime_error("Select a supported ROM");
+            // A cancelled or failed build must never leave a ready marker.
+            if(fs::exists(marker))fs::remove(marker);
+#ifndef _WIN32
+            if(setenv("SIMS_LAUNCHER_DATA",data.c_str(),1))
+                throw std::runtime_error("Cannot configure preparation directory");
+#endif
+            char exe[4096]{},error[1024]{};
+            int ok=prepare(rom_arg.c_str(),exe,sizeof exe,error,sizeof error,
+                [](void*,float pct,const char* text) {
+                    std::printf("progress %.2f %s\n",std::clamp(pct,0.0f,1.0f),text);
+                    std::fflush(stdout);
+                },nullptr);
+            if(!ok)throw std::runtime_error(error[0] ? error : "Preparation failed");
+            std::ofstream output(marker,std::ios::binary|std::ios::trunc);
+            output << exe << '\n';output.close();
+            if(!output)throw std::runtime_error("Cannot write preparation marker");
+            std::puts("progress 1 Ready");return 0;
+        }
         fs::current_path(data);
         if(argc==3 && std::string(argv[1])=="--prepare-only") {
             char exe[4096]{},error[1024]{};
@@ -175,25 +292,10 @@ int main(int argc,char** argv) {
         if(result==RECOMP_LAUNCHER_RESULT_QUIT)return 0;
         if(result!=RECOMP_LAUNCHER_RESULT_RELAUNCH || !recomp_launcher_relaunch_exe(exe,sizeof exe))
             throw std::runtime_error("Launcher did not produce a prepared native game");
-        const fs::path player(wide(exe));
-        #ifdef _WIN32
-        SetEnvironmentVariableW(L"SIMS_DATA_DIRECTORY",data.c_str());
-        const auto art = bundle / L"assets" / L"img";
-        const auto title_resources = player.parent_path().parent_path() / L"title-resources";
-        const bool has_title_art = fs::is_regular_file(art / L"title_wordmark.png") &&
-                                   fs::is_regular_file(art / L"title-clean-background.png");
-        if (!SetEnvironmentVariableW(L"SIMS_TITLE_RESOURCE_DIR", has_title_art ? title_resources.c_str() : nullptr))
-            throw std::runtime_error("Cannot configure local title resources");
-        auto process=start({player.wstring(),L"--config",(player.parent_path()/L"game.toml").wstring(),L"--no-launcher"});
-        CloseHandle(process.hThread);CloseHandle(process.hProcess);return 0;
-        #else
-        const auto titles=player.parent_path()/"title-resources";
-        if(setenv("SIMS_TITLE_RESOURCE_DIR",titles.c_str(),1) || setenv("SIMS_DATA_DIRECTORY",data.c_str(),1))
-            throw std::runtime_error("Cannot configure player paths");
-        execl(player.c_str(),player.c_str(),"--config",(player.parent_path()/"game.toml").c_str(),"--no-launcher",nullptr);
-        throw std::runtime_error("Cannot start prepared game");
-        #endif
+        const fs::path player=fs::u8path(exe);
+        return play_prepared(player,false);
     } catch(const std::exception& error) {
+        if(cli) {std::fprintf(stderr,"%s\n",error.what());return 1;}
         #ifdef _WIN32
         MessageBoxW(nullptr,wide(error.what()).c_str(),L"The Sims Bustin' Again",MB_OK|MB_ICONERROR);
         #else
