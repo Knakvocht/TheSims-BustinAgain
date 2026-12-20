@@ -6,7 +6,6 @@
 
 <p align="center">
   <a href="https://playported.com/ports/3983-the-sims-bustin-out/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
-  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 </p>
 
 **A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows and Linux.**
@@ -22,8 +21,8 @@ original game code into a native desktop application.
 ## Screenshots
 
 <p align="center">
-  <strong>Frutiger Aero launcher</strong><br>
-  <img src="docs/screenshots/launcher.png" alt="Frutiger Aero launcher" width="650">
+  <strong>Current Frutiger Aero launcher</strong><br>
+  <img src="docs/screenshots/launcher-current.jpg" alt="Current Bustin' Again launcher" width="650">
 </p>
 
 <p align="center">
@@ -41,15 +40,10 @@ original game code into a native desktop application.
   <img src="docs/screenshots/barn-gameplay.jpg" alt="Exploring the barn" width="480">
 </p>
 
-The launcher lets you select your own ROM. The title screen is prepared locally
-from the supported ROM and the project artwork.
-
 ## How far along is it?
 
-The game is running in development, and the first few missions have been
-completed during playtesting. I also tested the alpha.2 release on a second PC.
-The title screens look good, the game plays well on the farm, and saving and
-loading worked in my playtest. Current
+The game runs in development and has been played through the early missions.
+Windows testing has confirmed basic save/load on a second PC. Current
 development builds include:
 
 - Xbox controller support, including the analogue stick.
@@ -59,10 +53,9 @@ development builds include:
 - Startup without a separate GBA BIOS file.
 - A custom Bustin' Again title screen in the launcher-prepared game.
 
-**It is still a work in progress.** Moving between locations can be slow,
-and the full story, later missions, minigames and save/load across more paths
-still need broader testing. The new title screen has been checked in all six
-languages.
+**It is still a work in progress.** Moving between locations can be slow.
+The full story, later missions, minigames and additional save/load paths
+still need testing. The title screen has been checked in all six languages.
 
 ## How does playing work?
 
@@ -81,10 +74,10 @@ versions are not currently supported.
 
 ## Download the early test release
 
-Get the downloads and SHA-256 checksums from the [v0.1.0-alpha.3 pre-release](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.1.0-alpha.3).
+Get the downloads and SHA-256 checksums from the [v0.2.0-alpha.1 pre-release](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.2.0-alpha.1).
 
-- [Linux x86_64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.1.0-alpha.3/TheSimsBustinAgain-v0.1.0-alpha.3-Linux-x86_64.tar.gz). Extract the archive and run `./TheSimsBustinAgainLauncher`. The launcher includes its compiler, build tools, Python and development libraries. You do not need to install them separately. Tested on Linux Mint 22.3.
-- [Windows x64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.1.0-alpha.3/TheSimsBustinAgain-v0.1.0-alpha.2-Windows-x64.zip). This is the original alpha.2 ZIP. Extract it to a short path such as `C:\Games\BustinAgain` and open the launcher.
+- [Linux x86_64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.2.0-alpha.1/TheSimsBustinAgain-v0.2.0-alpha.1-Linux-x86_64.tar.gz). Extract the archive and run `./TheSimsBustinAgainLauncher`. The package includes its build tools and Python. It targets Ubuntu 24.04 compatible desktops with working OpenGL drivers.
+- [Windows x64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.2.0-alpha.1/TheSimsBustinAgain-v0.2.0-alpha.1-Windows-x64.zip). Extract it to a short path such as `C:\Games\BustinAgain` and open the launcher.
 
 Select your own supported ROM in the launcher. The first preparation can take a
 few minutes. Both downloads include the title artwork and require no BIOS image.
@@ -95,7 +88,7 @@ This is an early test release. Please keep a backup of your saves.
 
 - Improve the pauses when moving between locations.
 - Test more missions, minigames, audio and additional save/load scenarios.
-- Make the launcher and first-time setup ready for more players.
+- Test RecompLauncher integration in a future release.
 - Add optional achievements once the game is stable.
 
 Follow the [progress updates](docs/PROGRESS.md) or see the [roadmap](docs/ROADMAP.md)
