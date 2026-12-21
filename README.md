@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://playported.com/ports/3983-the-sims-bustin-out/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
+  <a href="https://recomplauncher.com/game/thesims-bustinagain"><img src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" alt="Get it on RecompLauncher" height="28"></a>
 </p>
 
 **A fan project bringing the Game Boy Advance version of The Sims: Bustin' Out to Windows and Linux.**
