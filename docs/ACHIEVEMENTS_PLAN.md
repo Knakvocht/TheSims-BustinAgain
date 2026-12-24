@@ -150,7 +150,7 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 ### Eerstvolgende concrete taak
 
-Verdien op een aparte testsave het eerste doel (ID 1) met de testspeler en bewaar de opname. De stappen staan bij fase 6 onder "Handmatige test 1". Daarna volgt handmatige test 2 met de officiële launcher.
+Voer handmatige test 2 (fase 6) uit met de officiële launcher en een conceptlijst. Handmatige test 1 is op 24 december 2026 geslaagd voor ID 1 en 2.
 
 ### Stand per fase tegenover de oorspronkelijke opdracht
 
@@ -158,8 +158,8 @@ Verdien op een aparte testsave het eerste doel (ID 1) met de testspeler en bewaa
 |---|---|---|
 | 0 | Inventaris, ontwerp en roadmap | 30 RA-ID's, exacte RA-voorwaarden, missable-tags en de geregistreerde RA-hash |
 | 1 | Communicatie op Windows en Linux met de fake launcher | Handshake met de officiële launcher |
-| 2 | ID 39 in code en synthetische tests | Een echte unlock en de verwerking door RecompLauncher; deze acceptatie-eis is dus nog niet gehaald |
-| 3–5 | Overige 49 doelen in code en synthetische tests | Controle van de voorwaarden in echte gameplay |
+| 2 | ID 39 in code en synthetische tests | Een echte unlock van ID 39 en de verwerking door RecompLauncher; deze acceptatie-eis is dus nog niet gehaald |
+| 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | Controle van de andere 47 voorwaarden in echte gameplay |
 | 6 | Headless matrix en regressies op Windows en Linux, echte Windows-speler | Officiële Ranked/Casual, Beaten/Mastered en synchronisatie, native Linux-speler |
 
 De eigen titels en beschrijvingen vervangen de RA-teksten op besluit van de eigenaar.
@@ -354,7 +354,7 @@ De volledige offline voorbereiding is met de achievementbroncode uitgevoerd in e
 - `GBARECOMP_CHEATS` en een synthetisch modpakket geven elk precies één `casual`-bericht. Beide runs bestrijken 600 opstartframes zonder geladen wereld; ze controleren de melding, niet het gedrag van cheats tijdens gameplay.
 - Doorvoer op de gameplayopname, mediaan van zes runs: 3,21 s zonder achievementcode, 3,20 s met de code en 3,22 s met een actieve sessie. De verschillen vallen binnen de spreiding (3,03 tot 3,52 s). Dit meet geen frametijden in een venster.
 
-Geen van deze opnamen bevat een behaald doel. Een echte unlock vanuit gameplay is dus nog niet waargenomen. Discord Presence is in deze tests bewust afgewezen met een ongeldig applicatie-ID en is niet vergeleken.
+Geen van deze opnamen bevat een behaald doel. De eerste echte unlocks staan bij handmatige test 1. Discord Presence is in deze tests bewust afgewezen met een ongeldig applicatie-ID en is niet vergeleken.
 
 **Waarom releasebuilds op deze opnamen afwijken.** De releasebuilds van 16 en 20 december volgen de gameplayopname tot frame 661. De oorzaak is de timinginstelling van de recompiler, geen aangetoonde spelfout:
 
@@ -384,7 +384,17 @@ python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gb
 
 ### Handmatige test 1: eerste echte unlock
 
-Nodig omdat geen opname een behaald doel bevat. De testspeler staat klaar in `out/achievements-phase6/hle-bundle`, met een lege save in `out/achievements-phase6/hle-data`. Hij gebruikt geen bestaande save, account of launcher. Alleen de headless start is gecontroleerd, niet de start in een venster.
+**Uitgevoerd op 24 december 2026 door de eigenaar, met de HLE-speler in een venster.**
+
+- Sessie 1, nieuw spel, 37.994 frames: ID 1 "Small Steps, Big Plans" en ID 2 "Beyond the Barn Doors" zijn elk precies één keer gemeld, in die volgorde.
+- Sessie 2, hetzelfde slot geladen, ongeveer 70 seconden: één laadmelding en geen unlock, terwijl beide doelen al voltooid in het slot staan.
+- Beide opnamen zijn daarna headless frame voor frame bitgelijk herhaald, met dezelfde unlocks en zonder dispatch-misses. Alleen het laatste frame van elke sessie heeft geen controlewaarde.
+- De checkpoints per 600 frames bevestigen de mapping: groep (0,0) is voltooid rond de eerste unlock en alle vijf groepen van rij 0 pas aan het einde, vlak voor hoofdstuk 2 begint.
+- Beide sessies missen de normale afsluitregel in de opname en het logboek. Windows registreerde geen crash. Een releasesessie van 20 december, zonder achievementcode, eindigde net zo. De oorzaak is niet vastgesteld. De testsave was daarna gewoon te laden.
+
+Deze test zegt niets over Ranked/Casual of de officiële launcher.
+
+De testspeler staat klaar in `out/achievements-phase6/hle-bundle`, met de testsave in `out/achievements-phase6/hle-data`. Hij gebruikt geen bestaande save, account of launcher.
 
 1. Sluit RecompLauncher af en open PowerShell in de projectmap.
 2. Start de testspeler:
@@ -394,10 +404,10 @@ Nodig omdat geen opname een behaald doel bevat. De testspeler staat klaar in `ou
    ```
 
 3. Begin een nieuw spel en rond de eerste doelenlijst volledig af. Gebruik geen cheats of savestates. Sla daarna in het spel op en sluit het spel normaal af. Houd de sessie met de unlock onder een uur, want oudere delen van de opname worden gewist.
-4. Verwacht in het nieuwe logbestand `unlock-*.log` één unlock met de titel "Small Steps, Big Plans".
+4. Verwacht bij een nieuw spel in het nieuwe logbestand `unlock-*.log` één unlock met de titel "Small Steps, Big Plans".
 5. Start opnieuw met dezelfde opdracht, laad het slot, loop een minuut rond en sluit af. Verwacht in het tweede logbestand geen unlock.
 
-De opnamen komen in `diagnostics/replays` naast de speler onder `hle-data/cache`. Verwijder die map niet; daarmee is de unlock later headless te herhalen. Herhaal deze werkwijze voor andere ID's volgens de routes bij fase 2–5.
+De opnamen komen in `hle-data/diagnostics/replays`. Verwijder die map niet; daarmee is de unlock later headless te herhalen. Herhaal deze werkwijze voor andere ID's volgens de routes bij fase 2–5.
 
 ### Handmatige test 2: officiële launcher
 

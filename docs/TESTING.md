@@ -10,7 +10,7 @@
   menu slot load once and no false events. No recording contains an earned goal.
 - Median replay time was 3.21 s without achievement code, 3.20 s with it and
   3.22 s with a session (six runs each, within noise). Windowed frame pacing,
-  Ranked/Casual and real unlocks remain unverified. Details and commands are in
+  Ranked/Casual remain unverified. Details and commands are in
   `docs/ACHIEVEMENTS_PLAN.md`, phase 6.
 - Replays are exact only between players built with the same recompiler CPU
   timing. The results above used the local LLE tool. A player from the same
@@ -18,6 +18,12 @@
   recordings (first segments, 1,999 frames each) and diverged from the LLE
   gameplay recording at frame 661, exactly like the December 16 and 20 releases.
   Its plain boot and both cheat reports also passed.
+- Owner play test in a window, separate test save, SDK test mode: goals 1 and 2
+  unlocked once each in a new game, and loading that slot in a second session
+  unlocked nothing. Both recordings (37,994 and about 4,230 frames) replayed
+  exactly headless with the same result. Neither session recorded a clean exit;
+  the cause is unknown and no crash was logged. The official launcher and
+  Ranked/Casual were not involved.
 
 ## Linux source build and menu smoke test (2026-12-16)
 
