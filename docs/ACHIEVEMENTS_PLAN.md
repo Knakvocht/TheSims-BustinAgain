@@ -150,7 +150,7 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 ### Eerstvolgende concrete taak
 
-Speel met de conceptlijst verder en controleer de overige 48 doelen in echte gameplay, te beginnen met hoofdstuk 2 (ID 3) en de doelen die onderweg vanzelf komen. Leg de vragen over turbo en Ranked voor aan het launcherteam. De koppeling met de officiële launcher is op 24 december 2026 gecontroleerd.
+Test de acht doelen die nog niet geforceerd zijn: vijf vaardigheden (ID 7 en 9–12), de lama (ID 40), de ninjakrant (ID 49) en de verborgen stoel (ID 50). Er is geen opname van die handelingen. Eén korte opname per handeling vanuit een aparte testsave is genoeg voor dezelfde aanpak als in [Geforceerde doelen](#geforceerde-doelen). Verder spelen met de conceptlijst blijft nuttig voor de vraag of alles in een normaal spel haalbaar is. Leg de vragen over turbo en Ranked voor aan het launcherteam. De koppeling met de officiële launcher is op 24 december 2026 gecontroleerd.
 
 ### Stand per fase tegenover de oorspronkelijke opdracht
 
@@ -158,8 +158,8 @@ Speel met de conceptlijst verder en controleer de overige 48 doelen in echte gam
 |---|---|---|
 | 0 | Inventaris, ontwerp en roadmap | 30 RA-ID's, exacte RA-voorwaarden, missable-tags en de geregistreerde RA-hash |
 | 1 | Communicatie op Windows en Linux met de fake launcher | Geen; de handshake met de officiële launcher werkt met een lokale build en conceptlijst |
-| 2 | ID 39 in code en synthetische tests | Een echte unlock van ID 39. De verwerking door RecompLauncher is alleen met ID 1 bevestigd |
-| 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | Controle van de andere 47 voorwaarden in echte gameplay |
+| 2 | ID 39 in code en synthetische tests | Een unlock van ID 39 in een normaal spel; geforceerd in de echte speler werkt het doel |
+| 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | Acht doelen in de echte speler (ID 7, 9–12, 40, 49 en 50); de rest is daar geforceerd getest, maar niet in een normaal spel verdiend |
 | 6 | Headless matrix en regressies op Windows en Linux, echte Windows-speler | Officiële Ranked/Casual, Beaten/Mastered en synchronisatie, native Linux-speler |
 
 De eigen titels en beschrijvingen vervangen de RA-teksten op besluit van de eigenaar.
@@ -381,6 +381,30 @@ De echte speler vraagt een lokaal voorbereide build, de eigen ROM en eigen opnam
 ```powershell
 python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gba> --work out/player-check --replay <opname.replay>
 ```
+
+### Geforceerde doelen
+
+Op 24 december 2026 zijn 42 van de 50 doelen in de echte Windows-speler geforceerd, zonder venster en met de fake launcher. `tests/achievements/forced.py` kopieert een controlepunt uit een privéopname, zet waarden in het werkgeheugen net voor de grens en speelt de opgenomen invoer verder af. De spelcode voert de laatste verandering zelf uit; het script stuurt nooit zelf een event. Alle 131 controles slagen, in ongeveer een minuut.
+
+| Doelen | Opgenomen handeling | Aangepast in de kopie | Tegenproef zonder event |
+|---|---|---|---|
+| ID 39 | Loon na een dienst als maaier | Saldo, zodat het eindigt op 50.001 | Eindsaldo 50.000; start boven de grens |
+| ID 8 | Mechanica trainen | Niveau net onder 10 | Niveau 8 naar 9 |
+| ID 13–36 | Gesprek met de oom | Relatie op 99 en welke Sim de gesprekspartner is | Relatie vanaf 90 |
+| ID 37 | Zelfde gesprek | Relaties, zodat het gemiddelde 99 wordt | Gemiddelde blijft onder 99 |
+| ID 38 | Ruzie met de oom | Relatie op -99 en gesprekspartner Bigbucks | Relatie vanaf -90 |
+| ID 41–48 | Einde van een dienst als maaier | Baan, niveau, score en vaardigheden | Promotie van rang 2 naar 3 |
+| ID 1–6 | Gesprek dat een doelgroep afrondt | Doelvlaggen en welk gesprek loopt, voor alle 29 doelgroepen | Een andere groep staat nog open; in het laatste hoofdstuk ook groepen 1–5 zonder finale |
+
+Dit bewijst dat de echte speler de verandering herkent en precies het bedoelde event stuurt. Het bewijst niet dat een doel in een normaal spel haalbaar is. Bij de vrienden, banen en hoofdstukken is ook de context van de handeling aangepast: de andere 23 gesprekken, de andere zeven minigames en de latere verhaalgesprekken zelf zijn niet gespeeld. Een geladen toestand telt als Casual (`save_state`), dus Ranked is hiermee niet getest.
+
+Twee aandachtspunten voor wie de test aanpast. Een controlepunt vlak voor de promotietest mist het event, omdat de sessie eerst één frame moet zien; het script begint daarom binnen de aftelling ervoor. De opnamen horen bij een speler met dezelfde recompiler-timing.
+
+```powershell
+python tests/achievements/forced.py --exe <TheSimsBustinAgain.exe> --rom <rom.gba> --work out/forced-check --recording <opname-000001.replay> --argument <opname-met-ruzie-000001.replay>
+```
+
+De opnamen staan alleen lokaal en worden door Git genegeerd. De eerste moet een gesprek, mechanica, het eerste doel en een maaidienst bevatten, de tweede een ruzie met de oom.
 
 ### Handmatige test 1: eerste echte unlock
 
