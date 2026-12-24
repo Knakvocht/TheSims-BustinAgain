@@ -22,6 +22,8 @@ if [[ -d "$toolchain" ]]; then
         "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON"
         "-DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON"
         "-DGBARECOMP_COMPILER_CACHE=OFF"
+        # The sysroot search rules above hide this copy; without it CMake wants Git.
+        "-DGBARECOMP_TOMLPP_INCLUDE_DIR=$project_root/external/gbarecomp/third_party/tomlpp"
         "-DCMAKE_C_FLAGS=\"-B$toolchain/usr/bin/\""
         "-DCMAKE_CXX_FLAGS=\"-B$toolchain/usr/bin/\""
     )
