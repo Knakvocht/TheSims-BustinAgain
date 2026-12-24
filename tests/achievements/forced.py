@@ -79,7 +79,6 @@ def run(exe, rom, folder, state, inputs):
     folder.mkdir(parents=True)
     (folder / "start.state").write_bytes(state)
     (folder / "input.csv").write_text("\n".join(inputs) + "\n", encoding="utf-8")
-    copy = player.stage(exe, folder / "player")
     config = folder / "game.toml"
     config.write_text('[game]\nname = "The Sims Bustin\' Again"\n[video]\nscreen = "raw"\n[audio]\nshadow = false\n',
                       encoding="utf-8")
@@ -87,7 +86,7 @@ def run(exe, rom, folder, state, inputs):
     def launch(session):
         with (folder / "run.log").open("wb") as log:
             return subprocess.run(
-                [str(copy), "--no-launcher", "--no-window", "--config", str(config), "--rom", str(rom), "--bios", "",
+                [str(exe), "--no-launcher", "--no-window", "--config", str(config), "--rom", str(rom), "--bios", "",
                  "--bios-skip-intro", "--save-path", str(folder / "private.sav"),
                  "--state-dir", str(folder), "--load-state", str(folder / "start.state"),
                  "--dump-state", str(folder / "end.state"), "--frames", str(len(inputs))],
@@ -152,6 +151,7 @@ def main():
     work.mkdir(parents=True, exist_ok=False)
     first = Recording(args.recording.resolve(strict=True))
     second = Recording(args.argument.resolve(strict=True))
+    exe = player.stage(exe, work / "player")  # One private copy; every run has its own folder.
     pool = ThreadPoolExecutor(6)
 
     def until(recording, index, ready, name, steps=(100, 20), limit=1200):
