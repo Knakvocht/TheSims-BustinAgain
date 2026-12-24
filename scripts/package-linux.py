@@ -74,6 +74,11 @@ def stage_bundle(bundle):
     launcher = bundle / "TheSimsBustinAgainLauncher"
     stage_file(PROJECT / "scripts/start-linux-bundle.sh", launcher)
     launcher.chmod(0o755)
+    identity = hashlib.sha256()
+    for path in sorted(path for path in bundle.rglob("*") if path.is_file()):
+        identity.update(path.relative_to(bundle).as_posix().encode() + b"\0")
+        identity.update(hashlib.sha256(path.read_bytes()).digest())
+    (bundle / "bundle-id").write_text(identity.hexdigest() + "\n")
     subprocess.run([sys.executable, PROJECT / "scripts/stage-linux-toolchain.py", bundle / "toolchain"], check=True)
 
 

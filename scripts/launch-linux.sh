@@ -22,6 +22,8 @@ if [[ -d "$toolchain" ]]; then
         "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON"
         "-DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON"
         "-DGBARECOMP_COMPILER_CACHE=OFF"
+        # CMake cannot detect this itself when the folder name contains a space.
+        "-DCMAKE_LIBRARY_ARCHITECTURE=x86_64-linux-gnu"
         # The sysroot search rules above hide this copy; without it CMake wants Git.
         "-DGBARECOMP_TOMLPP_INCLUDE_DIR=$project_root/external/gbarecomp/third_party/tomlpp"
         "-DCMAKE_C_FLAGS=\"-B$toolchain/usr/bin/\""
@@ -55,6 +57,11 @@ if [[ -n "${SIMS_LAUNCHER_DATA:-}" ]]; then
 else
     build_dir="$data_dir/linux-build-$rom_key"
 fi
+if [[ -d "$toolchain" ]]; then
+    # Like the Windows cache: another release or location gets its own build.
+    # Ninja only compares file times, which an unpacked update may not advance.
+    build_dir+="-$({ printf '%s\n' "$project_root"; cat -- "$project_root/bundle-id"; } | sha256sum | cut -c1-16)"
+fi
 mkdir -p "$data_dir/saves"
 mkdir -p "$build_dir/title-resources"
 exec 9>"$build_dir/preparation.lock"
@@ -76,11 +83,6 @@ if [[ ! -s "$title_dir/title-splash.resource" || ! -s "$title_dir/title-menu.res
     (cd "$work" && ./encoder)
     mv "$work/"*.resource "$title_dir/"
     printf '%s' "$signature" > "$title_dir/inputs"
-fi
-# Launcher data can outlive the folder an older version was unpacked in.
-configured=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' "$build_dir/CMakeCache.txt" 2>/dev/null || true)
-if [[ -n "$configured" && ! "$configured" -ef "$project_root" ]]; then
-    rm -rf -- "$build_dir/CMakeCache.txt" "$build_dir/CMakeFiles"
 fi
 if ! grep -Fxq -- "GBARECOMP_ROM:FILEPATH=$rom_path" "$build_dir/CMakeCache.txt" 2>/dev/null; then
 cmake -S "$project_root" -B "$build_dir" -G Ninja \

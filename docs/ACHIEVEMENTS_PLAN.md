@@ -472,13 +472,22 @@ Gecontroleerd op 24 december 2026:
 
 - **Titelscherm.** Beide ontwerpbestanden op deze pc zijn gelijk aan die in de gepubliceerde Windows-zip. Een opname van een releasebuild met het eigen titelscherm (13 december, 1.999 frames) wordt door de speler met achievements en het gecorrigeerde tasadres bitgelijk herhaald, met de titelbestanden geladen. De RecompLauncher-testbundel bevat deze bestanden niet en toont daarom het originele titelscherm.
 - **Spelercode.** Tussen de tag en deze branch verandert in `src/`, `patches/` en `config/` alleen de achievementcode, `config/achievements.json` en de koppeling in `game_entry.cpp`. Saves, instellingen, mods en Discord-code zijn niet gewijzigd.
-- **Bron in de Windows-zip.** De broncode in die zip is ouder dan de tag: `sims_title_overlay.h`, `sims_aero.h`, `sims_launcher_shell.h` en de aanroep in `host_window.cpp` verschillen. Die aanroep staat nog niet in `patches/gbarecomp-sims-title-overlay.patch`.
-- **Pakketscript.** `scripts/assemble-release-from-bases.py` neemt de achievementbron, de SDK, `CMakeLists.txt` en `game_entry.cpp` niet mee. Breid `SOURCE_FILES` uit of maak de bundels opnieuw; controleer daarna de volledige voorbereiding op Windows en Linux.
-- **Versie.** `SIMS_ACHIEVEMENTS_VERSION` is leeg en moet de releaseversie worden.
+- **Bron in de Windows-zip.** De broncode in die zip was ouder dan de tag: `sims_title_overlay.h`, `sims_aero.h` en `sims_launcher_shell.h`. Het nieuwe pakket bevat de versies uit de repository. Ze veranderen de voorbereide speler niet: de overlay wordt niet meegebouwd (`SIMS_TITLE_OVERLAY` staat uit) en de andere twee horen bij de launcher, waarvan het uitvoerbare bestand gelijk is gebleven.
+
+### Releasepakketten v0.3.0-alpha.1
+
+Gemaakt en gecontroleerd op 24 december 2026, zonder venster en zonder geluid:
+
+- **Pakketscript.** `scripts/assemble-release-from-bases.py` gebruikt nu de openbare pakketten van v0.2.0-alpha.2 als basis en vervangt alle eigen broncode door de vastgelegde bestanden uit de repository, plus de SDK op de vastgezette commit. Het script zet `SIMS_ACHIEVEMENTS_VERSION` in de pakketten en weigert te werken met niet-vastgelegde wijzigingen.
+- **Titelscherm.** Alle zes talen gebruiken dezelfde twee voorbereide logo's: groot op het startscherm, klein in het hoofdmenu en bij Opties. De logo's uit beide nieuwe pakketten zijn bytegelijk aan die van v0.2.0, en het in het geheugen aangepaste spel heeft dezelfde SHA-1 (`74c5e20f…`). De titelopname van 1.999 frames wordt op Windows en Linux bitgelijk herhaald.
+- **Windows.** Volledige offline voorbereiding vanuit een schone map in 166 seconden. Daarna slaagden `player.py` en alle 151 gevallen van `forced.py`. Beide eigen speelopnamen gaven hetzelfde resultaat als eerder.
+- **Linux.** Voor het eerst een native speler met achievements gebouwd en uitgevoerd, in een lokale QEMU-VM zonder netwerk en met de meegeleverde Ubuntu-toolchain en glibc. De titelopname, de speelopname met doelen 1 en 2 en de lamakoop (doel 40, met tegenproef) kloppen. De VM heeft geen Bash; daarom voerde de test dezelfde opdrachten uit als `launch-linux.sh`. Dat script zelf is met nagebootste hulpprogramma's getest. Venster, geluid en controller zijn daar niet getest.
+- **Hersteld in Linux.** CMake zocht toml++ alleen binnen de toolchain en eiste daardoor Git op de pc. Een update over een bestaande installatie kon de oude speler laten staan, omdat Ninja alleen naar bestandstijden kijkt. Elk pakket krijgt nu via `bundle-id` een eigen voorbereiding, net als op Windows. Een map met een spatie in de naam werkt nu ook.
+- **Let op.** `SIMS_ACHIEVEMENTS_VERSION` is een CMake-cachewaarde. Het is niet gecontroleerd of RecompLauncher na een update zelf opnieuw voorbereidt.
 
 ### Nog handmatig te controleren
 
-- Bouw en start een native Linux-speler met achievements. Alleen de adapter en het transport zijn daar getest.
+- Start de Linux-release op een echte Linux-pc met venster, geluid en controller. De speler is alleen headless in een VM getest.
 - Speel de routes uit fase 2–5 op Windows en Linux met aparte testsaves. Controleer per ID de grenswaarde, een mislukte poging, de geslaagde actie en herladen. Vergelijk ook alternatieve routes met de bedoelde voorwaarden.
 - Controleer in een privétest met de officiële launcher de classificatie bij normaal spel, cheats, herstellen en laden. Controleer na reconnect en procesherstart de profielsynchronisatie, dubbele meldingen en offline verdiende voortgang.
 - Controleer Beaten bij de vijf progression-doelen plus het win-doel en Mastered bij alle 50. Laat de teksten, voorwaarden en punten beoordelen door de developer hub.

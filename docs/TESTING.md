@@ -1,5 +1,16 @@
 # Testing
 
+## v0.3.0-alpha.1 packages, headless (2026-12-24)
+
+- Windows: offline preparation from a clean folder, the 1,999-frame title
+  recording, the player checks and all 151 forced goal cases passed.
+- Linux: a native player with achievements was built for the first time, in a
+  network-less VM using only the bundled Ubuntu toolchain. The same title
+  recording matched bit-identically and goals 1, 2 and 40 unlocked as on Windows.
+  `launch-linux.sh` itself was tested with stub tools because the VM has no Bash.
+- Both prepared title images are byte-identical to v0.2.0 on both platforms.
+- Not tested for this release: windowed play, audio and controllers.
+
 ## Achievements, headless (2026-12-24)
 
 - All achievement suites and the eight-case matrix pass on Windows and in an

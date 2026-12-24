@@ -115,7 +115,11 @@ def linux(base, output, version):
     replacements = {prefix + name: data for name, data in sources(LINUX_PATHS, version).items()}
     replacements[prefix + "recomplauncher.json"] = source_bytes("recomplauncher.json")
     replacements[prefix + "TheSimsBustinAgainLauncher"] = source_bytes("scripts/start-linux-bundle.sh")
-    # Ninja rebuilds an existing player only for sources newer than that build.
+    # launch-linux.sh keeps one prepared player per bundle identity.
+    identity = hashlib.sha256(LINUX_SHA.encode())
+    for name in sorted(replacements):
+        identity.update(name.encode() + b"\0" + hashlib.sha256(replacements[name]).digest())
+    replacements[prefix + "bundle-id"] = f"{version} {identity.hexdigest()}\n".encode()
     now = int(time.time())
     with tarfile.open(base, "r|gz") as original, tarfile.open(output, "w|gz", compresslevel=3) as result:
         for entry in original:
