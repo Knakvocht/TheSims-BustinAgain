@@ -82,7 +82,7 @@ constexpr const char* activity_events[] = {
 constexpr unsigned rank_base = 0x4085;
 constexpr unsigned job_count = 8;
 constexpr unsigned activity_count = sizeof(activity_events) / sizeof(*activity_events);
-constexpr unsigned active_inventory = 0x03003AB0; // world + 0xF8 + 13 * 8
+constexpr unsigned active_inventory = 0x03003AB8; // carried bag (8 slots); 0x03003AB0 is the 50-slot home storage
 constexpr unsigned llama = 200, paper = 210, recliner = 82;
 constexpr unsigned llama_bit = 1u << 8, paper_bit = 1u << 9, chair_bit = 1u << 10;
 
@@ -297,7 +297,8 @@ std::uint32_t AchievementsSession::read_ram(std::uint32_t address, std::uint8_t*
 }
 
 void AchievementsSession::frame(std::uint64_t frame_count, std::uint64_t state_epoch,
-                               const std::uint8_t* ewram, const std::uint8_t* iwram) {
+                               const std::uint8_t* ewram, const std::uint8_t* iwram,
+                               const char* casual_reason) {
     if (!enabled_ || !ewram || !iwram) return;
     if (initialized_ && last_frame_ == frame_count && last_epoch_ == state_epoch && !slot_loaded_) return;
 
@@ -309,6 +310,10 @@ void AchievementsSession::frame(std::uint64_t frame_count, std::uint64_t state_e
         initialized_ = true;
         const char* cheats = std::getenv("GBARECOMP_CHEATS");
         if (cheats && *cheats) rl_ach_casual("cheats");
+    }
+    if (casual_reason && !host_casual_) {
+        rl_ach_casual(casual_reason);
+        host_casual_ = true;
     }
     if (last_epoch_ != state_epoch || frame_count < last_frame_) {
         activity_ = {};

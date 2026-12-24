@@ -65,10 +65,10 @@ void transition(Session& session, std::uint8_t* ram, unsigned id, bool live) {
         call(Session::show_promotion);
     } else {
         const unsigned kind = id == 40 ? 200 : id == 49 ? 210 : 82;
-        put(ram, 0x3a40, 0x03003ab0);
+        put(ram, 0x3a40, 0x03003ab8);
         put(ram, 0x4334, 43);
         ram[0x21cc] = id == 40 ? 5 : 11;
-        call(Session::inventory_add, 0x03003ab0, kind, 0, id == 50 ? 0x0802E00F : 0x08042A8D);
+        call(Session::inventory_add, 0x03003ab8, kind, 0, id == 50 ? 0x0802E00F : 0x08042A8D);
         call(Session::inventory_written, 0x03003D4C, kind, 0, 0x0802015D);
         if (id == 50) return;
         if (id == 40) {
@@ -150,7 +150,8 @@ int run_matrix(Session& session, std::string_view scenario, std::uint8_t* ewram,
         reset(Session::load_world);
         collect(false);
         return 0;
-    } else if (scenario == "matrix_clean" || scenario == "matrix_cheats") {
+    } else if (scenario == "matrix_clean" || scenario == "matrix_cheats" ||
+               scenario == "matrix_mod_cheats") {
         collect(true);
     } else {
         return 13;

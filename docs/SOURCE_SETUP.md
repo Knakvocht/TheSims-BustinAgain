@@ -64,6 +64,10 @@ cmake -S external/gbarecomp -B external/gbarecomp/build-mingw -G Ninja `
 cmake --build external/gbarecomp/build-mingw --target gba_recompile --parallel 4
 ```
 
+Release tools need `GBARECOMP_CPU_TIMING_IMPLEMENTATION=HLE`, the default for a
+fresh directory. An older `CMakeCache.txt` may still hold `LLE`; check it before
+staging a release. Diagnostic replays only match the timing they were made with.
+
 The upstream build may fetch toml++ if its headers are unavailable. Supply
 your legally obtained multilingual USA/Europe rev0 ROM locally at the path
 expected by `scripts/build-native.ps1`; verify it with `scripts/inspect-rom.ps1`.

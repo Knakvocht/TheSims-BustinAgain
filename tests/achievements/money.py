@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from fake_launcher import main, receive, send
+from fake_launcher import list_accepted, main, receive, send
 
 root = Path(__file__).resolve().parents[2]
 draft = json.loads((root / "config/achievements.json").read_text())
@@ -23,8 +23,7 @@ def verify(stream, index):
         assert not event.get("earlier") and event["frame"] > 0
     send(stream, {"t": "list", "achievements": draft["achievements"],
                   "unlocked": [achievement["id"]] if index else []})
-    reply = receive(stream)
-    assert reply["t"] == "list_ok" and reply["rules"] == 0, reply
+    list_accepted(stream)
     send(stream, {"t": "quiet"})
     load = receive(stream)
     assert load["t"] == "save_loaded", load
@@ -41,7 +40,7 @@ def verify(stream, index):
 def restart(stream, index):
     assert receive(stream)["t"] == "hello"
     send(stream, {"t": "list", "achievements": draft["achievements"], "unlocked": [39]})
-    assert receive(stream)["t"] == "list_ok"
+    list_accepted(stream)
     send(stream, {"t": "quiet"})
     assert receive(stream)["t"] == "save_loaded"
 
@@ -52,7 +51,7 @@ def online(stream, index, cheats=False):
         message = receive(stream)
         assert message["t"] == "casual" and message["reason"] == "cheats", message
     send(stream, {"t": "list", "achievements": draft["achievements"], "unlocked": []})
-    assert receive(stream)["t"] == "list_ok"
+    list_accepted(stream)
     send(stream, {"t": "quiet"})
     event = receive(stream)
     assert event["t"] == "event" and event["name"] == achievement["event"], event

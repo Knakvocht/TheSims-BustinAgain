@@ -11,6 +11,9 @@ import tempfile
 import threading
 import time
 import uuid
+import weakref
+
+_deferred = weakref.WeakKeyDictionary()
 
 
 def send(stream, message):
@@ -19,6 +22,22 @@ def send(stream, message):
 
 
 def receive(stream):
+    if _deferred.get(stream):
+        return _deferred[stream].pop(0)
+    return read_message(stream)
+
+
+def list_accepted(stream):
+    """Wait for list_ok. After a reconnect the game may legitimately send its next
+    messages before it has read the list; keep those, in order, for receive()."""
+    early = _deferred.setdefault(stream, [])
+    while (message := read_message(stream))["t"] != "list_ok":
+        early.append(message)
+    assert message["rules"] == 0, message
+    return message
+
+
+def read_message(stream):
     line = stream.readline()
     if not line:
         raise RuntimeError("Connection closed before expected message")
@@ -66,6 +85,7 @@ def serve_windows(session, ready, handler, rounds):
         fd = msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY)
         with os.fdopen(fd, "r+b", buffering=0) as stream:
             handler(stream, index)
+            assert not _deferred.get(stream), _deferred[stream]
             if index == rounds - 1:
                 # The client closes at shutdown; no unlocks or other messages allowed.
                 try:
@@ -89,6 +109,7 @@ def serve_unix(session, ready, handler, rounds):
             connection, _ = server.accept()
             with connection, connection.makefile("rwb", buffering=0) as stream:
                 handler(stream, index)
+                assert not _deferred.get(stream), _deferred[stream]
                 if index == rounds - 1:
                     assert not stream.readline()
 

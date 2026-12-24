@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from fake_launcher import main, receive, send
+from fake_launcher import list_accepted, main, receive, send
 
 draft = json.loads((Path(__file__).resolve().parents[2] / "config/achievements.json").read_text())
 items = {item["id"]: item for item in draft["achievements"]}
@@ -23,7 +23,7 @@ def expect(stream, kind, **fields):
 
 def start(stream, unlocked):
     send(stream, {"t": "list", "achievements": draft["achievements"], "unlocked": unlocked})
-    expect(stream, "list_ok", rules=0)
+    list_accepted(stream)
     send(stream, {"t": "quiet"})
 
 

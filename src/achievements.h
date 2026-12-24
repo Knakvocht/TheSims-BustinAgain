@@ -31,8 +31,11 @@ public:
     void guest_entry(std::uint32_t pc, std::uint32_t arg0, const std::uint8_t* iwram,
                      std::uint32_t arg1 = 0, std::uint32_t arg2 = 0, std::uint32_t link = 0);
 
+    // casual_reason: set while a host feature alters the game (mod cheats).
+    // Reported once per process, before any event of that frame.
     void frame(std::uint64_t frame_count, std::uint64_t state_epoch,
-               const std::uint8_t* ewram, const std::uint8_t* iwram);
+               const std::uint8_t* ewram, const std::uint8_t* iwram,
+               const char* casual_reason = nullptr);
 
 private:
     void observe_activity(std::uint32_t pc, std::uint32_t arg0, std::uint32_t arg1,
@@ -66,6 +69,7 @@ private:
 
     bool enabled_ = false;
     bool initialized_ = false;
+    bool host_casual_ = false;
     std::uint64_t last_frame_ = 0;
     std::uint64_t last_epoch_ = 0;
     const std::uint8_t* ewram_ = nullptr;

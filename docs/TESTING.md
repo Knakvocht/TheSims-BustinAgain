@@ -1,5 +1,48 @@
 # Testing
 
+## v0.3.0-alpha.1 packages, headless (2026-12-24)
+
+- Windows: offline preparation from a clean folder, the 1,999-frame title
+  recording, the player checks and all 151 forced goal cases passed.
+- Linux: a native player with achievements was built for the first time, in a
+  network-less VM using only the bundled Ubuntu toolchain. The same title
+  recording matched bit-identically and goals 1, 2 and 40 unlocked as on Windows.
+  `launch-linux.sh` itself was tested with stub tools because the VM has no Bash.
+- Both prepared title images are byte-identical to v0.2.0 on both platforms.
+- Not tested for this release: windowed play, audio and controllers.
+
+## Achievements, headless (2026-12-24)
+
+- All achievement suites and the eight-case matrix pass on Windows and in an
+  emulated, network-less Alpine Linux VM. No native Linux player was built.
+- A freshly prepared Windows player replayed 1,973 boot frames and 1,326
+  gameplay frames bit-identically, with and without a fake launcher session,
+  with zero dispatch misses or interpreted instructions. It reported a real
+  menu slot load once and no false events. No recording contains an earned goal.
+- Median replay time was 3.21 s without achievement code, 3.20 s with it and
+  3.22 s with a session (six runs each, within noise). Windowed frame pacing,
+  Ranked/Casual remain unverified. Details and commands are in
+  `docs/ACHIEVEMENTS_PLAN.md`, phase 6.
+- Replays are exact only between players built with the same recompiler CPU
+  timing. The results above used the local LLE tool. A player from the same
+  sources with the release (HLE) tool matched two December 13 release
+  recordings (first segments, 1,999 frames each) and diverged from the LLE
+  gameplay recording at frame 661, exactly like the December 16 and 20 releases.
+  Its plain boot and both cheat reports also passed.
+- Owner play test in a window, separate test save, SDK test mode: goals 1 and 2
+  unlocked once each in a new game, and loading that slot in a second session
+  unlocked nothing. Both recordings (37,994 and about 4,230 frames) replayed
+  exactly headless with the same result. Neither session recorded a clean exit
+  because the owner ended them with End task. A later windowed session closed
+  normally.
+- RecompLauncher 0.95.0-beta.2 with a private draft list: the local build got
+  all 50 goals, and goal 1, earned in play, was stored and synced. It shows as
+  Casual because the server never ranks drafts; the launcher itself recorded no
+  Casual reason. Loading a slot with chapter 1 complete unlocked nothing; a new
+  game in the same session then earned goals 1 and 2 without duplicates. Loading
+  a savestate made the launcher record the session as Casual. Ranked, Beaten and
+  Mastered remain unverified.
+
 ## Linux source build and menu smoke test (2026-12-16)
 
 - Built the updated bootstrap launcher and prepared the supported ROM in an

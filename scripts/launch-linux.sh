@@ -22,8 +22,12 @@ if [[ -d "$toolchain" ]]; then
         "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON"
         "-DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON"
         "-DGBARECOMP_COMPILER_CACHE=OFF"
-        "-DCMAKE_C_FLAGS=-B$toolchain/usr/bin/"
-        "-DCMAKE_CXX_FLAGS=-B$toolchain/usr/bin/"
+        # CMake cannot detect this itself when the folder name contains a space.
+        "-DCMAKE_LIBRARY_ARCHITECTURE=x86_64-linux-gnu"
+        # The sysroot search rules above hide this copy; without it CMake wants Git.
+        "-DGBARECOMP_TOMLPP_INCLUDE_DIR=$project_root/external/gbarecomp/third_party/tomlpp"
+        "-DCMAKE_C_FLAGS=\"-B$toolchain/usr/bin/\""
+        "-DCMAKE_CXX_FLAGS=\"-B$toolchain/usr/bin/\""
     )
 fi
 if [[ "${1:-}" != --build-only ]]; then
@@ -52,6 +56,11 @@ if [[ -n "${SIMS_LAUNCHER_DATA:-}" ]]; then
     build_dir="$data_dir/cache/linux-build-$rom_key"
 else
     build_dir="$data_dir/linux-build-$rom_key"
+fi
+if [[ -d "$toolchain" ]]; then
+    # Like the Windows cache: another release or location gets its own build.
+    # Ninja only compares file times, which an unpacked update may not advance.
+    build_dir+="-$({ printf '%s\n' "$project_root"; cat -- "$project_root/bundle-id"; } | sha256sum | cut -c1-16)"
 fi
 mkdir -p "$data_dir/saves"
 mkdir -p "$build_dir/title-resources"

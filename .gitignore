@@ -1,6 +1,7 @@
 # User-supplied copyrighted inputs
 ROM/*.gba
 ROM/*.sav
+ROM/*.state[0-9]
 bios/*.bin
 rom.cfg
 
