@@ -12,6 +12,12 @@
   3.22 s with a session (six runs each, within noise). Windowed frame pacing,
   Ranked/Casual and real unlocks remain unverified. Details and commands are in
   `docs/ACHIEVEMENTS_PLAN.md`, phase 6.
+- Replays are exact only between players built with the same recompiler CPU
+  timing. The results above used the local LLE tool. A player from the same
+  sources with the release (HLE) tool matched two December 13 release
+  recordings (first segments, 1,999 frames each) and diverged from the LLE
+  gameplay recording at frame 661, exactly like the December 16 and 20 releases.
+  Its plain boot and both cheat reports also passed.
 
 ## Linux source build and menu smoke test (2026-12-16)
 

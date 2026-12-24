@@ -148,12 +148,21 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 | 5 | Llama, jobs, aankoop, stoel (40–50) | Valide item-, job- en contextrules, specifieke negatieve scenario's, missable/bonus bevestiging. | Fase 2, gerichte traces | Nieuwe draftregels verwijderen; werkende set bewaren. |
 | 6 | Integrale validatie | 50/50 positief en negatief getest, totaal 400, alle titels en beschrijvingen origineel voor Bustin' Again, Beaten/Mastered, Windows/Linux, Ranked/Casual, save/load/new game/reconnect, offline standalone, geen regressie in performance/presence of preparation. Akkoord developer hub. | Alle mappings, releasekwaliteit en setreview | Lijstversie herstellen of tijdelijk incompatibel maken; geen unlockgegevens wissen, SDK-feature in vorige playerbuild uitschakelen. |
 
-### Bestandsscope eerstvolgende implementatie
+### Eerstvolgende concrete taak
 
-- `CMakeLists.txt`, gepinde SDK-bronreferentie onder `external/` of bestaande dependency-mechaniek; zo nodig relevante preparation/packaging scripts en `docs/THIRD_PARTY_NOTICES.md`.
-- `src/game_entry.cpp` voor framecallback/lifecycle. Een kleine `src/achievements.cpp` en eventueel header voor SDK/reader houden Discord ongemoeid. Gebruik `active_bus()`.
-- Kleine geïsoleerde SDK/mock-test onder `tests/`. Runtimewijziging alleen als callback geen zuivere frame/lifecyclegrens biedt. Fase 2 mogelijk gerichte save-load- en cheatstatus-hook via gepinde GBARecomp-patches, plus guest slotload-identificatie. Eerst bestaande mechanismen beoordelen.
-- `recomplauncher.json` hoeft voor achievements volgens het officiële format niet te veranderen. `src/local_launcher.cpp` uitsluitend wijzigen indien sessie-overerving of child-lifetime test een defect aantoont.
+Verdien op een aparte testsave het eerste doel (ID 1) met de testspeler en bewaar de opname. De stappen staan bij fase 6 onder "Handmatige test 1". Daarna volgt handmatige test 2 met de officiële launcher.
+
+### Stand per fase tegenover de oorspronkelijke opdracht
+
+| Fase | Klaar | Nog open |
+|---|---|---|
+| 0 | Inventaris, ontwerp en roadmap | 30 RA-ID's, exacte RA-voorwaarden, missable-tags en de geregistreerde RA-hash |
+| 1 | Communicatie op Windows en Linux met de fake launcher | Handshake met de officiële launcher |
+| 2 | ID 39 in code en synthetische tests | Een echte unlock en de verwerking door RecompLauncher; deze acceptatie-eis is dus nog niet gehaald |
+| 3–5 | Overige 49 doelen in code en synthetische tests | Controle van de voorwaarden in echte gameplay |
+| 6 | Headless matrix en regressies op Windows en Linux, echte Windows-speler | Officiële Ranked/Casual, Beaten/Mastered en synchronisatie, native Linux-speler |
+
+De eigen titels en beschrijvingen vervangen de RA-teksten op besluit van de eigenaar.
 
 ## Teststrategie
 
@@ -347,7 +356,13 @@ De volledige offline voorbereiding is met de achievementbroncode uitgevoerd in e
 
 Geen van deze opnamen bevat een behaald doel. Een echte unlock vanuit gameplay is dus nog niet waargenomen. Discord Presence is in deze tests bewust afgewezen met een ongeldig applicatie-ID en is niet vergeleken.
 
-De spelers uit de eerdere releasebuilds van 16 en 20 december wijken op deze twee opnamen af (gameplay vanaf frame 661, alleen IWRAM). Een nieuwe build van de broncode van vóór de achievements, met de huidige recompiler, doet dat op geen van beide opnamen. De releasebuilds gebruikten een ander recompilerbestand. De oorzaak is niet onderzocht.
+**Waarom releasebuilds op deze opnamen afwijken.** De releasebuilds van 16 en 20 december volgen de gameplayopname tot frame 661. De oorzaak is de timinginstelling van de recompiler, geen aangetoonde spelfout:
+
+- De lokale `build-mingw` heeft `GBARECOMP_CPU_TIMING_IMPLEMENTATION=LLE` in de CMake-cache en telt cycli per instructie. De recompiler van de releases gebruikt `HLE` en telt per codeblok. `HLE` is ook de standaard en de instelling die GBARecomp voor releases eist.
+- Met dezelfde achievementbron, dezelfde compiler en alleen de releaserecompiler wijkt de nieuwe speler ook af op frame 661. Hij herhaalt wel twee opnamen van een releasebuild (13 december, eerste segment van elk 1.999 frames) bitgelijk. De LLE-speler zonder achievementcode wijkt op die opnamen juist af.
+- Een opname is dus alleen exact te herhalen met een speler met dezelfde timinginstelling. `stage-local-bundle.py` kopieert altijd de recompiler uit `build-mingw`. Controleer die instelling vóór een release.
+
+De resultaten hierboven komen van de LLE-speler. Met de HLE-speler slagen ook de start met lege save en beide cheatmeldingen, en de releaseopname blijft bitgelijk met de achievementcode actief in de testmodus van de SDK. De doorvoer is met HLE niet gemeten.
 
 De launcher bepaalt per unlock de classificatie Ranked of Casual. De fake launcher controleert alleen het berichtenverkeer.
 
@@ -366,6 +381,36 @@ De echte speler vraagt een lokaal voorbereide build, de eigen ROM en eigen opnam
 ```powershell
 python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gba> --work out/player-check --replay <opname.replay>
 ```
+
+### Handmatige test 1: eerste echte unlock
+
+Nodig omdat geen opname een behaald doel bevat. De testspeler staat klaar in `out/achievements-phase6/hle-bundle`, met een lege save in `out/achievements-phase6/hle-data`. Hij gebruikt geen bestaande save, account of launcher. Alleen de headless start is gecontroleerd, niet de start in een venster.
+
+1. Sluit RecompLauncher af en open PowerShell in de projectmap.
+2. Start de testspeler:
+
+   ```powershell
+   $w="$PWD\out\achievements-phase6"; $env:RL_ACH_TEST="$PWD\config\achievements.json"; $env:RL_ACH_TEST_LOG="$w\unlock-$(Get-Date -Format HHmmss).log"; & "$w\hle-bundle\TheSimsBustinAgainLauncher.exe" --play "--data=$w\hle-data" | Out-Host
+   ```
+
+3. Begin een nieuw spel en rond de eerste doelenlijst volledig af. Gebruik geen cheats of savestates. Sla daarna in het spel op en sluit het spel normaal af. Houd de sessie met de unlock onder een uur, want oudere delen van de opname worden gewist.
+4. Verwacht in het nieuwe logbestand `unlock-*.log` één unlock met de titel "Small Steps, Big Plans".
+5. Start opnieuw met dezelfde opdracht, laad het slot, loop een minuut rond en sluit af. Verwacht in het tweede logbestand geen unlock.
+
+De opnamen komen in `diagnostics/replays` naast de speler onder `hle-data/cache`. Verwijder die map niet; daarmee is de unlock later headless te herhalen. Herhaal deze werkwijze voor andere ID's volgens de routes bij fase 2–5.
+
+### Handmatige test 2: officiële launcher
+
+Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.md) en de teksten van de [List Builder](https://recomplauncher.com/achievements/make), bekeken op 24 december 2026. De stappen zijn niet uitgevoerd. Ze vragen het eigen account en worden daarom door de eigenaar gedaan.
+
+1. Open de List Builder of, als het spel in de [developer hub](https://recompstore.com/hub) is geclaimd, het onderdeel Achievements onder PC recomps. Kies The Sims: Bustin' Again.
+2. Kies **Import JSON**, laad `config/achievements.json` en druk op **Save**. Dit bewaart een concept. Druk niet op **Send for Review**.
+3. Zet **Test in Your Launcher** aan. Unlocks tijdens de test tellen niet mee voor punten, maar blijven volgens de site daarna wel zichtbaar in de eigen launcher.
+4. Zet in RecompLauncher via Settings > Developers de Developer tools aan. Kies **Add a build** en de map `out/achievements-phase6/hle-bundle`. Stel de eigen ROM in. De launcher maakt een eigen voorbereiding en datamap; kopieer er geen bestaande save in.
+5. Behaal het eerste doel opnieuw. Noteer de melding en de classificatie. Start opnieuw, laad het slot en controleer dat er geen tweede melding komt.
+6. Behaal op een andere testsave een doel met een cheat aan en noteer of het Casual wordt.
+
+Nog onzeker: of een lokaal toegevoegde build aan de conceptlijst wordt gekoppeld, en of een concepttest Ranked, Beaten, Mastered en synchronisatie volledig laat zien. Vraag dit anders aan het launcherteam.
 
 ### Nog handmatig te controleren
 
