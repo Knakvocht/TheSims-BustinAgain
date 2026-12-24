@@ -28,8 +28,9 @@
   all 50 goals, and goal 1, earned in play, was stored and synced. It shows as
   Casual because the server never ranks drafts; the launcher itself recorded no
   Casual reason. Loading a slot with chapter 1 complete unlocked nothing; a new
-  game in the same session then earned goals 1 and 2 without duplicates. No
-  savestate was loaded, so that Casual report, Ranked, Beaten and Mastered remain unverified.
+  game in the same session then earned goals 1 and 2 without duplicates. Loading
+  a savestate made the launcher record the session as Casual. Ranked, Beaten and
+  Mastered remain unverified.
 
 ## Linux source build and menu smoke test (2026-12-16)
 
