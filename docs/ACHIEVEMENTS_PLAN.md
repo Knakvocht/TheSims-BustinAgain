@@ -150,15 +150,15 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 ### Eerstvolgende concrete taak
 
-Voer handmatige test 2 (fase 6) uit met de officiële launcher en een conceptlijst. Handmatige test 1 is op 24 december 2026 geslaagd voor ID 1 en 2.
+Rond handmatige test 2 (fase 6) af: controleer in de officiële launcher dat een geladen slot geen tweede unlock geeft en dat een doel na een savestate lokaal als Casual wordt vastgelegd. Handmatige test 1 en de eerste unlock via de officiële launcher zijn op 24 december 2026 geslaagd.
 
 ### Stand per fase tegenover de oorspronkelijke opdracht
 
 | Fase | Klaar | Nog open |
 |---|---|---|
 | 0 | Inventaris, ontwerp en roadmap | 30 RA-ID's, exacte RA-voorwaarden, missable-tags en de geregistreerde RA-hash |
-| 1 | Communicatie op Windows en Linux met de fake launcher | Handshake met de officiële launcher |
-| 2 | ID 39 in code en synthetische tests | Een echte unlock van ID 39 en de verwerking door RecompLauncher; deze acceptatie-eis is dus nog niet gehaald |
+| 1 | Communicatie op Windows en Linux met de fake launcher | Geen; de handshake met de officiële launcher werkt met een lokale build en conceptlijst |
+| 2 | ID 39 in code en synthetische tests | Een echte unlock van ID 39. De verwerking door RecompLauncher is alleen met ID 1 bevestigd |
 | 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | Controle van de andere 47 voorwaarden in echte gameplay |
 | 6 | Headless matrix en regressies op Windows en Linux, echte Windows-speler | Officiële Ranked/Casual, Beaten/Mastered en synchronisatie, native Linux-speler |
 
@@ -390,7 +390,7 @@ python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gb
 - Sessie 2, hetzelfde slot geladen, ongeveer 70 seconden: één laadmelding en geen unlock, terwijl beide doelen al voltooid in het slot staan.
 - Beide opnamen zijn daarna headless frame voor frame bitgelijk herhaald, met dezelfde unlocks en zonder dispatch-misses. Alleen het laatste frame van elke sessie heeft geen controlewaarde.
 - De checkpoints per 600 frames bevestigen de mapping: groep (0,0) is voltooid rond de eerste unlock en alle vijf groepen van rij 0 pas aan het einde, vlak voor hoofdstuk 2 begint.
-- Beide sessies missen de normale afsluitregel in de opname en het logboek. De eigenaar sloot het spel af met End task vanuit de taakbalk, wat het proces direct afbreekt. Windows registreerde geen crash en de testsave was daarna gewoon te laden. Normaal afsluiten met achievements actief is in een venster nog niet getest; gebruik daarvoor het kruisje of Exit Game.
+- Beide sessies missen de normale afsluitregel in de opname en het logboek. De eigenaar sloot het spel af met End task vanuit de taakbalk, wat het proces direct afbreekt. Windows registreerde geen crash en de testsave was daarna gewoon te laden. Normaal afsluiten werkt; dat bleek bij handmatige test 2.
 
 Deze test zegt niets over Ranked/Casual of de officiële launcher.
 
@@ -411,16 +411,25 @@ De opnamen komen in `hle-data/diagnostics/replays`. Verwijder die map niet; daar
 
 ### Handmatige test 2: officiële launcher
 
-Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.md) en de teksten van de [List Builder](https://recomplauncher.com/achievements/make), bekeken op 24 december 2026. De stappen zijn niet uitgevoerd. Ze vragen het eigen account en worden daarom door de eigenaar gedaan.
+**Gedeeltelijk uitgevoerd op 24 december 2026 door de eigenaar, met RecompLauncher 0.95.0-beta.2.**
 
-1. Open de List Builder of, als het spel in de [developer hub](https://recompstore.com/hub) is geclaimd, het onderdeel Achievements onder PC recomps. Kies The Sims: Bustin' Again.
+- De lokale build wordt aan `thesims-bustinagain` gekoppeld. De launcher laadde de conceptlijst met 50 doelen en 400 punten.
+- ID 1 is in echte gameplay behaald en verwerkt: 1 van 50, 5 van 400 punten, bron `event`, gesynchroniseerd met de site.
+- De launcher toont Casual. Lokaal staat `casual: false` zonder reden; de server geeft `ranked: false` met reden `draft`. De conceptstatus veroorzaakt dit dus, niet een melding van het spel. Ranked is met een conceptlijst niet te testen.
+- Zonder opgeslagen en gestarte conceptlijst kwam er geen lijst en geen unlock. Een headless herhaling van die sessie (40.463 frames, bitgelijk) laat zien dat ID 1 en 2 toen wel waren behaald.
+- Die sessie eindigde normaal, met achievements actief.
+- Nog open: herladen zonder tweede unlock, Casual na savestate of cheat, Beaten, Mastered en offline verdiende voortgang.
+
+Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.md) en de teksten van de [List Builder](https://recomplauncher.com/achievements/make), bekeken op 24 december 2026. Ze vragen het eigen account en worden daarom door de eigenaar gedaan.
+
+1. Open de List Builder en kies The Sims: Bustin' Again. Zet **Unlocks By** op **Events**. In de developer hub kan de lijst ook worden opgeslagen, maar daar staat geen testknop; laat **Live** daar uit.
 2. Kies **Import JSON**, laad `config/achievements.json` en druk op **Save**. Dit bewaart een concept. Druk niet op **Send for Review**.
-3. Zet **Test in Your Launcher** aan. Unlocks tijdens de test tellen niet mee voor punten, maar blijven volgens de site daarna wel zichtbaar in de eigen launcher.
+3. Klik onderaan bij **Test in Your Launcher** op **Start Testing**. Dat kan pas na het opslaan. Herstart daarna de launcher. Unlocks tijdens de test tellen niet mee voor punten en verdwijnen volgens de launcher als de test stopt.
 4. Zet in RecompLauncher via Settings > Developers de Developer tools aan. Kies **Add a build** en de map `out/achievements-phase6/hle-bundle`. Stel de eigen ROM in. De launcher maakt een eigen voorbereiding en datamap; kopieer er geen bestaande save in.
 5. Behaal het eerste doel opnieuw. Noteer de melding en de classificatie. Start opnieuw, laad het slot en controleer dat er geen tweede melding komt.
 6. Behaal op een andere testsave een doel met een cheat aan en noteer of het Casual wordt.
 
-Nog onzeker: of een lokaal toegevoegde build aan de conceptlijst wordt gekoppeld, en of een concepttest Ranked, Beaten, Mastered en synchronisatie volledig laat zien. Vraag dit anders aan het launcherteam.
+Nog onzeker: of een concepttest Beaten en Mastered volledig laat zien, en hoe Ranked vóór publicatie te controleren is. Vraag dit aan het launcherteam.
 
 ### Nog handmatig te controleren
 
