@@ -54,6 +54,7 @@ recomp_cache/
 external/gbarecomp/
 external/tsbodp/
 external/recomp-ui/
+external/RecompAchievements/
 
 # IDE and local tooling
 .vs/

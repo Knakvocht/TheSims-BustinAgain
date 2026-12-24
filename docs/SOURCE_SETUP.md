@@ -27,6 +27,8 @@ git -C external/recomp-ui checkout --detach f0a6c7d6a096513223cd490467490c01f41d
 git -C external/recomp-ui submodule update --init --recursive
 git clone --no-checkout https://github.com/DaBrown95/tsbodp.git external/tsbodp
 git -C external/tsbodp checkout --detach 44d92642817d5e590c82f787d9e359f307001790
+git clone --no-checkout https://github.com/elripalda/RecompAchievements.git external/RecompAchievements
+git -C external/RecompAchievements checkout --detach 493eca89f4951a6055008bcdba83e00ed39aeae5
 powershell -ExecutionPolicy Bypass -File scripts/apply-runtime-patches.ps1
 powershell -ExecutionPolicy Bypass -File scripts/import-tsbodp-symbols.ps1
 ```

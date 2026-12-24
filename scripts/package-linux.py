@@ -48,7 +48,7 @@ def stage_bundle(bundle):
     stage_file(PROJECT / "recomplauncher.json", bundle / "recomplauncher.json")
     stage_tracked(PROJECT, bundle, "CMakeLists.txt", "README.md", "game.toml",
                   "bootstrap", "src", "scripts", "config", "licenses", "docs", "assets", "patches", "tests")
-    for name in ("gbarecomp", "recomp-ui"):
+    for name in ("gbarecomp", "recomp-ui", "RecompAchievements"):
         relative = Path("external") / name
         stage_tracked(PROJECT / relative, bundle / relative)
 

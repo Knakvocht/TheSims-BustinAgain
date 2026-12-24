@@ -1,5 +1,10 @@
 # Third-party notices
 
+- RecompAchievements SDK is pinned to `493eca89f4951a6055008bcdba83e00ed39aeae5`,
+  Copyright (c) 2026 Ripalda, Recomp Achievements License 1.0. Its source and
+  license, including bundled rcheevos and cJSON MIT notices, are staged
+  with the offline preparation sources. RetroAchievements client support is disabled.
+
 - `patches/gbarecomp-sims-exit-menu.patch` records a 2026-12-09 local change
   to display the existing GBARecomp quit action on this Windows title's runtime
   menu. Original GBARecomp terms and notices still apply.

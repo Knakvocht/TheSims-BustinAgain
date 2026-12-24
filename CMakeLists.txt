@@ -6,6 +6,10 @@ if(SIMS_BOOTSTRAP_ONLY)
     return()
 endif()
 
+set(SIMS_ACHIEVEMENTS_VERSION "" CACHE STRING "Catalog release version (empty for local development)")
+set(RL_ACH_RETROACHIEVEMENTS OFF CACHE BOOL "Only RecompLauncher achievements" FORCE)
+add_subdirectory(external/RecompAchievements/sdk EXCLUDE_FROM_ALL)
+
 set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/gbarecomp"
     CACHE PATH "Path to the pinned GBARecomp checkout")
 set(RECOMP_UI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/recomp-ui"
@@ -50,8 +54,11 @@ gbarecomp_add_game(TheSimsBustinAgain
     SOURCES
         src/game_entry.cpp
         src/discord_presence.cpp
+        src/achievements.cpp
     WINDOW_TITLE "The Sims: Bustin' Again"
 )
+target_link_libraries(TheSimsBustinAgain PRIVATE rl_achievements)
+target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_ACHIEVEMENTS_VERSION="${SIMS_ACHIEVEMENTS_VERSION}")
 target_compile_definitions(TheSimsBustinAgain PRIVATE SIMS_BIOS_FREE=$<BOOL:${SIMS_BIOS_FREE}>)
 target_compile_definitions(gbarecomp_runtime PRIVATE SIMS_GAME_WINDOW_STYLE=1)
 target_include_directories(gbarecomp_runtime PRIVATE

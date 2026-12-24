@@ -1,16 +1,40 @@
 #include "game_entry.h"
+#include "achievements.h"
 #include "discord_presence.h"
 #include "runtime_bus_bridge.h"
+#include "runtime_arm.h"
 #include "gba_bus.h"
 #include "frame_timings.h"
 #include "sims_title_resources.h"
 #include <cstdio>
 #include <cstdlib>
 
+#ifndef SIMS_ACHIEVEMENTS_VERSION
+#define SIMS_ACHIEVEMENTS_VERSION ""
+#endif
+
 namespace {
 
 constexpr std::uint32_t kSceneIdAddress = 0x03004334;
-constexpr std::uint32_t kMoneyAddress = 0x03003954;
+constexpr std::uint32_t kMoneyAddress = sims::AchievementsSession::money_address;
+
+sims::AchievementsSession& achievement_session() {
+    static sims::AchievementsSession session(SIMS_ACHIEVEMENTS_VERSION);
+    return session;
+}
+
+void observe_guest_entry(std::uint32_t pc) {
+    using Session = sims::AchievementsSession;
+    if (pc != Session::add_money && pc != Session::load_world && pc != Session::new_world &&
+        pc != Session::finish_group && pc != Session::train_skill && pc != Session::advance_skill &&
+        pc != Session::increment_skill && pc != Session::write_relation &&
+        pc != Session::test_promotion && pc != Session::show_promotion &&
+        pc != Session::inventory_add && pc != Session::inventory_written &&
+        pc != Session::catalog_build) return;
+    const auto* bus = gbarecomp::active_bus();
+    achievement_session().guest_entry(pc, g_cpu.R[0], bus ? bus->iwram_ptr() : nullptr,
+                                      g_cpu.R[1], g_cpu.R[2], g_cpu.R[14]);
+}
 
 const char* scene_name(std::uint32_t scene) {
     static constexpr const char* kSceneNames[] = {
@@ -89,7 +113,18 @@ void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
     options.mod_game_id = "sims-bustin-out-us-eu";
     options.launcher_region = "USA/Europe";
     options.launcher_game_config = "game.toml";
-    options.extended_view_frame = &update_discord_scene;
+    options.extended_view_frame = [](const gbarecomp::ExtendedViewFrameInfo* frame) {
+        update_discord_scene(frame);
+        auto& achievements = achievement_session();
+        if (frame) {
+            if (const auto* bus = gbarecomp::active_bus())
+                achievements.frame(frame->frame_count, frame->state_epoch,
+                                   bus->ewram_ptr(), bus->iwram_ptr());
+            // Leave the runtime's existing debugger/provenance observer intact.
+            if (achievements.active() && !g_runtime_fn_entry_hook)
+                g_runtime_fn_entry_hook = &observe_guest_entry;
+        }
+    };
 }
 
 }  // namespace

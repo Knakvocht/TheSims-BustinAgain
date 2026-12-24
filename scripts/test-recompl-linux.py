@@ -18,13 +18,15 @@ class LinuxBridgeTests(unittest.TestCase):
             player.touch()
             (data / "prepared-player.txt").write_text(str(player), encoding="utf-8")
             (data / "config.ini").write_text("[Launcher]\nscale=5\nvolume=40\nfullscreen=1\n", encoding="utf-8")
-            with patch.object(launcher.os, "execve") as execute:
+            with patch.dict(launcher.os.environ, {"RL_SESSION": "/tmp/sims-fake-launcher.sock"}), \
+                    patch.object(launcher.os, "execve") as execute:
                 launcher.play(data)
             _, args, env = execute.call_args.args
             self.assertIn("--fullscreen=1", args)
             self.assertEqual(args[args.index("--scale") + 1], "5")
             self.assertEqual(args[args.index("--volume") + 1], "40")
             self.assertEqual(env["SIMS_DATA_DIRECTORY"], str(data))
+            self.assertEqual(env["RL_SESSION"], "/tmp/sims-fake-launcher.sock")
 
     def test_rejects_player_outside_cache(self):
         with tempfile.TemporaryDirectory() as temporary:

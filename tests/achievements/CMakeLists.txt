@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(SimsAchievementCommunication LANGUAGES C CXX)
+set(RL_ACH_RETROACHIEVEMENTS OFF CACHE BOOL "Only RecompLauncher achievements" FORCE)
+add_subdirectory(../../external/RecompAchievements/sdk sdk EXCLUDE_FROM_ALL)
+add_executable(achievement_client client.cpp matrix.cpp ../../src/achievements.cpp)
+target_include_directories(achievement_client PRIVATE ../../src)
+target_link_libraries(achievement_client PRIVATE rl_achievements)
+target_compile_features(achievement_client PRIVATE cxx_std_17)

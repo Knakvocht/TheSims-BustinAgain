@@ -1,0 +1,368 @@
+{
+  "format": 1,
+  "game": "thesims-bustinagain",
+  "source": "events",
+  "console": "gba",
+  "copies": [
+    "sha1:fb5662172fadebf4577f6f6f163741fc041c11e6"
+  ],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Small Steps, Big Plans",
+      "description": "Complete your first group of goals in SimValley.",
+      "points": 5,
+      "type": "progression",
+      "event": "simvalley_first_goals"
+    },
+    {
+      "id": 2,
+      "title": "Beyond the Barn Doors",
+      "description": "Complete all five goal groups in Chapter 1.",
+      "points": 5,
+      "type": "progression",
+      "event": "simvalley_chapter_one"
+    },
+    {
+      "id": 3,
+      "title": "Clocking In",
+      "description": "Complete all six goal groups in Chapter 2.",
+      "points": 10,
+      "type": "progression",
+      "event": "simvalley_chapter_two"
+    },
+    {
+      "id": 4,
+      "title": "Room to Grow",
+      "description": "Complete all six goal groups in Chapter 3.",
+      "points": 10,
+      "type": "progression",
+      "event": "simvalley_chapter_three"
+    },
+    {
+      "id": 5,
+      "title": "Keys to the Good Life",
+      "description": "Complete all six goal groups in Chapter 4.",
+      "points": 10,
+      "type": "progression",
+      "event": "simvalley_chapter_four"
+    },
+    {
+      "id": 6,
+      "title": "One Last Launch",
+      "description": "Complete the final mission in Chapter 5.",
+      "points": 25,
+      "type": "win",
+      "event": "simvalley_finale"
+    },
+    {
+      "id": 7,
+      "title": "The Last Pinch",
+      "description": "Train Cooking to level 10.",
+      "points": 5,
+      "event": "skill_cooking"
+    },
+    {
+      "id": 8,
+      "title": "No Spare Parts",
+      "description": "Train Mechanical to level 10.",
+      "points": 5,
+      "event": "skill_mechanical"
+    },
+    {
+      "id": 9,
+      "title": "The Blank Canvas Club",
+      "description": "Train Creativity to level 10.",
+      "points": 5,
+      "event": "skill_creativity"
+    },
+    {
+      "id": 10,
+      "title": "One More Rep",
+      "description": "Train Body to level 10.",
+      "points": 5,
+      "event": "skill_body"
+    },
+    {
+      "id": 11,
+      "title": "Checkmate Before Breakfast",
+      "description": "Train Logic to level 10.",
+      "points": 5,
+      "event": "skill_logic"
+    },
+    {
+      "id": 12,
+      "title": "The Room Is Yours",
+      "description": "Train Charisma to level 10.",
+      "points": 5,
+      "event": "skill_charisma"
+    },
+    {
+      "id": 13,
+      "title": "Two Seats at the Biker Bar",
+      "description": "Reach a friendship score of 100 with Dusty Hogg.",
+      "points": 5,
+      "event": "friend_dusty"
+    },
+    {
+      "id": 14,
+      "title": "A Truce in the Ring",
+      "description": "Reach a friendship score of 100 with Mad Willy Hurtzya.",
+      "points": 10,
+      "event": "friend_willy"
+    },
+    {
+      "id": 15,
+      "title": "Spot Me Anytime",
+      "description": "Reach a friendship score of 100 with Eddie Renalin.",
+      "points": 5,
+      "event": "friend_eddie"
+    },
+    {
+      "id": 16,
+      "title": "A Workout for Two",
+      "description": "Reach a friendship score of 100 with Bucki Brock.",
+      "points": 5,
+      "event": "friend_bucki"
+    },
+    {
+      "id": 17,
+      "title": "On the Guest List",
+      "description": "Reach a friendship score of 100 with Daddy Bigbucks.",
+      "points": 5,
+      "event": "friend_daddy"
+    },
+    {
+      "id": 18,
+      "title": "A Friend on the Beat",
+      "description": "Reach a friendship score of 100 with Det. Dan D. Mann.",
+      "points": 5,
+      "event": "friend_dan"
+    },
+    {
+      "id": 19,
+      "title": "The Catch of the Day",
+      "description": "Reach a friendship score of 100 with O. Phil McClean.",
+      "points": 5,
+      "event": "friend_phil"
+    },
+    {
+      "id": 20,
+      "title": "Friends Across the Veil",
+      "description": "Reach a friendship score of 100 with Ephram Earl.",
+      "points": 5,
+      "event": "friend_ephram"
+    },
+    {
+      "id": 21,
+      "title": "Off the Lifeguard Clock",
+      "description": "Reach a friendship score of 100 with Misty Waters.",
+      "points": 5,
+      "event": "friend_misty"
+    },
+    {
+      "id": 22,
+      "title": "Save Me a Slice",
+      "description": "Reach a friendship score of 100 with Chet R. Chase.",
+      "points": 5,
+      "event": "friend_chet"
+    },
+    {
+      "id": 23,
+      "title": "A Steady Hand on Deck",
+      "description": "Reach a friendship score of 100 with Olde Salty.",
+      "points": 5,
+      "event": "friend_salty"
+    },
+    {
+      "id": 24,
+      "title": "Behind the Counter",
+      "description": "Reach a friendship score of 100 with Nicki Knack.",
+      "points": 5,
+      "event": "friend_nicki"
+    },
+    {
+      "id": 25,
+      "title": "More Than a Farmhand",
+      "description": "Reach a friendship score of 100 with Uncle Hayseed.",
+      "points": 5,
+      "event": "friend_uncle"
+    },
+    {
+      "id": 26,
+      "title": "A Spare Key for Giuseppi",
+      "description": "Reach a friendship score of 100 with Giuseppi Mezzoalto.",
+      "points": 5,
+      "event": "friend_giuseppi"
+    },
+    {
+      "id": 27,
+      "title": "An Afternoon Well Wasted",
+      "description": "Reach a friendship score of 100 with Duane Doldrum.",
+      "points": 5,
+      "event": "friend_duane"
+    },
+    {
+      "id": 28,
+      "title": "An Eye for Company",
+      "description": "Reach a friendship score of 100 with Daschell Swank.",
+      "points": 5,
+      "event": "friend_daschell"
+    },
+    {
+      "id": 29,
+      "title": "A Quiet Moment with Vernon",
+      "description": "Reach a friendship score of 100 with Vernon Peeve.",
+      "points": 5,
+      "event": "friend_vernon"
+    },
+    {
+      "id": 30,
+      "title": "An Unexpected Duet",
+      "description": "Reach a friendship score of 100 with Mel Odious.",
+      "points": 5,
+      "event": "friend_mel"
+    },
+    {
+      "id": 31,
+      "title": "A Clutterbell Calling Card",
+      "description": "Reach a friendship score of 100 with Claire Clutterbell.",
+      "points": 5,
+      "event": "friend_claire"
+    },
+    {
+      "id": 32,
+      "title": "A House Call for Two",
+      "description": "Reach a friendship score of 100 with Maximilian Moore.",
+      "points": 5,
+      "event": "friend_maximilian"
+    },
+    {
+      "id": 33,
+      "title": "Nora Knows Your Number",
+      "description": "Reach a friendship score of 100 with Nora Zeal-Ott.",
+      "points": 5,
+      "event": "friend_nora"
+    },
+    {
+      "id": 34,
+      "title": "Backstage Pass for Two",
+      "description": "Reach a friendship score of 100 with Vera Vex.",
+      "points": 5,
+      "event": "friend_vera"
+    },
+    {
+      "id": 35,
+      "title": "Between the Shelves",
+      "description": "Reach a friendship score of 100 with Hester Primm.",
+      "points": 5,
+      "event": "friend_hester"
+    },
+    {
+      "id": 36,
+      "title": "A Fortune in Friends",
+      "description": "Reach a friendship score of 100 with Lottie Cash.",
+      "points": 5,
+      "event": "friend_lottie"
+    },
+    {
+      "id": 37,
+      "title": "Everybody Knows Your Plumbob",
+      "description": "Raise your popularity in SimValley to 99 or higher.",
+      "points": 25,
+      "event": "simvalley_popularity_99"
+    },
+    {
+      "id": 38,
+      "title": "Off the Bigbucks Payroll",
+      "description": "Let your relationship with Daddy Bigbucks fall to -100.",
+      "points": 25,
+      "event": "simvalley_bigbucks_rival"
+    },
+    {
+      "id": 39,
+      "title": "A Nest Egg in SimValley",
+      "description": "Earn enough to push your balance past 50,000 Simoleons.",
+      "points": 25,
+      "icon": "coins:gold",
+      "event": "simvalley_savings_crossed"
+    },
+    {
+      "id": 40,
+      "title": "A Little Extra Fleece",
+      "description": "Welcome a Miniature Llama into your inventory.",
+      "points": 10,
+      "event": "simvalley_llama"
+    },
+    {
+      "id": 41,
+      "title": "The Last Blade Standing",
+      "description": "Earn your promotion to level 5 in Mower Madness.",
+      "points": 10,
+      "event": "job_mower"
+    },
+    {
+      "id": 42,
+      "title": "The Perfect Blend",
+      "description": "Earn your promotion to level 5 in Smoothie Slider.",
+      "points": 10,
+      "event": "job_smoothie"
+    },
+    {
+      "id": 43,
+      "title": "Gravity Takes a Day Off",
+      "description": "Earn your promotion to level 5 in Powerlifter.",
+      "points": 10,
+      "event": "job_weights"
+    },
+    {
+      "id": 44,
+      "title": "A Reel Career",
+      "description": "Earn your promotion to level 5 in Bait Flinger.",
+      "points": 10,
+      "event": "job_fishing"
+    },
+    {
+      "id": 45,
+      "title": "Five Sets and an Encore",
+      "description": "Earn your promotion to level 5 in Jam Session.",
+      "points": 10,
+      "event": "job_music"
+    },
+    {
+      "id": 46,
+      "title": "Top of the Toppings",
+      "description": "Earn your promotion to level 5 in Pizza Pandemonium.",
+      "points": 10,
+      "event": "job_pizza"
+    },
+    {
+      "id": 47,
+      "title": "A Splash at the Summit",
+      "description": "Earn your promotion to level 5 in Cliff Diver X.",
+      "points": 10,
+      "event": "job_diving"
+    },
+    {
+      "id": 48,
+      "title": "Small Wonders Under Glass",
+      "description": "Earn your promotion to level 5 in Petri Dish.",
+      "points": 10,
+      "event": "job_lab"
+    },
+    {
+      "id": 49,
+      "title": "Fine Print in the Shadows",
+      "description": "Buy the Slip of Paper from Heidi Shadows.",
+      "points": 10,
+      "event": "simvalley_ninja_paper"
+    },
+    {
+      "id": 50,
+      "title": "A Seat Beneath the Streets",
+      "description": "Pick up an Astrological Recliner in the secret sewer room.",
+      "points": 5,
+      "event": "simvalley_secret_recliner"
+    }
+  ]
+}

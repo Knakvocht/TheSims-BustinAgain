@@ -70,7 +70,7 @@ def source_files(destination):
         if relative.suffix.lower() in FORBIDDEN:
             raise ValueError(f"Forbidden source input: {relative}")
         copy(ROOT / relative, destination / relative)
-    for name in ("gbarecomp", "recomp-ui"):
+    for name in ("gbarecomp", "recomp-ui", "RecompAchievements"):
         repo = ROOT / "external" / name
         for relative in tracked(repo):
             source = repo / relative
