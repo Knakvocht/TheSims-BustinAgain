@@ -82,7 +82,7 @@ constexpr const char* activity_events[] = {
 constexpr unsigned rank_base = 0x4085;
 constexpr unsigned job_count = 8;
 constexpr unsigned activity_count = sizeof(activity_events) / sizeof(*activity_events);
-constexpr unsigned active_inventory = 0x03003AB0; // world + 0xF8 + 13 * 8
+constexpr unsigned active_inventory = 0x03003AB8; // carried bag (8 slots); 0x03003AB0 is the 50-slot home storage
 constexpr unsigned llama = 200, paper = 210, recliner = 82;
 constexpr unsigned llama_bit = 1u << 8, paper_bit = 1u << 9, chair_bit = 1u << 10;
 

@@ -63,8 +63,8 @@ int main() {
                 put(0x4358, option);
                 enter(0x080290F8);
             };
-            const auto bag = 0x03003AB0u;
-            const auto add = [&](unsigned kind, unsigned caller, unsigned destination = 0x03003AB0u) {
+            const auto bag = 0x03003AB8u;
+            const auto add = [&](unsigned kind, unsigned caller, unsigned destination = 0x03003AB8u) {
                 session.guest_entry(0x080200C8, destination, iwram.data(), kind, 0, caller);
             };
             const auto commit = [&](unsigned kind) {

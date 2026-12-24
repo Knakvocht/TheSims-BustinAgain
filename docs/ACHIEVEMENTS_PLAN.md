@@ -150,7 +150,7 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 ### Eerstvolgende concrete taak
 
-Test de acht doelen die nog niet geforceerd zijn: vijf vaardigheden (ID 7 en 9–12), de lama (ID 40), de ninjakrant (ID 49) en de verborgen stoel (ID 50). Er is geen opname van die handelingen. Eén korte opname per handeling vanuit een aparte testsave is genoeg voor dezelfde aanpak als in [Geforceerde doelen](#geforceerde-doelen). Verder spelen met de conceptlijst blijft nuttig voor de vraag of alles in een normaal spel haalbaar is. Leg de vragen over turbo en Ranked voor aan het launcherteam. De koppeling met de officiële launcher is op 24 december 2026 gecontroleerd.
+Werk de testbundel in RecompLauncher bij met de gecorrigeerde tas (zie [Geforceerde doelen](#geforceerde-doelen)) voordat daar verder op wordt getest. Alle 50 doelen zijn in de echte speler geforceerd; verder spelen met de conceptlijst beantwoordt nog of alles in een normaal spel haalbaar is. Leg de vragen over turbo en Ranked voor aan het launcherteam. De koppeling met de officiële launcher is op 24 december 2026 gecontroleerd.
 
 ### Stand per fase tegenover de oorspronkelijke opdracht
 
@@ -159,7 +159,7 @@ Test de acht doelen die nog niet geforceerd zijn: vijf vaardigheden (ID 7 en 9�
 | 0 | Inventaris, ontwerp en roadmap | 30 RA-ID's, exacte RA-voorwaarden, missable-tags en de geregistreerde RA-hash |
 | 1 | Communicatie op Windows en Linux met de fake launcher | Geen; de handshake met de officiële launcher werkt met een lokale build en conceptlijst |
 | 2 | ID 39 in code en synthetische tests | Een unlock van ID 39 in een normaal spel; geforceerd in de echte speler werkt het doel |
-| 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | Acht doelen in de echte speler (ID 7, 9–12, 40, 49 en 50); de rest is daar geforceerd getest, maar niet in een normaal spel verdiend |
+| 3–5 | Overige 49 doelen in code en synthetische tests; ID 1 en 2 ook in echte gameplay | De overige 47 doelen in een normaal spel verdienen; in de echte speler zijn ze geforceerd getest |
 | 6 | Headless matrix en regressies op Windows en Linux, echte Windows-speler | Officiële Ranked/Casual, Beaten/Mastered en synchronisatie, native Linux-speler |
 
 De eigen titels en beschrijvingen vervangen de RA-teksten op besluit van de eigenaar.
@@ -310,7 +310,7 @@ De elf nieuwe prestaties hebben eigen titels en beschrijvingen in [de lokale eve
 De bestaande observer geeft nu ook het THUMB-linkregister R14 door. De vijf extra ingangspunten en retouradressen zijn vergeleken met lokale symbolen, gegenereerde functie-ingangen en aanroeplocaties voor rev0. De titelintegratie leest alleen IWRAM.
 
 - **Banen.** In de lokale rev0-referentie onder `external/tsbodp/src/scene/` koppelt `scene_contact_initialize.c` de baan en rang aan de oorspronkelijke scèneaanvraag. Tekstindex 0x1859 + baan en de vijf ranglabels per record in de tabel op 0x0805971C zijn tegen de eigen ROM gecontroleerd. De acht opgeslagen bytes beginnen op 0x030039E8 + 0x69D = 0x03004085. Zie ook `save_stream_read_nibble_state` en `save_stream_write_nibble_state`. Bij `scene_contact_test_progress` (0x080290F8) vereist de observer een normale speelsessie (vorige aanvraag 1), baan 0–7 en optie én werkelijk niveau 3. Pas bij `scene_contact_show_completion` (0x08028FF0) en bevestigde waarde 4 op het volgende frame volgt het event. De resultatenroute in `scene_contact_step.c` slaat het promotiescherm bij mislukking over.
-- **Inventaris.** De catalogus op 0x080616CC heeft records van 24 bytes. Naamveld +8 en bedrag +20, de lokale Engelse tekstbank, winkelvoorraad op 0x080535A4 en prijsfactoren op 0x0807FB6C zijn voor de drie doelartikelen gecontroleerd. Alleen de actieve tas op 0x03003AB0 (lijst 13, pointer op 0x03003A40) telt. `actor_entry_add` (0x080200C8) moet gevolgd worden door de succesvolle schrijfroute naar `actor_entry_mark_seen` (0x0800EB48, LR 0x0802015D). De aanroep volgt pas na het vullen van een vrije plek en het verhogen van de teller. De seen-bit zelf wordt voor ID’s boven 148 overgeslagen. Bron: `resource/actor_entries/actor_entry_prepare.c`, `actor_entry_add.c` en `actor_entry_mark_seen.c`.
+- **Inventaris.** De catalogus op 0x080616CC heeft records van 24 bytes. Naamveld +8 en bedrag +20, de lokale Engelse tekstbank, winkelvoorraad op 0x080535A4 en prijsfactoren op 0x0807FB6C zijn voor de drie doelartikelen gecontroleerd. Alleen de actieve tas op 0x03003AB8 (pointer op 0x03003A40) telt. `actor_entry_add` (0x080200C8) moet gevolgd worden door de succesvolle schrijfroute naar `actor_entry_mark_seen` (0x0800EB48, LR 0x0802015D). De aanroep volgt pas na het vullen van een vrije plek en het verhogen van de teller. De seen-bit zelf wordt voor ID’s boven 148 overgeslagen. Bron: `resource/actor_entries/actor_entry_prepare.c`, `actor_entry_add.c` en `actor_entry_mark_seen.c`.
 - **Betaling.** De aankoop via `scene_catalog_confirm_original.c` gebruikt LR 0x08042A8D bij toevoegen. De verkoper volgt uit de selectiebyte op 0x030021CC. De detectie controleert na plaatsing de negatieve geldmutatie vanuit LR 0x08042BA3 en het exacte eindsaldo bij `scene_catalog_build` (0x080430A4, LR 0x08042BA7). Winkel 5 verkoopt de llama voor 3.200; winkel 11 verkoopt het papiertje voor 813. Een gesprek, selectie, verkeerde winkel of gratis terugplaatsing voldoet niet. De llama telt ook bij een geslaagde fysieke dierenpickup (LR 0x0800944B). Vereist: soort 5 op 0x03003D8D en aanwezigheidsbyte 1 op 0x03003D8E.
 - **Stoel.** De objectcatalogus gebruikt soort 82 voor de sterrenstoel en `display/catalog_draw_name.c` selecteert een van twaalf sterrenbeelden. De observer vereist een daadwerkelijke pickup via `frame_need_effect_finish_action` (LR 0x0802E00F), de correcte stoel, de actieve inventaris en de rioolscène 43 volgens [de lokale locatietabel](LOCATION_STATUS.md). Een [GBA-walkthrough, onderdeel 9.9](https://gamefaqs.gamespot.com/gba/917846-the-sims-bustin-out/faqs/27281) beschrijft de schakelaar en de twee stoelen. Er is geen aparte kamerflag geverifieerd. De combinatie van locatie, object en geslaagde pickup is de huidige interpretatie; bevestig de scène-ID op het daadwerkelijke oppakmoment vóór publicatie.
 - **Herstel.** Slotload, nieuwe wereld, teruglopende frameteller en savestate-epochwisseling annuleren alle lopende detecties. De per-procesmelding blijft bewaard. De officiële SDK verzorgt opnieuw verbinden en afleveren; het profiel blijft eigendom van de launcher.
@@ -384,19 +384,25 @@ python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gb
 
 ### Geforceerde doelen
 
-Op 24 december 2026 zijn 42 van de 50 doelen in de echte Windows-speler geforceerd, zonder venster en met de fake launcher. `tests/achievements/forced.py` kopieert een controlepunt uit een privéopname, zet waarden in het werkgeheugen net voor de grens en speelt de opgenomen invoer verder af. De spelcode voert de laatste verandering zelf uit; het script stuurt nooit zelf een event. Alle 131 controles slagen, in ongeveer een minuut.
+Op 24 december 2026 zijn alle 50 doelen in de echte Windows-speler geforceerd, zonder venster en met de fake launcher. `tests/achievements/forced.py` kopieert een controlepunt uit een privéopname, zet waarden in het werkgeheugen net voor de grens en speelt de opgenomen invoer of een kort knoppenscript verder af. De spelcode voert de laatste verandering zelf uit; het script stuurt nooit zelf een event. Alle 151 controles slagen, in ongeveer een minuut.
 
-| Doelen | Opgenomen handeling | Aangepast in de kopie | Tegenproef zonder event |
+| Doelen | Handeling | Aangepast in de kopie | Tegenproef zonder event |
 |---|---|---|---|
 | ID 39 | Loon na een dienst als maaier | Saldo, zodat het eindigt op 50.001 | Eindsaldo 50.000; start boven de grens |
 | ID 8 | Mechanica trainen | Niveau net onder 10 | Niveau 8 naar 9 |
 | ID 13–36 | Gesprek met de oom | Relatie op 99 en welke Sim de gesprekspartner is | Relatie vanaf 90 |
 | ID 37 | Zelfde gesprek | Relaties, zodat het gemiddelde 99 wordt | Gemiddelde blijft onder 99 |
 | ID 38 | Ruzie met de oom | Relatie op -99 en gesprekspartner Bigbucks | Relatie vanaf -90 |
+| ID 7–12 | Vaardigheidsdrank kopen bij Heidi Shadows en gebruiken | Winkel geopend, artikel vooraan, saldo en niveau 9 | Niveau 8 naar 9 |
+| ID 40 | Llama kopen in het asiel | Winkel geopend en saldo 3.200 | Saldo 3.199; een ander dier |
+| ID 49 | Papiertje kopen bij Heidi Shadows | Winkel geopend, artikel vooraan, saldo 813 | Saldo 812 |
+| ID 50 | Sterrenstoel oppakken in het riool | Naar scène 43 gestuurd en naast de stoel gezet | Gaan zitten; volle tas |
 | ID 41–48 | Einde van een dienst als maaier | Baan, niveau, score en vaardigheden | Promotie van rang 2 naar 3 |
 | ID 1–6 | Gesprek dat een doelgroep afrondt | Doelvlaggen en welk gesprek loopt, voor alle 29 doelgroepen | Een andere groep staat nog open; in het laatste hoofdstuk ook groepen 1–5 zonder finale |
 
-Dit bewijst dat de echte speler de verandering herkent en precies het bedoelde event stuurt. Het bewijst niet dat een doel in een normaal spel haalbaar is. Bij de vrienden, banen en hoofdstukken is ook de context van de handeling aangepast: de andere 23 gesprekken, de andere zeven minigames en de latere verhaalgesprekken zelf zijn niet gespeeld. Een geladen toestand telt als Casual (`save_state`), dus Ranked is hiermee niet getest.
+**Gevonden fout: het verkeerde tasadres.** De detectie verwachtte de actieve tas op 0x03003AB0. In alle 268 controlepunten met een geladen wereld wijst het spel zelf naar 0x03003AB8 (8 plaatsen); 0x03003AB0 is een lijst van 50 plaatsen, vermoedelijk de opslag thuis. Daardoor gaven de llama en het papiertje in de echte speler geen event, hoewel de aankoop slaagde. ID 50 gebruikt dezelfde controle. De synthetische tests misten dit, omdat ze hetzelfde verkeerde adres gebruikten. `src/achievements.cpp` en beide tests zijn gecorrigeerd. De 151 controles zijn uitgevoerd met een privéspeler waarin alleen dit bestand opnieuw is gecompileerd; de vijf synthetische suites slagen daarna ook. De testbundel in RecompLauncher bevat de fout nog. De stoel is in scène 43 opgepakt, wat de scène-ID op het oppakmoment bevestigt.
+
+Dit bewijst dat de echte speler de verandering herkent en precies het bedoelde event stuurt. Het bewijst niet dat een doel in een normaal spel haalbaar is. De weg naar de winkels en de stoel is overgeslagen, en vijf vaardigheden zijn alleen met een drank getest, niet met trainen. Bij de vrienden, banen en hoofdstukken is ook de context van de handeling aangepast: de andere 23 gesprekken, de andere zeven minigames en de latere verhaalgesprekken zelf zijn niet gespeeld. Een geladen toestand telt als Casual (`save_state`), dus Ranked is hiermee niet getest.
 
 Twee aandachtspunten voor wie de test aanpast. Een controlepunt vlak voor de promotietest mist het event, omdat de sessie eerst één frame moet zien; het script begint daarom binnen de aftelling ervoor. De opnamen horen bij een speler met dezelfde recompiler-timing.
 

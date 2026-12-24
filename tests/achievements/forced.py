@@ -2,7 +2,7 @@
 
 Each case copies one checkpoint of a private diagnostic recording, changes a
 few guest RAM values to just below (or beside) a goal, and feeds the inputs the
-owner pressed next. The game itself then performs the money, skill, relation or
+owner pressed next, or a short button script. The game itself then performs the money, skill, relation or
 job update. Nothing sends an event directly. The fake launcher receives the
 messages; no window, account, real save or official launcher is involved.
 This proves the detection of a real update from an edited starting point, not
@@ -24,6 +24,7 @@ MECHANICAL, UNCLE, BIGBUCKS, MOWER = 1, 12, 4, 0
 FRIENDS = ("dusty willy eddie bucki daddy dan phil ephram misty chet salty nicki uncle giuseppi duane daschell "
            "vernon mel claire maximilian nora vera hester lottie").split()
 JOBS = "mower diving smoothie fishing pizza lab music weights".split()
+SKILL_NAMES = "cooking mechanical creativity body logic charisma".split()
 CHAPTERS = ("simvalley_chapter_one", "simvalley_chapter_two", "simvalley_chapter_three", "simvalley_chapter_four",
             "simvalley_finale")
 
@@ -97,6 +98,16 @@ def run(exe, rom, folder, state, inputs):
     assert result.returncode == 0, f"Player status {result.returncode}: {folder / 'run.log'}"
     assert [m for m in messages if m["t"] == "casual" and m["reason"] == "save_state"], messages
     return [m["name"] for m in messages if m["t"] == "event"], (folder / "end.state").read_bytes()
+
+
+def buttons(script, first):
+    """Turn "A:4 _:20" (button and frames) into input lines from frame first."""
+    bits = {"_": 0, "A": 1, "RIGHT": 16, "LEFT": 32, "UP": 64}
+    lines = []
+    for step in script.split():
+        button, frames = step.split(":")
+        lines += [0x3FF ^ bits[button]] * int(frames)
+    return [f"{first + index},0x{keys:x}" for index, keys in enumerate(lines)]
 
 
 def u32(ram, offset):
@@ -199,6 +210,24 @@ def main():
     work_state = u32(memory(shift[0]), 0x43F4)
     assert shift[0][base(shift[0]) + work_state - 0x02000000 + 20] == 3, "The shift is not ending here"
 
+    # Buy, use and pick up with scripted buttons, from the last recorded moment.
+    last = first.states[-1]
+    clock = int(first.inputs(len(first.states) - 1, 0, 1)[0].split(",")[0])
+    request = lambda kind, target: at(0x4390, "8I", kind | 0x80, 0, target, 0, 0, 0, 0, 0)
+    stock = lambda kind: [request(21, 11), at(0x3C20, "B", kind)]  # First article at Heidi Shadows.
+    buy = "_:240 " + "RIGHT:4 _:12 " * 4 + "A:4 _:60 "
+    _, sewer = run(exe, rom, work / "find-chair", edit(last, [request(1, 43)]), buttons("_:600", clock))
+    assert memory(sewer)[0x4334] == 43, "The sewers did not load"
+    word = lambda address: struct.unpack_from("<I", sewer, base(sewer) + address - 0x02000000)[0]
+    actor = chair = u32(memory(sewer), 0x40E0)
+    while word(chair + 8) != 82 << 16 | 5:  # Object class 5, kind 82, in the game's own object list.
+        chair = word(chair + 4)
+    spot = [word(chair + 0x18) - (30 << 16), word(chair + 0x1C) + (4 << 16)]
+    beside = (actor + 0x18, struct.pack("<4I", *spot, *spot))
+    choose = "_:30 RIGHT:40 _:20 A:4 _:60 {}A:4 _:240"
+    bag = lambda ram: ram[0x3D28]
+    full = [at(0x3AB8, "B", 8), at(0x3D28, "32B", *[26, 0, 0, 0] * 8)]
+
     # name: (recording, position), edits, frames, expected events, final value check
     cases = {
         "money_50001": (plain(first, paid), cash(50001 - wage), 1100, ["simvalley_savings_crossed"],
@@ -216,6 +245,26 @@ def main():
         "rival_99": ((second, argument), [at(MENU + 4, "I", BIGBUCKS), friend(BIGBUCKS, -99)], 60,
                      ["simvalley_bigbucks_rival"], lambda r: relation(r, BIGBUCKS) == -100),
     }
+    # Here the inputs are a button script and its first frame instead of a recording.
+    shop, room = (None, (last, clock, 0)), (None, (sewer, clock + 600, 0))
+    cases.update({
+        "llama_3200": (shop, [request(21, 5)] + cash(3200), buy, ["simvalley_llama"],
+                       lambda r: money(r) == 0 and bag(r) == 200),
+        "llama_3199": (shop, [request(21, 5)] + cash(3199), buy, [], lambda r: money(r) == 3199 and bag(r) == 255),
+        "other_pet": (shop, [request(21, 5), at(0x3B60, "B", 196)] + cash(9000), buy, [], lambda r: bag(r) == 196),
+        "paper_813": (shop, stock(210) + cash(813), buy, ["simvalley_ninja_paper"],
+                      lambda r: money(r) == 0 and bag(r) == 210),
+        "paper_812": (shop, stock(210) + cash(812), buy, [], lambda r: money(r) == 812 and bag(r) == 255),
+        "chair_taken": (room, [beside], choose.format("UP:4 _:16 "), ["simvalley_secret_recliner"],
+                        lambda r: bag(r) == 82),
+        "chair_seated": (room, [beside], choose.format(""), [], lambda r: bag(r) == 255),
+        "chair_full_bag": (room, [beside] + full, choose.format("UP:4 _:16 "), [], lambda r: bag(r) == 26),
+    })
+    for i, (name, kind) in enumerate(zip(SKILL_NAMES, (212, 213, 216, 214, 215, 211))):
+        for start in (9, 8):
+            cases[f"drink_{name}_{start}"] = (
+                shop, stock(kind) + cash(20000) + [at(SKILLS, "6I", *[start << 24] * 6)], buy + "_:900",
+                ["skill_" + name] if start == 9 else [], lambda r, i=i, start=start: r[SKILLS + 4 * i + 3] == start + 1)
     for i, name in enumerate(FRIENDS):
         target = at(MENU + 4, "I", i)
         cases[f"friend_{name}_99"] = ((first, talk), [target, friend(i, 99)], 60, ["friend_" + name],
@@ -249,7 +298,8 @@ def main():
 
     def check(name):
         (recording, (state, index, offset)), edits, frames, expected, final = cases[name]
-        events, end = run(exe, rom, work / name, edit(state, edits), recording.inputs(index, offset, frames))
+        inputs = recording.inputs(index, offset, frames) if recording else buttons(frames, index)
+        events, end = run(exe, rom, work / name, edit(state, edits), inputs)
         ram = memory(end)
         detail = f"events={events} money={money(ram)} skill={skill(ram) / 2 ** 24:.2f} uncle={uncle(ram)} " \
                  f"average={average(ram)} ranks={ram[RANKS:RANKS + 8].hex()}"
