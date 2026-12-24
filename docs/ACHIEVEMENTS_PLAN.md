@@ -150,7 +150,7 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 ### Eerstvolgende concrete taak
 
-Rond handmatige test 2 (fase 6) af: controleer in de officiële launcher dat een geladen slot geen tweede unlock geeft en dat een doel na een savestate lokaal als Casual wordt vastgelegd. Handmatige test 1 en de eerste unlock via de officiële launcher zijn op 24 december 2026 geslaagd.
+Rond handmatige test 2 (fase 6) af: controleer in de officiële launcher dat een doel na het laden van een savestate lokaal als Casual wordt vastgelegd. Handmatige test 1 en de eerste unlock via de officiële launcher zijn op 24 december 2026 geslaagd.
 
 ### Stand per fase tegenover de oorspronkelijke opdracht
 
@@ -418,7 +418,11 @@ De opnamen komen in `hle-data/diagnostics/replays`. Verwijder die map niet; daar
 - De launcher toont Casual. Lokaal staat `casual: false` zonder reden; de server geeft `ranked: false` met reden `draft`. De conceptstatus veroorzaakt dit dus, niet een melding van het spel. Ranked is met een conceptlijst niet te testen.
 - Zonder opgeslagen en gestarte conceptlijst kwam er geen lijst en geen unlock. Een headless herhaling van die sessie (40.463 frames, bitgelijk) laat zien dat ID 1 en 2 toen wel waren behaald.
 - Die sessie eindigde normaal, met achievements actief.
-- Nog open: herladen zonder tweede unlock, Casual na savestate of cheat, Beaten, Mastered en offline verdiende voortgang.
+- Daarna is een slot met een voltooid hoofdstuk 1 geladen. De launcher legde de laadmelding vast en gaf geen unlock.
+- In dezelfde sessie zijn in een nieuw spel ID 1 en 2 behaald. ID 2 is nieuw toegevoegd; ID 1 werd niet dubbel opgeslagen maar bijgewerkt ("earned again live"). De checkpoints bevestigen beide doelen.
+- In deze sessie is geen savestate geladen: de opname bevat geen herstel en de launcher geen Casual-reden. Die controle is dus nog niet gedaan.
+- Versneld spelen (turbo) wordt door het spel niet gemeld. De sessies liepen gemiddeld sneller dan 60 beelden per seconde en kregen lokaal `casual: false`. De SDK-gids noemt `speedhack` als mogelijke Casual-reden. Beslis met het launcherteam of turbo Casual moet zijn.
+- Nog open: Casual na savestate of cheat, Beaten, Mastered en offline verdiende voortgang.
 
 Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.md) en de teksten van de [List Builder](https://recomplauncher.com/achievements/make), bekeken op 24 december 2026. Ze vragen het eigen account en worden daarom door de eigenaar gedaan.
 
@@ -427,7 +431,7 @@ Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.m
 3. Klik onderaan bij **Test in Your Launcher** op **Start Testing**. Dat kan pas na het opslaan. Herstart daarna de launcher. Unlocks tijdens de test tellen niet mee voor punten en verdwijnen volgens de launcher als de test stopt.
 4. Zet in RecompLauncher via Settings > Developers de Developer tools aan. Kies **Add a build** en de map `out/achievements-phase6/hle-bundle`. Stel de eigen ROM in. De launcher maakt een eigen voorbereiding en datamap; kopieer er geen bestaande save in.
 5. Behaal het eerste doel opnieuw. Noteer de melding en de classificatie. Start opnieuw, laad het slot en controleer dat er geen tweede melding komt.
-6. Behaal op een andere testsave een doel met een cheat aan en noteer of het Casual wordt.
+6. Start opnieuw, laad een slot, druk op Shift+F1 (savestate maken) en dan op F1 (laden). Verwacht in Achievements > Channel Log een `casual`-bericht met reden `save_state`. Een doel behalen is daarvoor niet nodig.
 
 Nog onzeker: of een concepttest Beaten en Mastered volledig laat zien, en hoe Ranked vóór publicatie te controleren is. Vraag dit aan het launcherteam.
 
