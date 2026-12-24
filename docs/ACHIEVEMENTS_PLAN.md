@@ -390,7 +390,7 @@ python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gb
 - Sessie 2, hetzelfde slot geladen, ongeveer 70 seconden: één laadmelding en geen unlock, terwijl beide doelen al voltooid in het slot staan.
 - Beide opnamen zijn daarna headless frame voor frame bitgelijk herhaald, met dezelfde unlocks en zonder dispatch-misses. Alleen het laatste frame van elke sessie heeft geen controlewaarde.
 - De checkpoints per 600 frames bevestigen de mapping: groep (0,0) is voltooid rond de eerste unlock en alle vijf groepen van rij 0 pas aan het einde, vlak voor hoofdstuk 2 begint.
-- Beide sessies missen de normale afsluitregel in de opname en het logboek. Windows registreerde geen crash. Een releasesessie van 20 december, zonder achievementcode, eindigde net zo. De oorzaak is niet vastgesteld. De testsave was daarna gewoon te laden.
+- Beide sessies missen de normale afsluitregel in de opname en het logboek. De eigenaar sloot het spel af met End task vanuit de taakbalk, wat het proces direct afbreekt. Windows registreerde geen crash en de testsave was daarna gewoon te laden. Normaal afsluiten met achievements actief is in een venster nog niet getest; gebruik daarvoor het kruisje of Exit Game.
 
 Deze test zegt niets over Ranked/Casual of de officiële launcher.
 

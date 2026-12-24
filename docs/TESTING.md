@@ -21,9 +21,9 @@
 - Owner play test in a window, separate test save, SDK test mode: goals 1 and 2
   unlocked once each in a new game, and loading that slot in a second session
   unlocked nothing. Both recordings (37,994 and about 4,230 frames) replayed
-  exactly headless with the same result. Neither session recorded a clean exit;
-  the cause is unknown and no crash was logged. The official launcher and
-  Ranked/Casual were not involved.
+  exactly headless with the same result. Neither session recorded a clean exit
+  because the owner ended them with End task; a normal windowed exit is still
+  untested. The official launcher and Ranked/Casual were not involved.
 
 ## Linux source build and menu smoke test (2026-12-16)
 
