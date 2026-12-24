@@ -297,7 +297,8 @@ std::uint32_t AchievementsSession::read_ram(std::uint32_t address, std::uint8_t*
 }
 
 void AchievementsSession::frame(std::uint64_t frame_count, std::uint64_t state_epoch,
-                               const std::uint8_t* ewram, const std::uint8_t* iwram) {
+                               const std::uint8_t* ewram, const std::uint8_t* iwram,
+                               const char* casual_reason) {
     if (!enabled_ || !ewram || !iwram) return;
     if (initialized_ && last_frame_ == frame_count && last_epoch_ == state_epoch && !slot_loaded_) return;
 
@@ -309,6 +310,10 @@ void AchievementsSession::frame(std::uint64_t frame_count, std::uint64_t state_e
         initialized_ = true;
         const char* cheats = std::getenv("GBARECOMP_CHEATS");
         if (cheats && *cheats) rl_ach_casual("cheats");
+    }
+    if (casual_reason && !host_casual_) {
+        rl_ach_casual(casual_reason);
+        host_casual_ = true;
     }
     if (last_epoch_ != state_epoch || frame_count < last_frame_) {
         activity_ = {};

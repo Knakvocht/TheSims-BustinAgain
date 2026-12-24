@@ -5,6 +5,9 @@
 #include "runtime_arm.h"
 #include "gba_bus.h"
 #include "frame_timings.h"
+#if defined(GBARECOMP_ENABLE_MODS)
+#include "mod_runtime.h"
+#endif
 #include "sims_title_resources.h"
 #include <cstdio>
 #include <cstdlib>
@@ -17,6 +20,15 @@ namespace {
 
 constexpr std::uint32_t kSceneIdAddress = 0x03004334;
 constexpr std::uint32_t kMoneyAddress = sims::AchievementsSession::money_address;
+
+// Cheats enabled on the Mods tab bypass GBARECOMP_CHEATS. The committed set is
+// fixed before the first frame and written at every frame start.
+const char* casual_reason() {
+#if defined(GBARECOMP_ENABLE_MODS)
+    if (gbarecomp::mod_runtime_committed_cheat_count() > 0) return "mod_cheats";
+#endif
+    return nullptr;
+}
 
 sims::AchievementsSession& achievement_session() {
     static sims::AchievementsSession session(SIMS_ACHIEVEMENTS_VERSION);
@@ -119,7 +131,7 @@ void configure_game(gbarecomp::RunOptions& options, bool /*mobile*/) {
         if (frame) {
             if (const auto* bus = gbarecomp::active_bus())
                 achievements.frame(frame->frame_count, frame->state_epoch,
-                                   bus->ewram_ptr(), bus->iwram_ptr());
+                                   bus->ewram_ptr(), bus->iwram_ptr(), casual_reason());
             // Leave the runtime's existing debugger/provenance observer intact.
             if (achievements.active() && !g_runtime_fn_entry_hook)
                 g_runtime_fn_entry_hook = &observe_guest_entry;

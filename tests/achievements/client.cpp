@@ -30,8 +30,9 @@ int main() {
                 iwram[0x3954 + i] = static_cast<std::uint8_t>(value >> (8 * i));
         };
         std::uint64_t frame = 0, epoch = 0;
+        const char* casual = std::string_view(scenario) == "matrix_mod_cheats" ? "mod_cheats" : nullptr;
         auto tick = [&]() {
-            session.frame(frame++, epoch, ewram.data(), iwram.data());
+            session.frame(frame++, epoch, ewram.data(), iwram.data(), casual);
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
         };
         const auto until = [&](auto ready) {

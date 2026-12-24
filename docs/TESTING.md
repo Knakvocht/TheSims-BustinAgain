@@ -1,5 +1,18 @@
 # Testing
 
+## Achievements, headless (2026-12-24)
+
+- All achievement suites and the eight-case matrix pass on Windows and in an
+  emulated, network-less Alpine Linux VM. No native Linux player was built.
+- A freshly prepared Windows player replayed 1,973 boot frames and 1,326
+  gameplay frames bit-identically, with and without a fake launcher session,
+  with zero dispatch misses or interpreted instructions. It reported a real
+  menu slot load once and no false events. No recording contains an earned goal.
+- Median replay time was 3.21 s without achievement code, 3.20 s with it and
+  3.22 s with a session (six runs each, within noise). Windowed frame pacing,
+  Ranked/Casual and real unlocks remain unverified. Details and commands are in
+  `docs/ACHIEVEMENTS_PLAN.md`, phase 6.
+
 ## Linux source build and menu smoke test (2026-12-16)
 
 - Built the updated bootstrap launcher and prepared the supported ROM in an

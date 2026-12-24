@@ -30,8 +30,8 @@ def catalog():
 
 def exchange(stream, index, case):
     expect(stream, "hello", game=draft["game"], console=draft["console"], sdk=1, memory=True)
-    if case == "cheats":
-        expect(stream, "casual", reason="cheats")
+    if case in ("cheats", "mod_cheats"):
+        expect(stream, "casual", reason=case)
     ids = list(items)
     if case != "reconnect" or not index:
         start(stream, ids if case == "restart" else [])
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
     catalog()
-    for case in ("clean", "slot", "cheats", "rewind", "load", "restart", "reconnect"):
+    for case in ("clean", "slot", "cheats", "mod_cheats", "rewind", "load", "restart", "reconnect"):
         main(str(Path(sys.argv[1]).resolve()), handler=lambda stream, index: exchange(stream, index, case),
              rounds=2 if case == "reconnect" else 1, scenario="matrix_" + case)
         print("PASS matrix", case)

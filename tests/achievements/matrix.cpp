@@ -150,7 +150,8 @@ int run_matrix(Session& session, std::string_view scenario, std::uint8_t* ewram,
         reset(Session::load_world);
         collect(false);
         return 0;
-    } else if (scenario == "matrix_clean" || scenario == "matrix_cheats") {
+    } else if (scenario == "matrix_clean" || scenario == "matrix_cheats" ||
+               scenario == "matrix_mod_cheats") {
         collect(true);
     } else {
         return 13;

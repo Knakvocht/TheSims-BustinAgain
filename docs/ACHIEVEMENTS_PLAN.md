@@ -168,8 +168,8 @@ Elke fase krijgt een kleine wijziging met gericht bewijs. Fase 6 is gedeeltelijk
 
 - 50/50 doelen geïnventariseerd, 20/50 originele IDs gecontroleerd. Overige RA-ID's, exacte missable-types en geregistreerde RA-hash ontbreken. Officiële rauwe RA-condities niet beschikbaar via bekeken publiek toegankelijke bronnen. Geen toestemming voor kopiëren bevestigd; officiële setreview vereist.
 - 50/50 lokaal geïmplementeerd en getest via de fake launcher met synthetische fixtures. De officiële validatie staat nog open. Geen gepubliceerde unlocks.
-- Catalogus-ID vastgesteld. SHA-1 lokale ROM bevestigd. Easy Setup-herkenning, releaseversies en daadwerkelijke handshake nog te testen.
-- SDK-loadsemantiek, game-ready gate, ingame slotload, state epoch, cheat/mod en debug-instrumentatie zijn open ontwerpvalidaties. Bij bestaande gebruikers mag memory-load niet spontaan Ranked toekennen; bij volgende echte prestatie kan de regel afgaan. Bespreek officiële methode voor reeds behaalde irreversibele progression met launcherteam voordat die regels live gaan. Geen eigen achievementopslag nodig.
+- Catalogus-ID vastgesteld. SHA-1 lokale ROM bevestigd. De handshake van de echte Windows-speler werkt met de fake launcher. Easy Setup-herkenning, releaseversies en de handshake met de officiële launcher nog te testen.
+- Ingame slotload, state epoch en cheats uit omgeving en mods zijn headless met de echte Windows-speler gecontroleerd (fase 6). SDK-loadsemantiek in de officiële launcher, overige mods en debug-instrumentatie zijn nog open. Bij bestaande gebruikers mag memory-load niet spontaan Ranked toekennen; bij volgende echte prestatie kan de regel afgaan. Bespreek officiële methode voor reeds behaalde irreversibele progression met launcherteam voordat die regels live gaan. Geen eigen achievementopslag nodig.
 - Geen build/game-uitvoering voor fase 0 nodig. Volg bestaande headless/testdocumentatie en behoud saves.
 
 ## Fase 1 — implementatie en communicatiebewijs
@@ -323,13 +323,37 @@ Voor latere privéverificatie: gebruik voor elk van de acht banen een apart test
 
 ## Fase 6 — tussentijdse validatie
 
-Windows (MinGW, privé named pipe) doorstond alle zeven scenario's van de matrix. De test controleert 50 unieke titels, beschrijvingen en events, 400 punten en de ROM-hash uit game.toml. Alle 50 events kwamen in de verwachte volgorde binnen, ook na een verbindingsonderbreking. Slot laden, nieuw spel en savestate-herstel onderbreken openstaande triggers. Een herstart met alle ID's op het profiel en een geladen spel leverde geen spontane events op.
+Stand van 24 december 2026. De headless validatie is op Windows en Linux afgerond. De controles met de officiële launcher en de handmatige speelroutes staan nog open.
 
-De speler stuurt bij cheats en savestate-herstel een `casual`-bericht en bij laden een `save_loaded`-bericht. De launcher bepaalt per unlock de classificatie Ranked of Casual. De fake launcher controleert alleen het berichtenverkeer. De tests gebruiken synthetisch geheugen en gesimuleerde spelacties.
+### Synthetische tests
 
-De vijf afzonderlijke Windows-testsuites voor communicatie en spelvoorwaarden slaagden, evenals 22 regressietests voor voorbereiding, staging, Linux-startscript, pictogrammen en publicatiecontrole. Onder Alpine Linux slaagden de vijf afzonderlijke suites via een Unix-socket en vijf tests voor startscript en staging. De uitgebreide Linux-run is op verzoek gestopt. De matrix en de extra Linux-controle via `--play` staan open.
+- **Matrix.** Alle acht scenario's slagen op beide platformen: schoon spel, slot laden, cheats, mod-cheats, savestate-herstel, annuleren bij laden, herstart en reconnect. De test controleert 50 unieke titels, beschrijvingen en events, 400 punten en de ROM-hash uit game.toml. Alle 50 events komen in de verwachte volgorde binnen. Een herstart met alle ID's op het profiel en een geladen spel levert geen spontane events op.
+- **Linux.** Alpine 3.22 (x86_64, musl, GCC 14.2, Python 3.12) in een geëmuleerde VM zonder netwerk. De vijf afzonderlijke suites, de matrix, de controle via `--play` met `recompl-linux.py` en vijf tests voor startscript en staging slagen via een Unix-socket. Eerst is commit 34b8257 volledig getest (toen zeven matrixscenario's), daarna de versie met de wijzigingen hieronder. Dit bewijst de adapter en het transport. Een native Linux-speler is hiermee niet gebouwd of gestart.
+- **Windows.** Dezelfde suites, `--play` via de bootstraplauncher en 22 regressietests voor voorbereiding, staging, Linux-startscript, pictogrammen en publicatiecontrole slagen.
 
-Herhaal met Python 3.11 of hoger vanuit de projectmap. Gebruik op Windows het pad naar achievement_client.exe uit de gekozen buildconfiguratie.
+### Gevonden en aangepast
+
+- **Mod-cheats.** Cheats die via het Mods-tabblad aanstaan, gebruiken `GBARECOMP_CHEATS` niet en werden daardoor niet gemeld. De speler stuurt nu vóór het eerste event `casual` met reden `mod_cheats`. Andere mods, de TCP-debugpoort en diagnostische replays geven geen eigen `casual`-melding. Beoordeel vóór publicatie welke daarvan de classificatie moeten beïnvloeden.
+- **Testlauncher.** Na een reconnect mag het spel al een event sturen voordat het de nieuwe lijst heeft gelezen. De verhaaltest rekende dat fout en faalde daardoor één keer op een zwaarbelaste machine. Met een vertraagde lijst was de fout te herhalen. De testlauncher bewaart zulke berichten nu in volgorde. De speler had hier geen fout.
+
+### Echte Windows-speler, headless
+
+De volledige offline voorbereiding is met de achievementbroncode uitgevoerd in een privémap (ongeveer 3 minuten). `tests/achievements/player.py` start deze speler zonder venster, met een eigen kopie, save en pipe per scenario:
+
+- Twee opgenomen sessies (1.973 frames vanaf het opstarten en 1.326 frames gameplay) worden bitgelijk herhaald, met en zonder actieve sessie. Geen dispatch-misses of geïnterpreteerde instructies. De observer verandert het spelverloop in deze opnamen dus niet.
+- In de gameplayopname wordt het laden van een slot vanuit het menu herkend: scène 50 naar 1 en precies op dat frame `save_loaded`. De zes scènewissels daarna geven geen extra laadmelding en geen event.
+- `GBARECOMP_CHEATS` en een synthetisch modpakket geven elk precies één `casual`-bericht. Beide runs bestrijken 600 opstartframes zonder geladen wereld; ze controleren de melding, niet het gedrag van cheats tijdens gameplay.
+- Doorvoer op de gameplayopname, mediaan van zes runs: 3,21 s zonder achievementcode, 3,20 s met de code en 3,22 s met een actieve sessie. De verschillen vallen binnen de spreiding (3,03 tot 3,52 s). Dit meet geen frametijden in een venster.
+
+Geen van deze opnamen bevat een behaald doel. Een echte unlock vanuit gameplay is dus nog niet waargenomen. Discord Presence is in deze tests bewust afgewezen met een ongeldig applicatie-ID en is niet vergeleken.
+
+De spelers uit de eerdere releasebuilds van 16 en 20 december wijken op deze twee opnamen af (gameplay vanaf frame 661, alleen IWRAM). Een nieuwe build van de broncode van vóór de achievements, met de huidige recompiler, doet dat op geen van beide opnamen. De releasebuilds gebruikten een ander recompilerbestand. De oorzaak is niet onderzocht.
+
+De launcher bepaalt per unlock de classificatie Ranked of Casual. De fake launcher controleert alleen het berichtenverkeer.
+
+### Herhalen
+
+Python 3.11 of hoger, vanuit de projectmap. Gebruik op Windows het pad naar achievement_client.exe.
 
 ```sh
 cmake -S tests/achievements -B out/headless
@@ -337,9 +361,16 @@ cmake --build out/headless
 python tests/achievements/matrix.py out/headless/achievement_client
 ```
 
+De echte speler vraagt een lokaal voorbereide build, de eigen ROM en eigen opnamen. Kies voor `--work` een nieuwe map onder `out/`. Met `--benchmark 6 --reference <oudere speler>` meet het script de doorvoer.
+
+```powershell
+python tests/achievements/player.py --exe <TheSimsBustinAgain.exe> --rom <rom.gba> --work out/player-check --replay <opname.replay>
+```
+
 ### Nog handmatig te controleren
 
+- Bouw en start een native Linux-speler met achievements. Alleen de adapter en het transport zijn daar getest.
 - Speel de routes uit fase 2–5 op Windows en Linux met aparte testsaves. Controleer per ID de grenswaarde, een mislukte poging, de geslaagde actie en herladen. Vergelijk ook alternatieve routes met de bedoelde voorwaarden.
 - Controleer in een privétest met de officiële launcher de classificatie bij normaal spel, cheats, herstellen en laden. Controleer na reconnect en procesherstart de profielsynchronisatie, dubbele meldingen en offline verdiende voortgang.
 - Controleer Beaten bij de vijf progression-doelen plus het win-doel en Mastered bij alle 50. Laat de teksten, voorwaarden en punten beoordelen door de developer hub.
-- Controleer op beide platformen een volledige lokale voorbereiding en start. Vergelijk frametijden en Discord Presence met de vorige speler en controleer de zichtbaarheid van meldingen.
+- Controleer op beide platformen de start vanuit de launcher in een venster, en op Linux ook de volledige lokale voorbereiding. Vergelijk frametijden en Discord Presence met de vorige speler en controleer de zichtbaarheid van meldingen.
