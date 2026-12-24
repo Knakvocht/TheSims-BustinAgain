@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0-alpha.1
+
+- Added RecompLauncher achievement support with 50 goals. The list is still a
+  draft, so goals reached now are not awarded and are not added afterwards.
+- The custom title screen, saves, settings, mods and Discord Rich Presence are
+  unchanged. The game is prepared once more after updating.
+
 ## Unreleased — documentation
 
 - Refreshed the roadmap, launcher and title-screen notes to reflect published

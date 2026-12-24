@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import time
 import tempfile
 import zipfile
 
@@ -114,12 +115,16 @@ def linux(base, output, version):
     replacements = {prefix + name: data for name, data in sources(LINUX_PATHS, version).items()}
     replacements[prefix + "recomplauncher.json"] = source_bytes("recomplauncher.json")
     replacements[prefix + "TheSimsBustinAgainLauncher"] = source_bytes("scripts/start-linux-bundle.sh")
+    # Ninja rebuilds an existing player only for sources newer than that build.
+    now = int(time.time())
     with tarfile.open(base, "r|gz") as original, tarfile.open(output, "w|gz", compresslevel=3) as result:
         for entry in original:
             if entry.name in replacements:
                 content = replacements.pop(entry.name)
                 updated = copy.copy(entry)
                 updated.size = len(content)
+                if content != original.extractfile(entry).read():
+                    updated.mtime = now
                 result.addfile(updated, io.BytesIO(content))
             else:
                 result.addfile(entry, original.extractfile(entry) if entry.isfile() else None)
@@ -127,6 +132,7 @@ def linux(base, output, version):
             entry = tarfile.TarInfo(name)
             entry.size = len(content)
             entry.mode = 0o644
+            entry.mtime = now
             result.addfile(entry, io.BytesIO(content))
 
 
@@ -164,7 +170,7 @@ def main():
         shutil.copyfile(args.windows_sources, folder / names[2])
         shutil.copyfile(args.linux_sources, folder / names[3])
         (folder / checksum_name).write_text(
-            "".join(f"{digest(folder / name)}  {name}\n" for name in names), encoding="utf-8")
+            "".join(f"{digest(folder / name)}  {name}\n" for name in names), encoding="utf-8", newline="\n")
         for name in [*names, checksum_name]:
             (folder / name).replace(args.output / name)
     print(f"Release artifacts written to {args.output}")

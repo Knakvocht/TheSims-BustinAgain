@@ -22,8 +22,8 @@ if [[ -d "$toolchain" ]]; then
         "-DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON"
         "-DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON"
         "-DGBARECOMP_COMPILER_CACHE=OFF"
-        "-DCMAKE_C_FLAGS=-B$toolchain/usr/bin/"
-        "-DCMAKE_CXX_FLAGS=-B$toolchain/usr/bin/"
+        "-DCMAKE_C_FLAGS=\"-B$toolchain/usr/bin/\""
+        "-DCMAKE_CXX_FLAGS=\"-B$toolchain/usr/bin/\""
     )
 fi
 if [[ "${1:-}" != --build-only ]]; then
@@ -74,6 +74,11 @@ if [[ ! -s "$title_dir/title-splash.resource" || ! -s "$title_dir/title-menu.res
     (cd "$work" && ./encoder)
     mv "$work/"*.resource "$title_dir/"
     printf '%s' "$signature" > "$title_dir/inputs"
+fi
+# Launcher data can outlive the folder an older version was unpacked in.
+configured=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' "$build_dir/CMakeCache.txt" 2>/dev/null || true)
+if [[ -n "$configured" && ! "$configured" -ef "$project_root" ]]; then
+    rm -rf -- "$build_dir/CMakeCache.txt" "$build_dir/CMakeFiles"
 fi
 if ! grep -Fxq -- "GBARECOMP_ROM:FILEPATH=$rom_path" "$build_dir/CMakeCache.txt" 2>/dev/null; then
 cmake -S "$project_root" -B "$build_dir" -G Ninja \
