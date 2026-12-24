@@ -466,6 +466,16 @@ Gebaseerd op de openbare [SDK-gids](https://recomplauncher.com/sdk-files/guide.m
 
 Nog onzeker: of een concepttest Beaten en Mastered volledig laat zien, en hoe Ranked vóór publicatie te controleren is. Vraag dit aan het launcherteam.
 
+### Vergelijking met v0.2.0-alpha.2 voor een nieuwe release
+
+Gecontroleerd op 24 december 2026:
+
+- **Titelscherm.** Beide ontwerpbestanden op deze pc zijn gelijk aan die in de gepubliceerde Windows-zip. Een opname van een releasebuild met het eigen titelscherm (13 december, 1.999 frames) wordt door de speler met achievements en het gecorrigeerde tasadres bitgelijk herhaald, met de titelbestanden geladen. De RecompLauncher-testbundel bevat deze bestanden niet en toont daarom het originele titelscherm.
+- **Spelercode.** Tussen de tag en deze branch verandert in `src/`, `patches/` en `config/` alleen de achievementcode, `config/achievements.json` en de koppeling in `game_entry.cpp`. Saves, instellingen, mods en Discord-code zijn niet gewijzigd.
+- **Bron in de Windows-zip.** De broncode in die zip is ouder dan de tag: `sims_title_overlay.h`, `sims_aero.h`, `sims_launcher_shell.h` en de aanroep in `host_window.cpp` verschillen. Die aanroep staat nog niet in `patches/gbarecomp-sims-title-overlay.patch`.
+- **Pakketscript.** `scripts/assemble-release-from-bases.py` neemt de achievementbron, de SDK, `CMakeLists.txt` en `game_entry.cpp` niet mee. Breid `SOURCE_FILES` uit of maak de bundels opnieuw; controleer daarna de volledige voorbereiding op Windows en Linux.
+- **Versie.** `SIMS_ACHIEVEMENTS_VERSION` is leeg en moet de releaseversie worden.
+
 ### Nog handmatig te controleren
 
 - Bouw en start een native Linux-speler met achievements. Alleen de adapter en het transport zijn daar getest.
