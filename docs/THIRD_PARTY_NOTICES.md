@@ -4,6 +4,10 @@
   Copyright (c) 2026 Ripalda, Recomp Achievements License 1.0. Its source and
   license, including bundled rcheevos and cJSON MIT notices, are staged
   with the offline preparation sources. RetroAchievements client support is disabled.
+- The `engine` folder holds compiled copies of GBARecomp, arm-recomp-core, recomp-ui
+  (with Dear ImGui), the RecompAchievements SDK (with rcheevos and cJSON) and this
+  project's own sources. Their complete sources, local changes, licenses and notices
+  are in this package's project folder. It contains no code generated from a ROM.
 
 - `patches/gbarecomp-sims-exit-menu.patch` records a 2026-12-09 local change
   to display the existing GBARecomp quit action on this Windows title's runtime

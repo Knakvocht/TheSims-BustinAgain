@@ -17,8 +17,6 @@
   An aligned-word scan cannot rule them out.
 - Expand the branded replay beyond the recorded boot-to-save route.
 - Keep the original-title BIOS-free reference build available.
-- Investigate reusable ROM-independent objects and tool-pack size after
-  provenance and license review. Preserve cache and replay validation.
 - Evaluate immediate preparation cancellation, save import and ROM
   drag-and-drop. Load ROM is the supported selection flow.
 
