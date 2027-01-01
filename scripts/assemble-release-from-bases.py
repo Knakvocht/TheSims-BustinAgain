@@ -4,13 +4,20 @@ The base bundles supply unchanged toolchains, prebuilt tools, launchers, engine
 sources, licenses and approved artwork. The project's own tracked sources and
 the pinned RecompAchievements SDK come from a clean checkout. No player data is
 taken from the working tree.
+
+A release takes two passes. The first, without engines, writes complete build
+bundles. Prepare the game once with each and run harvest-engine.py on the
+result. The second pass adds those engines and leaves out what they replace.
 """
 import argparse
+import concurrent.futures
 import copy
 import hashlib
+import importlib.util
 import io
 import json
 from pathlib import Path
+import posixpath
 import re
 import shutil
 import subprocess
@@ -19,7 +26,12 @@ import time
 import tempfile
 import zipfile
 
+import toolchain_contents
+
 ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("harvest", ROOT / "scripts/harvest-engine.py")
+harvest = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(harvest)
 WINDOWS_SHA = "b8542f7176ead9bdf3177d4ecc30ef646f1af09c0078969eea071dc657b8e2ba"
 LINUX_SHA = "857904b9586917e5af2d056c8e5e7cf6a814cecfa329993aaece445964529f32"
 LINUX_SOURCES_SHA = "c3115ff97aa731af7b929f2dff24a75029eb7d261e762375e03c15eb997da36d"
@@ -71,7 +83,16 @@ def sources(paths, version):
     return result
 
 
-def windows(base, output, version):
+def engine_files(folder, project_files):
+    """Prebuilt engine files, checked against the sources in this bundle."""
+    recipe = json.loads((folder / "build.json").read_text(encoding="utf-8"))
+    if recipe["source_sha256"] != harvest.source_digest_of(project_files, project_files.get):
+        raise ValueError(f"The engine in {folder} was built from other sources")
+    return recipe["toolchain"], {"engine/" + path.relative_to(folder).as_posix(): path.read_bytes()
+                                 for path in sorted(folder.rglob("*")) if path.is_file()}
+
+
+def windows(base, output, version, engine):
     prefix = "TheSimsBustinAgain/"
     project = prefix + "payload/project/"
     replacements = {project + name: data for name, data in sources(PROJECT_PATHS, version).items()}
@@ -98,44 +119,84 @@ def windows(base, output, version):
         fingerprint.update(hashlib.sha256(original.read(prefix + "tools/bin/gba_recompile.exe")).digest())
         recipe = json.loads(original.read(prefix + "recipe.json"))
         recipe["source_sha256"] = fingerprint.hexdigest()
+        tools = prefix + "tools/"
+        available = [name[len(tools):] for name in names if name.startswith(tools) and not name.endswith("/")]
+        if engine:
+            project_files = {relative: replacements[name] if name in replacements else original.read(name)
+                             for relative, name in source_names.items()}
+            recorded, files = engine_files(engine, project_files)
+            keep = toolchain_contents.windows_player_tools(
+                available, lambda name: original.read(tools + name), recorded)
+            replacements |= {prefix + name: data for name, data in files.items()}
+            recipe["engine_sha256"] = hashlib.sha256(
+                b"".join(hashlib.sha256(data).digest() for data in files.values())).hexdigest()
+        else:
+            keep = {name for name in available if toolchain_contents.windows_needed(name)}
         replacements[prefix + "recipe.json"] = (json.dumps(recipe, indent=2) + "\n").encode()
-        with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as result:
+        with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as result:
             for entry in original.infolist():
+                if entry.filename.startswith(tools) and entry.filename[len(tools):] not in keep:
+                    continue
                 if entry.filename in replacements:
-                    result.writestr(entry, replacements.pop(entry.filename))
+                    result.writestr(entry, replacements.pop(entry.filename), compresslevel=9)
                 else:
-                    with original.open(entry) as src, result.open(entry, "w") as dst:
-                        shutil.copyfileobj(src, dst, 1024 * 1024)
+                    result.writestr(entry, original.read(entry), compresslevel=9)
             for name, content in replacements.items():
                 result.writestr(name, content)
 
 
-def linux(base, output, version):
+def linux(base, output, version, engine):
     prefix = "TheSimsBustinAgain-Linux/"
     replacements = {prefix + name: data for name, data in sources(LINUX_PATHS, version).items()}
     replacements[prefix + "recomplauncher.json"] = source_bytes("recomplauncher.json")
     replacements[prefix + "TheSimsBustinAgainLauncher"] = source_bytes("scripts/start-linux-bundle.sh")
+    with tarfile.open(base, "r:gz") as original:
+        entries = [entry for entry in original if not entry.name.startswith(prefix)
+                   or toolchain_contents.linux_needed(entry.name[len(prefix):])]
+        contents = {entry.name: original.extractfile(entry).read() for entry in entries if entry.isfile()}
+    before = dict(contents)
+    contents |= replacements
+    tools = prefix + "toolchain/"
+    if engine:
+        project_files = {name[len(prefix):]: data for name, data in contents.items() if not name.startswith(tools)}
+        recorded, files = engine_files(engine, project_files)
+        names = [entry.name[len(tools):] for entry in entries if entry.name.startswith(tools) and not entry.isdir()]
+        links = {entry.name for entry in entries if entry.issym()}
+        keep = toolchain_contents.linux_player_tools(
+            names, lambda name: b"" if name in links else contents[name if name.startswith(prefix) else tools + name],
+            recorded, [prefix + "TheSimsBustinAgainLauncher.bin", prefix + "external/gbarecomp/build-linux/gba_recompile"])
+        entries = [entry for entry in entries if not entry.name.startswith(tools) or entry.isdir()
+                   or entry.name[len(tools):] in keep or entry.name == tools + "lib"]
+        replacements |= {prefix + name: data for name, data in files.items()}
     # launch-linux.sh keeps one prepared player per bundle identity.
     identity = hashlib.sha256(LINUX_SHA.encode())
     for name in sorted(replacements):
         identity.update(name.encode() + b"\0" + hashlib.sha256(replacements[name]).digest())
     replacements[prefix + "bundle-id"] = f"{version} {identity.hexdigest()}\n".encode()
     now = int(time.time())
-    with tarfile.open(base, "r|gz") as original, tarfile.open(output, "w|gz", compresslevel=3) as result:
-        for entry in original:
-            if entry.name in replacements:
-                content = replacements.pop(entry.name)
-                updated = copy.copy(entry)
-                updated.size = len(content)
-                if content != original.extractfile(entry).read():
-                    updated.mtime = now
-                result.addfile(updated, io.BytesIO(content))
+    first = {}
+    with tarfile.open(output, "w:gz", compresslevel=9) as result:
+        for entry in entries:
+            if not entry.isfile():
+                result.addfile(entry)
+                continue
+            content = replacements.pop(entry.name, contents[entry.name])
+            updated = copy.copy(entry)
+            updated.size = len(content)
+            if content != before[entry.name]:
+                updated.mtime = now
+            # The toolchain holds many libraries two or three times.
+            twin = first.setdefault(content, entry.name) if entry.name.startswith(tools) and len(content) > 4096 else entry.name
+            if twin != entry.name:
+                updated.type, updated.size = tarfile.SYMTYPE, 0
+                updated.linkname = posixpath.relpath(twin, posixpath.dirname(entry.name))
+                result.addfile(updated)
             else:
-                result.addfile(entry, original.extractfile(entry) if entry.isfile() else None)
+                result.addfile(updated, io.BytesIO(content))
         for name, content in replacements.items():
             entry = tarfile.TarInfo(name)
             entry.size = len(content)
-            entry.mode = 0o644
+            entry.mode = 0o755 if name == prefix + "engine/encode-title" else 0o644
             entry.mtime = now
             result.addfile(entry, io.BytesIO(content))
 
@@ -146,6 +207,8 @@ def main():
     parser.add_argument("--linux-base", required=True, type=Path)
     parser.add_argument("--windows-sources", required=True, type=Path)
     parser.add_argument("--linux-sources", required=True, type=Path)
+    parser.add_argument("--windows-engine", type=Path, help="Harvested engine for the final Windows bundle")
+    parser.add_argument("--linux-engine", type=Path, help="Harvested engine for the final Linux bundle")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
@@ -169,8 +232,10 @@ def main():
         raise ValueError("Refusing to overwrite release artifacts")
     with tempfile.TemporaryDirectory(dir=args.output) as temporary:
         folder = Path(temporary)
-        windows(args.windows_base, folder / names[0], args.version)
-        linux(args.linux_base, folder / names[1], args.version)
+        with concurrent.futures.ProcessPoolExecutor(2) as pool:
+            for task in [pool.submit(windows, args.windows_base, folder / names[0], args.version, args.windows_engine),
+                         pool.submit(linux, args.linux_base, folder / names[1], args.version, args.linux_engine)]:
+                task.result()
         shutil.copyfile(args.windows_sources, folder / names[2])
         shutil.copyfile(args.linux_sources, folder / names[3])
         (folder / checksum_name).write_text(

@@ -43,7 +43,10 @@ if [[ "$(sha1sum -- "$rom_path" | cut -d' ' -f1)" != "$expected_sha1" ]]; then
     exit 2
 fi
 
-for tool in cmake ninja g++ python3; do
+prebuilt="$project_root/engine/build.json"
+tools=(g++ python3)
+[[ -f "$prebuilt" ]] || tools+=(cmake ninja)
+for tool in "${tools[@]}"; do
     command -v "$tool" >/dev/null || { echo "Missing build tool: $tool" >&2; exit 2; }
 done
 recompiler="$project_root/external/gbarecomp/build-linux/gba_recompile"
@@ -75,15 +78,30 @@ if [[ ! -s "$title_dir/title-splash.resource" || ! -s "$title_dir/title-menu.res
     python3 "$project_root/scripts/extract-title-inputs.py" "$rom_path" "$work"
     cp "$art/title-wordmark.png" "$work/wordmark.png"
     cp "$art/title-clean-background.png" "$work/clean-background.png"
-    compiler_options=()
-    if [[ -d "$toolchain" ]]; then
-        compiler_options=("--sysroot=$toolchain" "-B$toolchain/usr/bin/")
+    if [[ -f "$prebuilt" ]]; then
+        cp "$project_root/engine/encode-title" "$work/encoder"
+        chmod +x "$work/encoder"
+    else
+        compiler_options=()
+        if [[ -d "$toolchain" ]]; then
+            compiler_options=("--sysroot=$toolchain" "-B$toolchain/usr/bin/")
+        fi
+        g++ "${compiler_options[@]}" -std=c++20 -O2 -I"$project_root/external/recomp-ui/src/third_party" "$project_root/scripts/encode-title-resources.cpp" -o "$work/encoder"
     fi
-    g++ "${compiler_options[@]}" -std=c++20 -O2 -I"$project_root/external/recomp-ui/src/third_party" "$project_root/scripts/encode-title-resources.cpp" -o "$work/encoder"
     (cd "$work" && ./encoder)
     mv "$work/"*.resource "$title_dir/"
     printf '%s' "$signature" > "$title_dir/inputs"
 fi
+if [[ -f "$prebuilt" ]]; then
+    # The build folder name already identifies this release, location and ROM.
+    if [[ ! -s "$build_dir/player-ready" || ! -x "$build_dir/TheSimsBustinAgain" ]]; then
+        rm -f -- "$build_dir/player-ready"
+        job_options=()
+        [[ -z "${SIMS_BUILD_JOBS:-}" ]] || job_options=(--jobs "$SIMS_BUILD_JOBS")
+        python3 "$project_root/scripts/build_player.py" --project "$project_root" --rom "$rom_path" --build "$build_dir" "${job_options[@]}"
+        echo ok > "$build_dir/player-ready"
+    fi
+else
 if ! grep -Fxq -- "GBARECOMP_ROM:FILEPATH=$rom_path" "$build_dir/CMakeCache.txt" 2>/dev/null; then
 cmake -S "$project_root" -B "$build_dir" -G Ninja \
   "${build_options[@]}" \
@@ -96,8 +114,9 @@ cmake -S "$project_root" -B "$build_dir" -G Ninja \
   -DSIMS_RECOMP_OVERLAYS='config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml' \
   -DGBARECOMP_BUILD_PROFILE=release
 fi
-jobs="${SIMS_BUILD_JOBS:-4}"
+jobs="${SIMS_BUILD_JOBS:-$(PYTHONPATH="$project_root/scripts" python3 -c 'import os, build_player as b; print(b.build_jobs(os.cpu_count(), b.available_memory()))')}"
 cmake --build "$build_dir" --target TheSimsBustinAgain --parallel "$jobs"
+fi
 python3 - "$build_dir" "$rom_path" "$data_dir" <<'PY'
 import json
 from pathlib import Path

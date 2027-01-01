@@ -18,28 +18,8 @@ import time
 
 ROM_SHA1 = "fb5662172fadebf4577f6f6f163741fc041c11e6"
 ARTIFACTS = ("TheSimsBustinAgain.exe", "SDL2.dll", "libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
-CODEGEN_SHARDS = 32
-
-
-def build_jobs(cpus, available_bytes):
-    """Keep one logical CPU and 2 GiB free; budget 1 GiB per compiler task."""
-    cpu_budget = max(1, (cpus or 1) - 1)
-    memory_budget = 2 if available_bytes is None else max(1, int(available_bytes / 2**30) - 2)
-    return min(8, cpu_budget, memory_budget)
-
-
-def available_memory():
-    import ctypes
-    from ctypes import wintypes
-    class MemoryStatus(ctypes.Structure):
-        _fields_ = [("length", wintypes.DWORD), ("load", wintypes.DWORD)] + [
-            (name, ctypes.c_ulonglong) for name in ("total", "available", "page_total", "page_available",
-                                                   "virtual_total", "virtual_available", "extended")]
-    status = MemoryStatus()
-    status.length = ctypes.sizeof(status)
-    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-        return None
-    return status.available
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves this folder out
+from build_player import SHARDS as CODEGEN_SHARDS, available_memory, build_jobs, build_player
 
 
 def digest(path):
@@ -155,10 +135,12 @@ def prepare_title(bundle, rom, folder, environment):
     shutil.copyfile(inputs[1], work / "clean-background.png")
     with (folder / "title-preparation.log").open("w", encoding="utf-8") as log:
         run([tools / "python3.14.exe", "-I", source / "scripts/extract-title-inputs.py", rom, work], environment, log)
-        encoder = work / "encode-title.exe"
-        run([tools / "g++.exe", "-std=c++20", "-O2", "--sysroot=" + str(bundle / "tools"),
-             "-I" + str(source / "external/recomp-ui/src/third_party"),
-             source / "scripts/encode-title-resources.cpp", "-o", encoder], environment, log)
+        encoder = bundle / "engine/encode-title.exe"
+        if not encoder.is_file():
+            encoder = work / "encode-title.exe"
+            run([tools / "g++.exe", "-std=c++20", "-O2", "--sysroot=" + str(bundle / "tools"),
+                 "-I" + str(source / "external/recomp-ui/src/third_party"),
+                 source / "scripts/encode-title-resources.cpp", "-o", encoder], environment, log)
         run([encoder], environment, log, cwd=work)
     if any((work / name).stat().st_size != expected for name, expected in zip(names, (12944, 4232))):
         raise ValueError("Prepared title resources have incorrect sizes")
@@ -209,42 +191,54 @@ def prepare(bundle, rom, data):
             write_runtime_config(exe.parent, rom, data)
             progress(1, "Using your prepared native game")
             return exe
-        required = ("cmake.exe", "ninja.exe", "gcc.exe", "g++.exe", "python3.14.exe", "gba_recompile.exe")
+        engine = bundle / "engine"
+        prebuilt = (engine / "build.json").is_file()
+        required = ("g++.exe", "python3.14.exe", "gba_recompile.exe")
+        if not prebuilt:
+            required += ("cmake.exe", "ninja.exe", "gcc.exe")
         for name in required:
             if not (tools / name).is_file():
                 raise FileNotFoundError(f"Local build tools are missing: {name}")
         source = bundle / "payload/project"
-        if not (source / "external/gbarecomp/third_party/tomlpp/toml.hpp").is_file():
+        if not prebuilt and not (source / "external/gbarecomp/third_party/tomlpp/toml.hpp").is_file():
             raise FileNotFoundError("Offline build component toml++ is missing from this package")
         build = folder / "build"
         memory = available_memory()
         jobs = build_jobs(os.cpu_count(), memory)
-        command = [tools / "cmake.exe", "-S", source, "-B", build, "-G", "Ninja",
-                   "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={tools / 'gcc.exe'}",
-                   "-DCMAKE_DISABLE_FIND_PACKAGE_Git=ON",
-                   f"-DCMAKE_SYSROOT={bundle / 'tools'}",
-                   "-DCMAKE_OBJECT_PATH_MAX=180",
-                   f"-DCMAKE_CXX_COMPILER={tools / 'g++.exe'}", f"-DCMAKE_MAKE_PROGRAM={tools / 'ninja.exe'}",
-                   f"-DPython3_EXECUTABLE={tools / 'python3.14.exe'}", f"-DCMAKE_PREFIX_PATH={bundle / 'tools'}",
-                   f"-DGBARECOMP_ROM={rom}", "-DGBARECOMP_BIOS=", "-DSIMS_BIOS_FREE=ON",
-                   f"-DGBARECOMP_RECOMPILER={tools / 'gba_recompile.exe'}",
-                   f"-DGBARECOMP_MINGW_RUNTIME_BIN={tools}",
-                   f"-DGBARECOMP_MINGW_PREFIX_UNIX={bundle / 'tools'}",
-                   "-DGBARECOMP_BUILD_PROFILE=release", "-DGBARECOMP_EXECUTION_PROFILE=qa-stop",
-                   f"-DGBARECOMP_CODEGEN_SHARDS={CODEGEN_SHARDS}",
-                   "-DGBARECOMP_COMPILER_CACHE=OFF", "-DSIMS_RUNTIME_RECOMPILATION=OFF",
-                   "-DSIMS_RECOMP_CONFIG=" + str(source / "config/sims_rev0_decoders_experimental.toml"),
-                   "-DSIMS_RECOMP_OVERLAYS=config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml"]
+        configure_seconds = 0
         with (folder / "build.log").open("w", encoding="utf-8") as log:
             log.write(f"Compiler tasks: {jobs}; source partitions: {CODEGEN_SHARDS}; available memory: {memory}\n")
             progress(-1, "Recompiling your ROM into native source")
             phase_started = time.monotonic()
-            run(command, environment, log)
-            configure_seconds = time.monotonic() - phase_started
-            progress(.30, "Compiling your native game")
-            phase_started = time.monotonic()
-            run([tools / "cmake.exe", "--build", build, "--target", "TheSimsBustinAgain", "--parallel", str(jobs)],
-                environment, log, building=True)
+            if prebuilt:
+                def step(done, total):
+                    if total > 1:
+                        progress(.05 + .93 * done / total, f"Building native game ({done}/{total})")
+                build_player(source, bundle / "tools", engine, tools / "gba_recompile.exe",
+                             tools / "python3.14.exe", rom, build, jobs, log, environment, step)
+            else:
+                command = [tools / "cmake.exe", "-S", source, "-B", build, "-G", "Ninja",
+                           "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={tools / 'gcc.exe'}",
+                           "-DCMAKE_DISABLE_FIND_PACKAGE_Git=ON",
+                           f"-DCMAKE_SYSROOT={bundle / 'tools'}",
+                           "-DCMAKE_OBJECT_PATH_MAX=180",
+                           f"-DCMAKE_CXX_COMPILER={tools / 'g++.exe'}", f"-DCMAKE_MAKE_PROGRAM={tools / 'ninja.exe'}",
+                           f"-DPython3_EXECUTABLE={tools / 'python3.14.exe'}", f"-DCMAKE_PREFIX_PATH={bundle / 'tools'}",
+                           f"-DGBARECOMP_ROM={rom}", "-DGBARECOMP_BIOS=", "-DSIMS_BIOS_FREE=ON",
+                           f"-DGBARECOMP_RECOMPILER={tools / 'gba_recompile.exe'}",
+                           f"-DGBARECOMP_MINGW_RUNTIME_BIN={tools}",
+                           f"-DGBARECOMP_MINGW_PREFIX_UNIX={bundle / 'tools'}",
+                           "-DGBARECOMP_BUILD_PROFILE=release", "-DGBARECOMP_EXECUTION_PROFILE=qa-stop",
+                           f"-DGBARECOMP_CODEGEN_SHARDS={CODEGEN_SHARDS}",
+                           "-DGBARECOMP_COMPILER_CACHE=OFF", "-DSIMS_RUNTIME_RECOMPILATION=OFF",
+                           "-DSIMS_RECOMP_CONFIG=" + str(source / "config/sims_rev0_decoders_experimental.toml"),
+                           "-DSIMS_RECOMP_OVERLAYS=config/sims_rev0_audio_experimental.toml;config/sims_rev0_collision_experimental.toml"]
+                run(command, environment, log)
+                configure_seconds = time.monotonic() - phase_started
+                progress(.30, "Compiling your native game")
+                phase_started = time.monotonic()
+                run([tools / "cmake.exe", "--build", build, "--target", "TheSimsBustinAgain", "--parallel", str(jobs)],
+                    environment, log, building=True)
             build_seconds = time.monotonic() - phase_started
         # Re-read identity after the long build; never mark changed input ready.
         verify_rom(rom)
