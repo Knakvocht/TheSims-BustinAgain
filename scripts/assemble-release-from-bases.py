@@ -161,9 +161,8 @@ def linux(base, output, version, engine):
         project_files = {name[len(prefix):]: data for name, data in contents.items() if not name.startswith(tools)}
         recorded, files = engine_files(engine, project_files)
         names = [entry.name[len(tools):] for entry in entries if entry.name.startswith(tools) and not entry.isdir()]
-        links = {entry.name for entry in entries if entry.issym()}
         keep = toolchain_contents.linux_player_tools(
-            names, lambda name: b"" if name in links else contents[name if name.startswith(prefix) else tools + name],
+            names, lambda name: contents.get(name if name.startswith(prefix) else tools + name, b""),
             recorded, [prefix + "TheSimsBustinAgainLauncher.bin", prefix + "external/gbarecomp/build-linux/gba_recompile"])
         entries = [entry for entry in entries if not entry.name.startswith(tools) or entry.isdir()
                    or entry.name[len(tools):] in keep or entry.name == tools + "lib"]
