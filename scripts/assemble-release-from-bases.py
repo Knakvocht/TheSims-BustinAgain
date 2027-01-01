@@ -147,7 +147,8 @@ def windows(base, output, version, engine):
 
 def linux(base, output, version, engine):
     prefix = "TheSimsBustinAgain-Linux/"
-    replacements = {prefix + name: data for name, data in sources(LINUX_PATHS, version).items()}
+    replacements = {prefix + name: data for name, data in sources(LINUX_PATHS, version).items()
+                    if toolchain_contents.linux_needed(name)}
     replacements[prefix + "recomplauncher.json"] = source_bytes("recomplauncher.json")
     replacements[prefix + "TheSimsBustinAgainLauncher"] = source_bytes("scripts/start-linux-bundle.sh")
     with tarfile.open(base, "r:gz") as original:
