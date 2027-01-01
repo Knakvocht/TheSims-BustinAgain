@@ -64,6 +64,25 @@ the actual framework worker and progress/error state remain in use. The
 portable recipe also overrides the engine's MinGW runtime-DLL staging path;
 the developer machine's default `C:/msys64` must not supply package inputs.
 
+## Prebuilt engine and release assembly (2027-01-01)
+
+Release bundles carry an `engine` folder with everything that does not depend
+on the ROM: the compiled engine, launcher UI and achievement code, the title
+encoder, runtime assets and `build.json`. The last one holds the exact compiler
+and linker options of the full CMake build. `scripts/build_player.py` generates
+the game code from the player's ROM, compiles those 34 files and links them.
+CMake, Ninja, the C compiler and most headers and libraries are then not
+needed and are left out (`scripts/toolchain_contents.py`). Without an `engine`
+folder both platforms still do the full CMake build.
+
+`scripts/assemble-release-from-bases.py` therefore runs twice from the same
+commit and with the same version:
+
+1. Without engines. Prepare the game once with the Windows and the Linux result
+   and run `scripts/harvest-engine.py` on each finished build, on its own platform.
+2. With `--windows-engine` and `--linux-engine`. The script refuses an engine
+   that was built from other sources than the ones in the bundle.
+
 ## Preparation performance (2026-12-09)
 
 The local helper requests 32 translated-code partitions instead of eight.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.1
+
+- The 50 achievements are live in RecompLauncher.
+- Smaller downloads and a faster first preparation. The release now carries the
+  ROM-independent part of the game already compiled and only the tools that the
+  remaining local build needs.
+- Preparation uses more processor cores, at a lower priority so other programs
+  stay responsive.
+
 ## v0.3.0-alpha.1
 
 - Added RecompLauncher achievement support with 50 goals. The list is still a

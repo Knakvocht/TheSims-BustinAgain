@@ -2,7 +2,7 @@
 
 ## Current priorities (2026-12-15)
 
-The portable Windows alpha.2 and Linux alpha.3 packages are published.
+The portable Windows x64 and Linux x86_64 packages are published.
 Windows farm play, title screens and save/load have been confirmed manually
 on a second PC. Linux packaging has been tested on Mint 22.3.
 The owner also reports successful play through to the biker.

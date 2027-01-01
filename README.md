@@ -51,6 +51,7 @@ development builds include:
 - A custom Frutiger Aero launcher with ROM selection and settings.
 - Discord Rich Presence showing your in-game location and status on Windows.
   Linux support is planned.
+- 50 achievements when you play through RecompLauncher.
 - Startup without a separate GBA BIOS file.
 - A custom Bustin' Again title screen in the launcher-prepared game.
 
@@ -75,10 +76,10 @@ versions are not currently supported.
 
 ## Download the early test release
 
-Get the downloads and SHA-256 checksums from the [v0.3.0-alpha.1 pre-release](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.3.0-alpha.1). This release prepares the game for achievements in RecompLauncher.
+Get the downloads and SHA-256 checksums from the [v0.3.1 release](https://github.com/Knakvocht/TheSims-BustinAgain/releases/tag/v0.3.1). The downloads are about a third of their previous size, and the first preparation is faster.
 
-- [Linux x86_64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.3.0-alpha.1/TheSimsBustinAgain-v0.3.0-alpha.1-Linux-x86_64.tar.gz). Extract the archive and run `./TheSimsBustinAgainLauncher`. The package includes its build tools and Python. It targets Ubuntu 24.04 compatible desktops with working OpenGL drivers.
-- [Windows x64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.3.0-alpha.1/TheSimsBustinAgain-v0.3.0-alpha.1-Windows-x64.zip). Extract it to a short path such as `C:\Games\BustinAgain` and open the launcher.
+- [Linux x86_64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.3.1/TheSimsBustinAgain-v0.3.1-Linux-x86_64.tar.gz). Extract the archive and run `./TheSimsBustinAgainLauncher`. The package includes its build tools and Python. It targets Ubuntu 24.04 compatible desktops with working OpenGL drivers.
+- [Windows x64](https://github.com/Knakvocht/TheSims-BustinAgain/releases/download/v0.3.1/TheSimsBustinAgain-v0.3.1-Windows-x64.zip). Extract it to a short path such as `C:\Games\BustinAgain` and open the launcher.
 
 Select your own supported ROM in the launcher. The first preparation can take a
 few minutes. Both downloads include the title artwork and require no BIOS image.
@@ -89,8 +90,6 @@ This is an early test release. Please keep a backup of your saves.
 
 - Improve the pauses when moving between locations.
 - Test more missions, minigames, audio and additional save/load scenarios.
-- Switch on the achievements. The game already recognizes 50 goals, but they stay
-  inactive until the list is live in RecompLauncher.
 
 Follow the [progress updates](docs/PROGRESS.md) or see the [roadmap](docs/ROADMAP.md)
 and [known issues](docs/KNOWN_ISSUES.md) for more detail.

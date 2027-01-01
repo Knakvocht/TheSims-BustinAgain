@@ -17,7 +17,8 @@ spec.loader.exec_module(prep)
 
 class PreparationTests(unittest.TestCase):
     def test_build_jobs_respect_cpu_memory_and_fallback(self):
-        self.assertEqual(prep.build_jobs(12, 43 * 2**30), 8)
+        self.assertEqual(prep.build_jobs(12, 43 * 2**30), 11)
+        self.assertEqual(prep.build_jobs(64, 128 * 2**30), 32)
         self.assertEqual(prep.build_jobs(12, 5 * 2**30), 3)
         self.assertEqual(prep.build_jobs(2, 20 * 2**30), 1)
         self.assertEqual(prep.build_jobs(None, None), 1)

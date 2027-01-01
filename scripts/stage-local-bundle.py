@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import sys
 
+from toolchain_contents import WINDOWS_PROGRAMS, windows_needed
+
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = {".gba", ".agb", ".bin", ".sav", ".exe", ".dll", ".replay", ".state", ".resource", ".zip", ".png", ".tga", ".jpg"}
 # MIT-licensed recomp-ui interface assets referenced by its build rules.
@@ -43,6 +45,13 @@ def copy(source, destination):
     if not destination.exists() or source.stat().st_size != destination.stat().st_size or \
        source.stat().st_mtime_ns != destination.stat().st_mtime_ns:
         shutil.copy2(source, destination)
+
+
+def tool_tree(source, tools, folder):
+    for path in (source / folder).rglob("*"):
+        name = path.relative_to(source).as_posix()
+        if path.is_file() and windows_needed(name):
+            copy(path, tools / name)
 
 
 def tree(source, destination, excluded=()):
@@ -102,15 +111,14 @@ def main():
     source = output / "payload/project"
     source_files(source)
     print("Staged reviewed sources without generated game code", flush=True)
-    names = {"gcc", "g++", "cc", "c++", "as", "ld", "ld.bfd", "ar", "ranlib", "windres",
-             "strip", "objcopy", "objdump", "gcc-ar", "gcc-ranlib", "gcc-nm", "cmake", "ninja", "python3.14"}
     for path in (args.toolchain / "bin").iterdir():
-        if path.suffix == ".dll" or path.suffix == ".exe" and path.stem in names:
-            copy(path, tools / "bin" / path.name)
-    for folder in ("include", "x86_64-w64-mingw32", "lib/gcc", "lib/cmake", "share/cmake", "share/licenses"):
-        tree(args.toolchain / folder, tools / folder)
+        if path.suffix == ".dll" or path.suffix == ".exe" and path.stem in WINDOWS_PROGRAMS:
+            if windows_needed("bin/" + path.name):
+                copy(path, tools / "bin" / path.name)
+    for folder in ("include", "lib/gcc", "lib/cmake", "share/cmake", "share/licenses"):
+        tool_tree(args.toolchain, tools, folder)
     for path in (args.toolchain / "lib").iterdir():
-        if path.is_file():
+        if path.is_file() and windows_needed("lib/" + path.name):
             copy(path, tools / "lib" / path.name)
     tree(args.toolchain / "lib/python3.14", tools / "lib/python3.14",
          excluded=("site-packages", "__pycache__", "test", "tests", "idlelib", "tkinter", "turtledemo", "ensurepip"))
