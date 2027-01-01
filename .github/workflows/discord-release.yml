@@ -1,0 +1,38 @@
+# Posts a message in the Discord channel fresh-drops, with a role ping, when a release is published.
+# Needs the repository secret DISCORD_RELEASE_WEBHOOK (the plain webhook link, without /github).
+name: Discord release message
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          ROLE_ID: "1588640974652047571"
+          GAME: "The Sims: Bustin' Again"
+          TAG: ${{ github.event.release.tag_name }}
+          URL: ${{ github.event.release.html_url }}
+          NOTES: ${{ github.event.release.body }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "::error::Secret DISCORD_RELEASE_WEBHOOK is missing"; exit 1; fi
+          jq -n '
+            (env.NOTES // "" | gsub("\r"; "")) as $n
+            | {
+                content: "<@&\(env.ROLE_ID)> **\(env.GAME) \(env.TAG)** is out!",
+                allowed_mentions: {parse: [], roles: [env.ROLE_ID]},
+                embeds: [{
+                  title: "\(env.GAME) \(env.TAG)",
+                  url: env.URL,
+                  description: (if ($n | length) > 1500 then $n[:1500] + "…\n\n[Read the full release notes](\(env.URL))" else $n end),
+                  color: 3066993
+                }]
+              }' > message.json
+          curl --fail --silent --show-error --output /dev/null \
+            -H "Content-Type: application/json" -d @message.json "$WEBHOOK"
