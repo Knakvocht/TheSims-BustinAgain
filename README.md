@@ -94,6 +94,11 @@ This is an early test release. Please keep a backup of your saves.
 Follow the [progress updates](docs/PROGRESS.md) or see the [roadmap](docs/ROADMAP.md)
 and [known issues](docs/KNOWN_ISSUES.md) for more detail.
 
+## Support and community
+
+Need help, found a bug or want release news? Join the
+[Fresh From The Jar Discord](https://discord.gg/KfHTEAZXQP).
+
 ## Credits and development
 
 Built with [GBARecomp](https://github.com/mstan/gbarecomp).
