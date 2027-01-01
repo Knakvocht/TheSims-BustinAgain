@@ -212,8 +212,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r"v\d+\.\d+\.\d+-alpha\.\d+", args.version):
-        parser.error("Expected an alpha version")
+    if not re.fullmatch(r"v\d+\.\d+\.\d+(-(alpha|beta)\.\d+)?", args.version):
+        parser.error("Expected a version such as v0.3.1")
     for path, expected in ((args.windows_base, WINDOWS_SHA), (args.linux_base, LINUX_SHA),
                            (args.linux_sources, LINUX_SOURCES_SHA)):
         if digest(path) != expected:

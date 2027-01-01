@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.1
 
+- The 50 achievements are live in RecompLauncher.
 - Smaller downloads and a faster first preparation. The release now carries the
   ROM-independent part of the game already compiled and only the tools that the
   remaining local build needs.

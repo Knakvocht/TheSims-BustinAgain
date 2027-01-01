@@ -2,7 +2,7 @@
 
 ## Current release flow
 
-Windows alpha.2 and Linux alpha.3 provide a portable launcher. Select the
+The Windows and Linux packages provide a portable launcher. Select the
 supported ROM with Load ROM, then press Play to prepare the native game locally.
 Later launches reuse the prepared cache. No BIOS is required. See the README
 for downloads and [LINUX_SETUP.md](LINUX_SETUP.md) for Linux setup.

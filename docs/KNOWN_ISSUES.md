@@ -2,14 +2,14 @@
 
 ## Current release limitations
 
-- Discord Rich Presence does not work on Linux alpha.3. The current IPC bridge
+- Discord Rich Presence does not work on Linux yet. The current IPC bridge
   uses Windows named pipes. Linux socket support is planned.
 
 - Full story and minigame coverage remain unverified. The owner reports
   successful play through to the biker and basic save/load on a second PC.
 - Location transitions can still be slow. Measurements for the Biker Bar route
   do not establish performance in every location.
-- Windows alpha.2 and Linux alpha.3 are early test releases. See the README
+- The Windows and Linux packages are early releases. See the README
   for supported inputs and platform requirements.
 
 ## Historical and development findings
@@ -23,7 +23,9 @@
   the inputs the original title is used. Computed references to the selected
   ROM storage range cannot yet be ruled out. The earlier overlay is disabled.
 
-- The alpha's build tools can fail when the installation directory is deeply
+- On Windows, preparation fails when the folder name contains a letter outside
+  plain English, such as é. Use a simple path like `C:\Games\BustinAgain`.
+- The release's build tools can fail when the installation directory is deeply
   nested. Extract to a short path such as `C:\Games\BustinAgain`. The package
   has not been tested on a clean Windows installation.
 
