@@ -1,5 +1,19 @@
 # Testing
 
+## Prebuilt engine and smaller bundles (2027-01-01)
+
+- Windows bundle, headless: cold preparation 124 s (178 s for v0.3.0-alpha.1 on
+  the same PC). The player differs in 6 bytes from the full CMake build. Title
+  resources equal v0.2.0-alpha.2, the title replay matches all 1,999 frames and
+  151 of 151 forced achievement cases pass.
+- Linux bundle in an offline virtual machine: build, title resources, title
+  replay and achievement recordings pass.
+- Linux bundle on the owner's own PC: the launcher starts, the game builds, and
+  sound, controller and title screen are correct. Saving, loading and a second
+  start without rebuilding were not reported.
+- Known limit: on Windows the unchanged `gba_recompile.exe` fails when the
+  folder name contains a non-ASCII letter such as é.
+
 ## v0.3.0-alpha.1 packages, headless (2026-12-24)
 
 - Windows: offline preparation from a clean folder, the 1,999-frame title
