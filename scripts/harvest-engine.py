@@ -71,12 +71,11 @@ def main():
 
     commands = ninja("-t", "commands", "TheSimsBustinAgain" + suffix).splitlines()
     output.mkdir(parents=True)
-    compiles, sources, generated_objects = [], [], set()
+    compiles, generated_objects = [], set()
     for command in commands:
         arguments = split(command) if " -c " in command else []
         if "-c" not in arguments or GENERATED not in arguments[-1].replace("\\", "/"):
             continue
-        sources.append(Path(arguments[-1]).name)
         kept, skip = [], False
         for argument in arguments[:-2]:
             if skip:
@@ -154,10 +153,10 @@ def main():
             [path.relative_to(project).as_posix() for folder in ("src", "config", "external", "out/symbols")
              for path in (project / folder).rglob("*") if path.is_file()] + ["CMakeLists.txt"],
             lambda name: (project / name).read_bytes()),
-        "sources": sorted(sources), "compile": compiles[0],
+        "compile": compiles[0],
         "link": link, "toolchain": sorted(needed)}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Engine: {sum(path.stat().st_size for path in output.rglob('*') if path.is_file())} bytes, "
-          f"{len(needed)} toolchain files for {len(sources)} generated sources")
+          f"{len(needed)} toolchain files for {len(compiles)} generated sources")
 
 
 if __name__ == "__main__":

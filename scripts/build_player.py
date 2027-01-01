@@ -87,8 +87,9 @@ def build_player(project, tools, engine, recompiler, python, rom, build, jobs, l
     objects.mkdir()
     # Starting with the largest files keeps every task busy until the end.
     sources = sorted(generated.glob("*.cpp"), key=lambda path: path.stat().st_size, reverse=True)
-    if [path.name for path in sorted(sources)] != recipe["sources"]:
-        raise RuntimeError("Generated sources do not match this release's engine")
+    expected = {f"recompiled_{index:03}.cpp" for index in range(SHARDS)} | {"dispatch_table.cpp", "symbol_map.cpp"}
+    if {path.name for path in sources} != expected:
+        raise RuntimeError("The ROM did not produce the expected game sources")
     compiler = list(expand(recipe["compile"]))
     done, total = 0, len(sources) + 1
     step(done, total)
@@ -106,7 +107,7 @@ def build_player(project, tools, engine, recompiler, python, rom, build, jobs, l
             raise
     link = []
     for argument in expand(recipe["link"]):
-        link += [objects / (Path(name).stem + ".o") for name in recipe["sources"]] if argument == "{objects}" else [argument]
+        link += [objects / (path.stem + ".o") for path in sorted(sources)] if argument == "{objects}" else [argument]
     executable = build / ("TheSimsBustinAgain" + (".exe" if WINDOWS else ""))
     run([*link, "-o", executable], log, environment, build)
     shutil.copytree(engine / "runtime", build, dirs_exist_ok=True)
